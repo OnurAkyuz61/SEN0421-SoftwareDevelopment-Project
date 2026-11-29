@@ -1,5 +1,10 @@
-@model List<Ticket>
-@{ ViewData["Title"] = "Talepler"; }
+﻿@model List<Ticket>
+@{
+    ViewData["Title"] = "Talepler";
+    // CSV en fazla TicketListCsv.MaxRows satır indirir. Sayfalama zaten
+    // toplam kaydı saydığı için ek sorgu olmadan uyarabiliyoruz.
+    var csvKesilir = ((PagerInfo)ViewBag.Pager).TotalCount > TicketListCsv.MaxRows;
+}
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <div class="me-auto text-muted small">Aktif talepler · arşivlenenler listede görünmez</div>
@@ -16,6 +21,13 @@
        title="Filtrelenmiş listeyi CSV olarak indir (Excel ile açılır)">
         <i class="bi bi-download"></i> CSV / Excel
     </a>
+    @if (csvKesilir)
+    {
+        <span class="badge text-bg-warning" title="Filtreyi daraltıp yeniden indirin">
+            <i class="bi bi-exclamation-triangle"></i>
+            CSV @TicketListCsv.MaxRows.ToString("N0") satırda kesilir
+        </span>
+    }
     <a asp-action="Archived" class="btn btn-sm btn-light border"><i class="bi bi-archive"></i> Arşiv</a>
 </div>
 

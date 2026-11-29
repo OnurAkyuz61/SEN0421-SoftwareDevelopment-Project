@@ -74,8 +74,41 @@
         setInterval(tick, 1000);
     }
 
+    // ───── Liste filtreleri: boş alanları adrese yazma ────────────────────
+    // Filtre formları GET ile gönderiliyor (parametreler adres çubuğunda
+    // kalsın, geri tuşu ve yenileme çalışsın, bağlantı paylaşılabilsin).
+    // Tarayıcı varsayılan olarak BOŞ alanları da gönderir; sonuç
+    // "?q=&status=&priority=&from=&to=" gibi okunamaz bir adres olur.
+    // Gönderim anında boş alanlar devre dışı bırakılır: anlamı değişmez
+    // (boş alan = filtre yok) ama adres temiz kalır.
+    //
+    // JavaScript kapalıysa form yine çalışır, adres yalnızca uzun görünür.
+    function initFilterForms() {
+        document.querySelectorAll('form[method="get"]').forEach(form => {
+            form.addEventListener('submit', () => {
+                const bosalanlar = [];
+
+                form.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
+                    // Gizli alanlar ve işaret kutuları dokunulmaz: ilki
+                    // formun taşıdığı durum, ikincisi işaretsizken zaten
+                    // gönderilmiyor
+                    if (el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio') return;
+                    if (el.disabled) return;
+                    if (el.value !== '') return;
+
+                    el.disabled = true;
+                    bosalanlar.push(el);
+                });
+
+                // Gönderim engellenirse (doğrulama hatası) alanlar geri açılsın
+                setTimeout(() => bosalanlar.forEach(el => { el.disabled = false; }), 0);
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initSidebar();
         initSessionTimeout();
+        initFilterForms();
     });
 })();

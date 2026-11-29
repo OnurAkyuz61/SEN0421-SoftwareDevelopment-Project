@@ -51,11 +51,11 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 | | Sayı |
 |---|---|
 | Toplam senaryo | 52 |
-| Geçti | 11 |
+| Geçti | 16 |
 | Kaldı | 0 |
-| Yapılmadı | 41 |
+| Yapılmadı | 36 |
 
-> Son güncelleme: SDS-265 / 266 / 267 / 268 / 269 oturumu. Doldurulan satırlar otomatik entegrasyon testleriyle doğrulandı (`ServiceDesk.Tests/Integration`): K-01…K-06, R-01, R-02, R-03, R-06, R-07. R-03'te bir hata bulunup düzeltildi (CSV ondalık ayırıcı).
+> Son güncelleme: SDS-270 / 271 / 351 oturumu (öncesi: SDS-265…269). Doldurulan satırlar otomatik entegrasyon testleriyle doğrulandı (`ServiceDesk.Tests/Integration`): K-01…K-06, R-01, R-02, R-03, R-06, R-07. R-03'te bir hata bulunup düzeltildi (CSV ondalık ayırıcı).
 
 ---
 
@@ -136,8 +136,8 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 | Y-17 | Admin | Y-16 yapıldı | Arşivden geri yükle, sonra talep detayındaki zaman çizelgesini aç | Arşivleme ve geri yükleme kayıtları zaman çizelgesinde sırayla görünür | | | `Restore`, `TicketArchiveHistory` |
 | Y-18 | Admin | Kullanıcı var | `/Users` → kullanıcıyı anonimleştir (KVKK) | Onay adımı geri alınamazlığı açıkça söyler; ad/e-posta/telefon maskelenir | | | `UserAnonymization` |
 | Y-19 | Admin | Y-18 yapıldı | Anonimleştirilen kullanıcının e-postasıyla giriş dene ve açık taleplerine bak | Giriş yapılamaz; açık taleplerin davranışı belgelenmiş kurala uyar | | | Davranış `docs/` notunda / Not kolonunda yazılı olmalı |
-| Y-20 | Admin | Y-08, Y-09, Y-16 yapıldı | `/Audit` → "yalnızca kritik" filtresini aç | Rol değişikliği, pasifleştirme ve arşivleme kayıtları listelenir | | | `AdminCriticalAudit.CriticalActions` |
-| Y-21 | Admin | Y-20 yapıldı | Bir kritik kaydın ayrıntısını oku | İşlemi yapan, etkilenen kayıt, eski ve yeni değer, Türkiye saatiyle zaman görünür | | | `UserFieldChangeAudit.FormatDetail` |
+| Y-20 | Admin | Y-08, Y-09, Y-16 yapıldı | `/Audit` → "yalnızca kritik" filtresini aç | Rol değişikliği, pasifleştirme ve arşivleme kayıtları listelenir | Pasifleştirme, aktifleştirme, rol değişikliği, arşivleme ve geri yükleme doğru `AuditAction` ile düştü; criticalOnly süzgeci yalnızca kritik eylemleri listeliyor | Geçti | **HATA bulundu:** olay türü süzgeci hiç çalışmıyordu (route değeri gölgelemesi) — düzeltildi |
+| Y-21 | Admin | Y-20 yapıldı | Bir kritik kaydın ayrıntısını oku | İşlemi yapan, etkilenen kayıt, eski ve yeni değer, Türkiye saatiyle zaman görünür | Kayıt: işlemi yapanın e-postası, `#id` + ad, eski → yeni değer (Türkçe rol etiketleriyle), arşivlemede gerekçe ve talep bağlantısı. Zaman ekranda Türkiye saatiyle | Geçti | Rol değişmediyse kayıt üretilmiyor (gürültü yok) |
 
 ## E. ISO kalite modülleri (Agent / Admin)
 
@@ -165,12 +165,12 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 | R-01 | Admin | Demo veri var | `/Dashboard` aç | Açık talep, SLA ihlali, uyum oranı, MTTR, CSAT sayıları dolu görünür | Sayaçlar elle hesaplanan beklenen değerlerle birebir aynı (SLA uyumu %75, MTTR 3,0 saat, CSAT 4,5) | Geçti | Otomatik: `KpiDashboardConsistencyTests` |
 | R-02 | Admin | R-01 yapıldı | Aylık KPI CSV'sini indir (`ExportMonthlyKpiCsv`) | Değerler dashboard'daki sayılarla eşleşir | Kapsam eşitlendiğinde (tüm talepler aynı ayda) KPI özeti, pano ve CSV aynı değerleri verdi. `months` ve `departmentId` çıktıyı gerçekten daralttı | Geçti | **Not:** pano "SLA ihlali" sayacı yalnızca AÇIK talepleri sayar, KPI ise dönemdeki tüm ihlalleri — bilinçli fark, testle sabitlendi |
 | R-03 | Admin | R-02 yapıldı | CSV'yi Türkçe Excel'de aç | Türkçe karakterler bozulmaz, kolonlara doğru bölünür (UTF-8 BOM + `;`) | BOM ve `;` doğru; Türkçe karakterler bozulmuyor. **Hata bulundu:** ondalıklar nokta ile yazılıyordu, Türkçe Excel hücreyi metin olarak açıyordu — virgüle çevrildi | Geçti (düzeltmeden sonra) | `TicketListCsv.ExcelCulture`. Üç CSV birden etkilendi: KPI, yönetim gözden geçirme, personel efor |
-| R-04 | Admin | Demo veri var | `/Tickets` → filtre uygula → CSV dışa aktar | CSV satırları ekrandaki filtreli listeyle eşleşir | | | `TicketsController.ExportCsv`, `TicketListCsv` |
-| R-05 | Admin | G-06 yapıldı | `/Users/LoginAttempts` → "yalnızca başarısız" filtresi → CSV dışa aktar | Filtre CSV'ye de uygulanır, Türkçe karakter bozulmaz | | | `ExportLoginAttemptsCsv`, `LoginAttemptsCsv` |
+| R-04 | Admin | Demo veri var | `/Tickets` → filtre uygula → CSV dışa aktar | CSV satırları ekrandaki filtreli listeyle eşleşir | 14 filtre kombinasyonunda ekran toplamı ile CSV satır sayısı birebir aynı (durum, öncelik, tür, arama, çoklu filtre, boş sonuç) | Geçti | Otomatik: `ListCsvFilterTests` |
+| R-05 | Admin | G-06 yapıldı | `/Users/LoginAttempts` → "yalnızca başarısız" filtresi → CSV dışa aktar | Filtre CSV'ye de uygulanır, Türkçe karakter bozulmaz | 10 filtre kombinasyonunda eşleşme tam; BOM + `;` doğru, Türkçe karakter bozulmuyor, zaman Türkiye saatiyle (saniyeli) | Geçti | Otomatik. Çelişen filtre (`result=Success&failedOnly=true`) boş küme veriyor |
 | R-06 | Admin | Demo veri var | `/Reports/ManagementReview` aç, sonra CSV'sini indir | ISO 9001 md. 9.3 girdileri ekranda ve CSV'de aynı | Ekranın 6 bölümü CSV'nin 14 bölüm etiketiyle tam karşılanıyor; ikisi de aynı `BuildAsync` çağrısından besleniyor. Hücrede `;` tırnak ve satır sonu olsa da kolonlar kaymıyor | Geçti | Senaryo: `docs/yonetim-gozden-gecirme-demo.md` |
 | R-07 | Admin | Efor girilmiş talep var (D-07) | `/Reports/WorkMinutes` aç, filtre uygula, CSV indir | Dakika toplamları ekranla birebir aynı | 45+75=120 dk ekranda ve CSV'de aynı, saat gösterimi 2,0. Tarih aralığı, personel ve ekip filtreleri çıktıyı daraltıyor; boş sonuçta yönlendirici mesaj çıkıyor | Geçti | Efor kaynağı: `TicketComment.WorkMinutes`, dönem NOTUN tarihine göre |
 | R-08 | Admin | Eskalasyon kaydı var | `/Reports/Escalations` ve `/Reports/Nonconformities` aç, CSV indir | Rapor ve CSV tutarlı | | Yapılmadı | Bu oturumun kapsamı dışında kaldı; iki rapor da ondalık düzeltmesinden etkilendi, ekran/CSV eşleşmesi doğrulanmalı |
-| R-09 | Admin | Herhangi bir liste ekranı | Filtre uygula → sayfa 2'ye geç → tarayıcı geri tuşu → sayfayı yenile | Filtre ve sayfa bilgisi korunur | | | SDS-351 kapsamı |
+| R-09 | Admin | Herhangi bir liste ekranı | Filtre uygula → sayfa 2'ye geç → tarayıcı geri tuşu → sayfayı yenile | Filtre ve sayfa bilgisi korunur | 13 ekranda filtre formu GET, parametreler adreste; sayfalama ve CSV bağlantıları filtreyi taşıyor; aynı adres iki kez istendiğinde aynı sonuç (yenileme/geri tuşu bundan doğar) | Geçti | Otomatik: `FilterUrlStateTests` (37 test). Boş alanların adrese yazılması JS ile engellendi |
 | R-10 | Admin | Demo veri yok (boş filtre sonucu) | Hiçbir kaydın uymadığı bir filtre uygula | "Kayıt yok" yerine filtreye özgü, yönlendirici mesaj çıkar | | | SDS-303 kapsamı |
 
 ## G. Yetki matrisi ve hata ekranları
@@ -196,4 +196,7 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 |---|---|---|
 | R-03 | CSV'lerde ondalık ayırıcı nokta ("90.0") idi; alan ayırıcı `;` olduğu için Türkçe Excel hücreyi sayı değil **metin** olarak açıyordu (toplama / grafik çalışmıyordu) | Düzeltildi: ondalıklar `tr-TR` biçiminde (virgül) yazılıyor — `TicketListCsv.ExcelCulture`. Formül enjeksiyonu koruması da güncellendi, yoksa negatif ondalıklar (`-5,2`) metne çevriliyordu. Üç CSV etkilendi: aylık KPI, yönetim gözden geçirme, personel efor |
 | R-02 | Pano "SLA ihlali" sayacı ile KPI `BreachedTickets` farklı sayı gösteriyor | **Hata değil:** pano yalnızca AÇIK ve süresi geçmiş talepleri sayıyor (ekrandaki ipucu metni de bunu söylüyor), KPI ise dönemde açılan bütün taleplerdeki ihlalleri. Uyum ORANI iki tarafta aynı. Bilinçli fark testle sabitlendi |
+| Y-20 | `/Audit` olay türü süzgeci hiç çalışmıyordu: açılır listeden bir olay seçmek listeyi daraltmıyordu | **Düzeltildi:** `action` parametresi MVC'nin route değeri (`{controller}/{action}/{id?}`) tarafından gölgeleniyordu; model bağlama route'u sorgudan önce okuduğu için parametre "Index" metnini alıp `null` kalıyordu. `[FromQuery]` eklendi, gerileme testi yazıldı |
+| R-04 / R-05 | CSV `MaxRows` (50.000) sınırına takıldığında liste sessizce kesiliyordu | **Düzeltildi:** dosyanın sonuna uyarı satırı eklenir, ayrıca ekranda CSV düğmesinin yanında uyarı rozeti çıkar (sayfalama sayacı kullanıldığı için ek sorgu yok) |
+| R-09 | GET filtre formları boş alanları da gönderiyor, adres `?q=&status=&priority=` gibi kirliyor | **Düzeltildi:** `site.js` gönderim anında boş alanları devre dışı bırakıyor; anlam değişmiyor, adres temiz kalıyor. JavaScript kapalıysa form yine çalışır |
 | — | Ekranın sayı biçimi işletim sisteminin diline bağlı (`Program.cs`'te kültür sabitlenmemiş) | Bu oturumda düzeltilmedi: CSV artık her makinede Türkçe biçimde, ekranın da deterministik olması için uygulama kültürünün `tr-TR` sabitlenmesi gerekiyor → **SDS-350** kapsamı |

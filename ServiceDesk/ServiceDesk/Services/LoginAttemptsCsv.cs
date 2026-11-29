@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using ServiceDesk.Models;
 
 namespace ServiceDesk.Services;
@@ -29,7 +29,8 @@ public static class LoginAttemptsCsv
         a.UserId?.ToString() ?? "",
         a.User?.FullName ?? "");
 
-    public static string Build(IEnumerable<Row> rows)
+    // truncated: liste MaxRows'ta kesildi, dosyanin sonuna uyari satiri eklenir
+    public static string Build(IEnumerable<Row> rows, bool truncated = false)
     {
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(TicketListCsv.Separator, Headers.Select(TicketListCsv.Escape)));
@@ -40,6 +41,8 @@ public static class LoginAttemptsCsv
                 r.AttemptedAt, r.Email, r.Result, r.IpAddress, r.UserId, r.UserName
             }.Select(TicketListCsv.Escape)));
         }
+
+        if (truncated) sb.AppendLine(TicketListCsv.TruncationRow(Headers.Length, MaxRows));
         return sb.ToString();
     }
 }

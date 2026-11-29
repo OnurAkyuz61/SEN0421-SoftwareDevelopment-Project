@@ -190,14 +190,20 @@ public class TicketsController : Controller
     public async Task<IActionResult> ExportCsv(string? q, TicketStatus? status, Priority? priority,
         TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag)
     {
+        // MaxRows + 1 çekilir: fazlalık gelirse liste KESİLDİ demektir.
+        // Tam MaxRows kadar satırda "kesildi" uyarısı vermemek için fark
+        // bu şekilde kesin ölçülür.
         var tickets = await FilteredTickets(q, status, priority, type, categoryId, from, to, tag)
             .AsNoTracking()
             .Include(t => t.AssignedTeam)
             .OrderByDescending(t => t.CreatedAt)
-            .Take(TicketListCsv.MaxRows)
+            .Take(TicketListCsv.MaxRows + 1)
             .ToListAsync();
 
-        var csv = TicketListCsv.Build(tickets.Select(TicketListCsv.FromTicket));
+        var kesildi = tickets.Count > TicketListCsv.MaxRows;
+        if (kesildi) tickets = tickets.Take(TicketListCsv.MaxRows).ToList();
+
+        var csv = TicketListCsv.Build(tickets.Select(TicketListCsv.FromTicket), kesildi);
         var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd-HHmm");
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"talepler-{stamp}.csv");

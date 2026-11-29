@@ -561,7 +561,14 @@ public class AuditController : Controller
     private readonly AppDbContext _db;
     public AuditController(AppDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index(AuditAction? action, string? q, bool criticalOnly = false, int page = 1)
+    // [FromQuery] ŞART: "action" aynı zamanda MVC'nin route değeri
+    // ({controller}/{action}/{id?}). Model bağlama route değerlerini sorgu
+    // dizesinden ÖNCE okuduğu için parametre, sorguda ne gelirse gelsin
+    // route'tan gelen "Index" metnini alıyordu; bu AuditAction'a
+    // çevrilemediği için null kalıyor ve olay süzgeci SESSİZCE çalışmıyordu.
+    // [FromQuery] bağlama kaynağını yalnızca sorgu dizesiyle sınırlar.
+    public async Task<IActionResult> Index([FromQuery] AuditAction? action, string? q,
+                                           bool criticalOnly = false, int page = 1)
     {
         var query = _db.AuditLogs.AsNoTracking().Include(a => a.User).AsQueryable();
         if (action != null) query = query.Where(a => a.Action == action);

@@ -47,7 +47,10 @@ public static class TicketListCsv
         t.IsSlaBreached ? "Evet" : "Hayır",
         t.Tags ?? "");
 
-    public static string Build(IEnumerable<Row> rows)
+    // truncated: filtreye uyan satir sayisi MaxRows'u astigi icin liste
+    // KESILDI. Dosyanin sonuna gorulebilir bir uyari satiri eklenir; aksi
+    // halde kullanici elinde eksik bir listeyle calistigini anlamaz.
+    public static string Build(IEnumerable<Row> rows, bool truncated = false)
     {
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(Separator, Headers.Select(Escape)));
@@ -60,7 +63,23 @@ public static class TicketListCsv
                 r.SlaBreached, r.Tags
             }.Select(Escape)));
         }
+
+        if (truncated) sb.AppendLine(TruncationRow(Headers.Length));
         return sb.ToString();
+    }
+
+    // Kesilme uyarisi satiri. Kolon sayisi baslikla ayni tutulur ki Excel
+    // tabloyu bozmasin; uyari ilk hucrede durur.
+    public static string TruncationNotice(int maxRows) =>
+        $"UYARI: Liste {Number(maxRows)} satirda kesildi. Filtreyi daraltip "
+        + "yeniden indirin, aksi halde eksik veriyle calisirsiniz.";
+
+    internal static string TruncationRow(int columnCount, int maxRows = MaxRows)
+    {
+        var cells = new string[Math.Max(1, columnCount)];
+        cells[0] = Escape(TruncationNotice(maxRows));
+        for (var i = 1; i < cells.Length; i++) cells[i] = "";
+        return string.Join(Separator, cells);
     }
 
     public static byte[] ToUtf8BomBytes(string csv) =>

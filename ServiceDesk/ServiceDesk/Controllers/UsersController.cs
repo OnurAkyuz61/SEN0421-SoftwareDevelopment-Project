@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -144,12 +144,16 @@ public class UsersController : Controller
     public async Task<IActionResult> ExportLoginAttemptsCsv(string? q, LoginResult? result, bool failedOnly = false,
                                                             DateTime? from = null, DateTime? to = null)
     {
+        // MaxRows + 1: fazlalık gelirse liste kesildi (bkz. TicketsController.ExportCsv)
         var rows = await FilteredLoginAttempts(q, result, failedOnly, from, to)
             .OrderByDescending(l => l.AttemptedAt)
-            .Take(LoginAttemptsCsv.MaxRows)
+            .Take(LoginAttemptsCsv.MaxRows + 1)
             .ToListAsync();
 
-        var csv = LoginAttemptsCsv.Build(rows.Select(LoginAttemptsCsv.From));
+        var kesildi = rows.Count > LoginAttemptsCsv.MaxRows;
+        if (kesildi) rows = rows.Take(LoginAttemptsCsv.MaxRows).ToList();
+
+        var csv = LoginAttemptsCsv.Build(rows.Select(LoginAttemptsCsv.From), kesildi);
         var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd-HHmm");
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"giris-denemeleri-{stamp}.csv");
