@@ -9,22 +9,70 @@ namespace ServiceDesk.Data;
 // üretir. YALNIZCA Development ortamında ve veritabanında yeterli talep yoksa
 // çalışır; mevcut veriye dokunmaz. Canlıya çıkmadan önce bu dosya ve
 // Program.cs'teki çağrısı silinecek.
+//
+// Hedef talep sayısı: varsayılan olarak konu listesi kadar (18). Yük denemesi
+// için appsettings.Development.json → DevData:SeedTicketCount ya da ortam
+// değişkeni DevData__SeedTicketCount ile 1000 ve üzeri verilebilir. Üretim
+// parça parça (ChunkSize) yapılır: her parçadan sonra change tracker
+// boşaltılır, böylece 1000+ kayıtta bellek ve süre makul kalır.
 public static class DevDataSeeder
 {
     // Bu sayının altındaysa örnek veri üretilir
     private const int MinTickets = 15;
 
+    // Tek seferde kaç talep yazılacak (bellek ve tek işlem boyutu için)
+    private const int ChunkSize = 250;
+
     private static readonly Random Rnd = new(20261016); // tekrarlanabilir olsun
 
-    public static async Task SeedAsync(AppDbContext db, ILogger logger)
+    private static readonly (string Baslik, string Aciklama, string Kategori, Priority Oncelik, TicketType Tur)[] Konular =
+    {
+        ("Bilgisayar açılmıyor", "Sabah geldiğimde bilgisayar güç vermiyor, ışık yanmıyor.", "Donanım", Priority.Critical, TicketType.Incident),
+        ("Yazıcı kağıt sıkıştırıyor", "3. kattaki yazıcı sürekli kağıt sıkıştırıyor.", "Donanım", Priority.Medium, TicketType.Incident),
+        ("Monitör titriyor", "Ekran görüntüsü düzensiz titriyor, kablo değiştirdim geçmedi.", "Donanım", Priority.Low, TicketType.Incident),
+        ("Excel dosyası açılmıyor", "Paylaşılan klasördeki dosya bozuk diyor.", "Yazılım", Priority.High, TicketType.Incident),
+        ("Muhasebe programı donuyor", "Rapor alırken program yanıt vermiyor.", "Yazılım", Priority.High, TicketType.Incident),
+        ("Yeni yazılım lisansı", "Tasarım ekibi için lisans talebi.", "Yazılım", Priority.Medium, TicketType.Change),
+        ("İnternet çok yavaş", "Öğleden sonra bağlantı neredeyse kullanılamıyor.", "Ağ / İnternet", Priority.High, TicketType.Incident),
+        ("VPN bağlantısı kopuyor", "Evden bağlandığımda 10 dakikada bir düşüyor.", "Ağ / İnternet", Priority.Critical, TicketType.Incident),
+        ("Toplantı odasında wifi yok", "B blok toplantı odasında sinyal alınmıyor.", "Ağ / İnternet", Priority.Medium, TicketType.Incident),
+        ("Switch değişimi", "Kat switchinin yenisiyle değiştirilmesi.", "Ağ / İnternet", Priority.High, TicketType.Change),
+        ("Şifremi unuttum", "Hesabıma giriş yapamıyorum.", "Hesap / Erişim", Priority.High, TicketType.Incident),
+        ("Paylaşılan klasöre erişim", "Muhasebe klasörüne erişim yetkisi gerekiyor.", "Hesap / Erişim", Priority.Medium, TicketType.Change),
+        ("Hesabım kilitlendi", "Üç kez yanlış şifre girdim, hesap kilitlendi.", "Hesap / Erişim", Priority.Critical, TicketType.Incident),
+        ("E-postalar gelmiyor", "Dünden beri hiç e-posta almıyorum.", "E-posta", Priority.Critical, TicketType.Incident),
+        ("Posta kutusu doldu", "Kota uyarısı alıyorum, alan artırımı gerekiyor.", "E-posta", Priority.Medium, TicketType.Change),
+        ("Spam filtresi çalışmıyor", "Günde onlarca istenmeyen posta geliyor.", "E-posta", Priority.Low, TicketType.Incident),
+        ("Klavye tuşları çalışmıyor", "Birkaç tuş basmıyor, değişim gerekli.", "Donanım", Priority.Low, TicketType.Incident),
+        ("Ekran kartı sürücüsü", "Sürücü güncellemesinden sonra görüntü bozuldu.", "Yazılım", Priority.Medium, TicketType.Incident)
+    };
+
+    private static readonly string[] Yorumlar =
+    {
+        "Konuyu inceliyoruz, en kısa sürede döneceğiz.",
+        "Yerinde kontrol ettik, parça değişimi gerekiyor.",
+        "Geçici çözüm uygulandı, kalıcı çözüm için planlama yapıldı.",
+        "Sorunu tekrar üretemedik, tekrarlarsa bilgi verin lütfen.",
+        "Ayarlar güncellendi, lütfen kontrol eder misiniz?"
+    };
+
+    // seedTicketCount: hedeflenen TOPLAM talep sayısı. 0 ya da daha küçükse
+    // varsayılan davranış (konu listesi kadar talep) korunur.
+    public static async Task SeedAsync(AppDbContext db, ILogger logger, int seedTicketCount = 0)
     {
         await SeedDemoUsersAsync(db, logger);
 
-        if (await db.Tickets.CountAsync() >= MinTickets)
+        var hedef = seedTicketCount > 0 ? seedTicketCount : Konular.Length;
+        var mevcut = await db.Tickets.CountAsync();
+
+        if (mevcut >= Math.Max(MinTickets, hedef))
         {
-            logger.LogInformation("Örnek veri atlandı: veritabanında zaten yeterli talep var.");
+            logger.LogInformation(
+                "Örnek veri atlandı: veritabanında zaten {Mevcut} talep var (hedef {Hedef}).", mevcut, hedef);
             return;
         }
+
+        var uretilecek = hedef - mevcut;
 
         var users = await db.Users.Where(u => u.IsActive).ToListAsync();
         var requesters = users.Where(u => u.Role == UserRole.User).ToList();
@@ -41,49 +89,49 @@ public static class DevDataSeeder
 
         await SeedArticlesAsync(db, staff, categories);
 
-        var konular = new (string Baslik, string Aciklama, string Kategori, Priority Oncelik, TicketType Tur)[]
-        {
-            ("Bilgisayar açılmıyor", "Sabah geldiğimde bilgisayar güç vermiyor, ışık yanmıyor.", "Donanım", Priority.Critical, TicketType.Incident),
-            ("Yazıcı kağıt sıkıştırıyor", "3. kattaki yazıcı sürekli kağıt sıkıştırıyor.", "Donanım", Priority.Medium, TicketType.Incident),
-            ("Monitör titriyor", "Ekran görüntüsü düzensiz titriyor, kablo değiştirdim geçmedi.", "Donanım", Priority.Low, TicketType.Incident),
-            ("Excel dosyası açılmıyor", "Paylaşılan klasördeki dosya bozuk diyor.", "Yazılım", Priority.High, TicketType.Incident),
-            ("Muhasebe programı donuyor", "Rapor alırken program yanıt vermiyor.", "Yazılım", Priority.High, TicketType.Incident),
-            ("Yeni yazılım lisansı", "Tasarım ekibi için lisans talebi.", "Yazılım", Priority.Medium, TicketType.Change),
-            ("İnternet çok yavaş", "Öğleden sonra bağlantı neredeyse kullanılamıyor.", "Ağ / İnternet", Priority.High, TicketType.Incident),
-            ("VPN bağlantısı kopuyor", "Evden bağlandığımda 10 dakikada bir düşüyor.", "Ağ / İnternet", Priority.Critical, TicketType.Incident),
-            ("Toplantı odasında wifi yok", "B blok toplantı odasında sinyal alınmıyor.", "Ağ / İnternet", Priority.Medium, TicketType.Incident),
-            ("Switch değişimi", "Kat switchinin yenisiyle değiştirilmesi.", "Ağ / İnternet", Priority.High, TicketType.Change),
-            ("Şifremi unuttum", "Hesabıma giriş yapamıyorum.", "Hesap / Erişim", Priority.High, TicketType.Incident),
-            ("Paylaşılan klasöre erişim", "Muhasebe klasörüne erişim yetkisi gerekiyor.", "Hesap / Erişim", Priority.Medium, TicketType.Change),
-            ("Hesabım kilitlendi", "Üç kez yanlış şifre girdim, hesap kilitlendi.", "Hesap / Erişim", Priority.Critical, TicketType.Incident),
-            ("E-postalar gelmiyor", "Dünden beri hiç e-posta almıyorum.", "E-posta", Priority.Critical, TicketType.Incident),
-            ("Posta kutusu doldu", "Kota uyarısı alıyorum, alan artırımı gerekiyor.", "E-posta", Priority.Medium, TicketType.Change),
-            ("Spam filtresi çalışmıyor", "Günde onlarca istenmeyen posta geliyor.", "E-posta", Priority.Low, TicketType.Incident),
-            ("Klavye tuşları çalışmıyor", "Birkaç tuş basmıyor, değişim gerekli.", "Donanım", Priority.Low, TicketType.Incident),
-            ("Ekran kartı sürücüsü", "Sürücü güncellemesinden sonra görüntü bozuldu.", "Yazılım", Priority.Medium, TicketType.Incident),
-        };
-
-        var yorumlar = new[]
-        {
-            "Konuyu inceliyoruz, en kısa sürede döneceğiz.",
-            "Yerinde kontrol ettik, parça değişimi gerekiyor.",
-            "Geçici çözüm uygulandı, kalıcı çözüm için planlama yapıldı.",
-            "Sorunu tekrar üretemedik, tekrarlarsa bilgi verin lütfen.",
-            "Ayarlar güncellendi, lütfen kontrol eder misiniz?"
-        };
+        // Varsayılan hacimde talepler son 30 güne yayılır. Yük denemesi için
+        // çok daha fazla talep üretiliyorsa aralık genişletilir; aksi halde
+        // bütün kayıtlar aynı haftaya yığılır ve KPI eğilim grafikleri
+        // anlamsız görünür.
+        var gunAraligi = uretilecek <= Konular.Length ? 30 : Math.Clamp(uretilecek / 8, 30, 365);
 
         var now = AppTime.UtcNow;
-        var eklenen = new List<Ticket>();
+        var uretilen = 0;
 
-        for (var i = 0; i < konular.Length; i++)
+        for (var baslangic = 0; baslangic < uretilecek; baslangic += ChunkSize)
         {
-            var k = konular[i];
+            var adet = Math.Min(ChunkSize, uretilecek - baslangic);
+            uretilen += await SeedTicketChunkAsync(
+                db, baslangic, adet, now, gunAraligi, requesters, staff, categories, policies, questions);
+
+            // Parça bitti: izlenen kayıtları bırak, bir sonraki parça temiz
+            // bir change tracker ile başlasın (1000+ kayıtta kritik)
+            db.ChangeTracker.Clear();
+        }
+
+        logger.LogInformation("Örnek veri üretildi: {Adet} talep (toplam hedef {Hedef}).", uretilen, hedef);
+    }
+
+    // Tek bir parçayı üretir: talepler → numaralar → işlenmiş/çözülmüş hâller.
+    // ilkIndex bütün parçalar boyunca artan genel sıra numarasıdır; durum
+    // dağılımı (i % 5 gibi) buna bağlı olduğu için veri tekrarlanabilir kalır.
+    private static async Task<int> SeedTicketChunkAsync(
+        AppDbContext db, int ilkIndex, int adet, DateTime now, int gunAraligi,
+        List<AppUser> requesters, List<AppUser> staff, List<Category> categories,
+        List<SlaPolicy> policies, List<SurveyQuestion> questions)
+    {
+        var eklenen = new List<Ticket>(adet);
+
+        for (var n = 0; n < adet; n++)
+        {
+            var i = ilkIndex + n;
+            var k = Konular[i % Konular.Length];
             var kategori = categories.FirstOrDefault(c => c.Name == k.Kategori) ?? categories[0];
             var requester = requesters[i % requesters.Count];
             var politika = policies.FirstOrDefault(p => p.Priority == k.Oncelik) ?? policies[0];
 
-            // Son 30 güne yayılmış açılış tarihleri
-            var acilis = now.AddDays(-Rnd.Next(1, 30)).AddHours(-Rnd.Next(0, 10));
+            // Açılış tarihleri gunAraligi gün geriye yayılır
+            var acilis = now.AddDays(-Rnd.Next(1, gunAraligi)).AddHours(-Rnd.Next(0, 10));
 
             var t = new Ticket
             {
@@ -114,9 +162,10 @@ public static class DevDataSeeder
         await db.SaveChangesAsync();
 
         // Taleplerin bir kısmı işlenmiş, çözülmüş veya ihlale düşmüş olsun
-        for (var i = 0; i < eklenen.Count; i++)
+        for (var n = 0; n < eklenen.Count; n++)
         {
-            var t = eklenen[i];
+            var i = ilkIndex + n;
+            var t = eklenen[n];
             var agent = staff[i % staff.Count];
 
             // Her talebin ilk yanıtı var
@@ -127,7 +176,7 @@ public static class DevDataSeeder
             {
                 TicketId = t.Id,
                 AuthorId = agent.Id,
-                Body = yorumlar[i % yorumlar.Length],
+                Body = Yorumlar[i % Yorumlar.Length],
                 CreatedAt = t.FirstRespondedAt.Value
             });
 
@@ -251,7 +300,7 @@ public static class DevDataSeeder
         }
 
         await db.SaveChangesAsync();
-        logger.LogInformation("Örnek veri üretildi: {Adet} talep.", eklenen.Count);
+        return eklenen.Count;
     }
 
     // Test hesapları. Canlı veritabanına bilinen şifreli hesap yazılmaması için

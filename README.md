@@ -65,12 +65,22 @@ ServiceDesk, ISO 9001 süreçlerine uygun bir IT servis masası uygulamasıdır.
 
 Proje klasörü: `ServiceDesk/ServiceDesk`
 
-### Tek tık
+### Tek tık (Windows)
 `kurulum.bat` dosyasına çift tıkla, ardından:
 
 ```bash
 dotnet run
 ```
+
+### Tek tık (macOS / Linux)
+```bash
+cd ServiceDesk/ServiceDesk
+chmod +x kurulum.sh
+./kurulum.sh
+dotnet run
+```
+
+> `kurulum.sh`, `kurulum.bat`ın karşılığıdır: paketleri indirir, `dotnet-ef` 8.0.10'u hazırlar, bekleyen model değişikliği varsa migration üretir, veritabanını günceller. LocalDB yalnızca Windows'ta çalıştığı için macOS / Linux'ta bağlantı dizesi değiştirilmelidir; iki seçenek (Docker içinde SQL Server ya da SQLite) `kurulum.sh` dosyasının başındaki açıklamada adım adım yazılıdır. Betik Windows'a özgü LocalDB adımını sessizce atlamaz: platformu bildirir ve bağlantı dizesi tanımlı değilse uyarır.
 
 ### Elle
 ```bash
@@ -83,6 +93,34 @@ dotnet run
 
 > Sadece .NET 9/10 kuruluysa önce: `set DOTNET_ROLL_FORWARD=Major` (Windows) veya `export DOTNET_ROLL_FORWARD=Major` (macOS/Linux)
 
+### Demo veritabanını sıfırlama
+
+Demoyu ya da bir test senaryosunu temiz veriyle baştan koşmak için kullanılır: veritabanı silinir, migration'lar baştan uygulanır ve örnek veri yeniden üretilir.
+
+```bash
+cd ServiceDesk/ServiceDesk
+demo-sifirla.bat            # Windows
+./demo-sifirla.sh           # macOS / Linux (önce: chmod +x demo-sifirla.sh)
+```
+
+> ⚠️ **Veritabanındaki bütün veri kalıcı olarak silinir** (talepler, kullanıcılar, ekler, denetim kayıtları). Geri alınamaz. Script çalışmadan önce onay sorar; onay vermezsen veritabanına dokunmaz.
+
+**Yük denemesi için 1000+ talep** (SDS-354 performans ölçümü) — hedeflenen talep sayısı parametre olarak verilir:
+
+```bash
+demo-sifirla.bat 1000       # Windows
+./demo-sifirla.sh 1000      # macOS / Linux
+```
+
+Aynı ayar script olmadan da verilebilir: `appsettings.Development.json` → `DevData:SeedTicketCount` ya da ortam değişkeni `DevData__SeedTicketCount`. Değer `0` (varsayılan) ise bugünkü hacim üretilir: 18 talep. Örnek veri `Random` tohumu sabit olduğu için aynı sayıda talep her sıfırlamada aynı veriyi üretir.
+
+| Hedef | Talep | SLA ihlali | Anket | Uygunsuzluk | Açılış tarihi aralığı | Süre |
+|---|---|---|---|---|---|---|
+| varsayılan (`0`) | 18 | 4 | 8 | 6 | son 30 gün | ~3 sn |
+| `1000` | 1000 | 156 | 366 | 209 | son 125 gün | ~28 sn |
+
+> Yalnızca örnek veri üretmek (veritabanını silmeden) için: `dotnet run -- --seed`. Bu anahtar web sunucusunu başlatmaz, veriyi üretip çıkar ve yalnızca Development ortamında çalışır.
+
 ### Testler
 ```bash
 cd ServiceDesk
@@ -94,6 +132,7 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Güvenlik denetimi:** tüm POST uçlarının antiforgery ya da JSON gövde kuralıyla korunduğu otomatik kontrol edilir
 - **Kapsam raporu:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
 - **Chatbot cevap kalitesi (SDS-258):** [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md)
+- **Kullanıcı kabul testi (SDS-356):** [`docs/uat-kabul-testi.md`](docs/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
 
 ### Demo hesaplar (yalnızca Development)
 | E-posta | Şifre | Rol |

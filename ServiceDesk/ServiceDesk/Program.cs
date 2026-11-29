@@ -10,7 +10,14 @@ using ServiceDesk.Services.Escalations;
 using ServiceDesk.Services.Messaging;
 using ServiceDesk.Services.Notifications;
 
-var builder = WebApplication.CreateBuilder(args);
+// ───── "--seed" ANAHTARI ────────────────────────────────────────────────
+// "dotnet run -- --seed" uygulamayı başlatmadan yalnızca örnek veriyi üretir
+// ve çıkar; demo-sifirla script'i bu yolu kullanır. Bayrak host'un
+// yapılandırma sağlayıcısına geçmesin diye argümanlardan ayıklanır.
+var seedOnly = args.Contains("--seed");
+var hostArgs = args.Where(a => a != "--seed").ToArray();
+
+var builder = WebApplication.CreateBuilder(hostArgs);
 
 builder.Services.AddControllersWithViews(opt =>
 {
@@ -145,13 +152,27 @@ if (app.Environment.IsDevelopment())
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DevDataSeeder");
     try
     {
-        await DevDataSeeder.SeedAsync(db, logger);
+        // Hedef talep sayısı: appsettings.Development.json → DevData:SeedTicketCount
+        // ya da ortam değişkeni DevData__SeedTicketCount. 0 / verilmemiş ise
+        // varsayılan hacim (konu listesi kadar talep) üretilir.
+        var hedefTalep = app.Configuration.GetValue<int>("DevData:SeedTicketCount");
+        await DevDataSeeder.SeedAsync(db, logger, hedefTalep);
     }
     catch (Exception ex)
     {
         logger.LogError(ex, "Örnek veri üretilemedi");
     }
 }
+else if (seedOnly)
+{
+    // Yanlışlıkla canlı/başka bir ortamda çalıştırılmasın
+    app.Logger.LogError(
+        "--seed yalnızca Development ortamında çalışır. Şu anki ortam: {Ortam}", app.Environment.EnvironmentName);
+    return 1;
+}
+
+// Yalnızca örnek veri istenmişti: web sunucusunu hiç başlatmadan çık
+if (seedOnly) return 0;
 
 if (!app.Environment.IsDevelopment())
 {
@@ -185,6 +206,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+return 0;
 
 // Entegrasyon testleri (WebApplicationFactory<Program>) uygulamayı bu sınıf
 // üzerinden ayağa kaldırır; üst düzey ifadelerin ürettiği sınıf varsayılan
