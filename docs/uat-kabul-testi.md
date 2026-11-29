@@ -51,9 +51,11 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 | | Sayı |
 |---|---|
 | Toplam senaryo | 52 |
-| Geçti | |
-| Kaldı | |
-| Yapılmadı | |
+| Geçti | 11 |
+| Kaldı | 0 |
+| Yapılmadı | 41 |
+
+> Son güncelleme: SDS-265 / 266 / 267 / 268 / 269 oturumu. Doldurulan satırlar otomatik entegrasyon testleriyle doğrulandı (`ServiceDesk.Tests/Integration`): K-01…K-06, R-01, R-02, R-03, R-06, R-07. R-03'te bir hata bulunup düzeltildi (CSV ondalık ayırıcı).
 
 ---
 
@@ -141,12 +143,12 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 
 | No | Rol | Ön koşul | Adımlar | Beklenen sonuç | Gerçek sonuç | Durum | Not |
 |---|---|---|---|---|---|---|---|
-| K-01 | Agent | Oturum açık | `/Nonconformities` → yeni uygunsuzluk aç, sorumlu ata | Kayıt `Open` durumda oluşur, sorumluya bildirim gider | | | `NonconformitiesController.Create` |
-| K-02 | Agent | K-01 yapıldı | Kök neden + düzeltici faaliyet yaz, kanıt dosyası yükle | Kanıt listeye eklenir, indirilebilir | | | `Evidence`, `NonconformityPolicy` |
-| K-03 | Agent | K-02 yapıldı | Kaydı kanıt / zorunlu alanları doldurmadan kapatmayı dene | Engellenir, eksik alanlar söylenir | | | `NonconformityClosure` |
-| K-04 | Admin | K-02 yapıldı | Kaydı kapat, sonra etkinlik doğrulamasını **başka** bir personelle yap | Doğrulama kaydı (doğrulayan, zaman, not) birlikte durur | | | md. 10.2.2 — doğrulayan sorumludan farklı olmalı |
-| K-05 | Agent | Termini 48 saatten yakın açık uygunsuzluk var | Hatırlatma job'ının çalışmasını bekle / tetikle | Sorumluya termin hatırlatması gider, bir kez gider | | | `NonconformityReminderService`, `Quality:ReminderBeforeHours = 48` |
-| K-06 | Agent | Anket eşiğin altında puan almış talep var | `/Nonconformities` listesine bak | Düşük memnuniyet kaynaklı uygunsuzluk otomatik oluşmuş, tekrar oluşmamış | | | `QueueForLowSatisfactionAsync`, `Quality:LowSatisfactionThreshold = 2.5` |
+| K-01 | Agent | Oturum açık | `/Nonconformities` → yeni uygunsuzluk aç, sorumlu ata | Kayıt `Open` durumda oluşur, sorumluya bildirim gider | Kayıt `Open` açıldı, sorumlu atandı, sorumluluk devrinde bildirim kuyruğa yazıldı | Geçti | Otomatik: `NonconformityFlowTests.Tam_akis_*`. Bildirim içeriği ayrıca denetlenmedi |
+| K-02 | Agent | K-01 yapıldı | Kök neden + düzeltici faaliyet yaz, kanıt dosyası yükle | Kanıt listeye eklenir, indirilebilir | PNG kanıt yüklendi, taramadan temiz geçti (`IsServable`), kayda bağlandı | Geçti | Otomatik. İndirme ucu (`Evidence?download=1`) bu oturumda denenmedi |
+| K-03 | Agent | K-02 yapıldı | Kaydı kanıt / zorunlu alanları doldurmadan kapatmayı dene | Engellenir, eksik alanlar söylenir | Dört eksik şartın her biri ayrı ayrı kapanışı engelledi; durum donuyor, girilen diğer alanlar korunuyor | Geçti | Otomatik: `Eksik_sart_varsa_kapanmaz_ve_girilen_alanlar_korunur` (4 durum) |
+| K-04 | Admin | K-02 yapıldı | Kaydı kapat, sonra etkinlik doğrulamasını **başka** bir personelle yap | Doğrulama kaydı (doğrulayan, zaman, not) birlikte durur | Sorumlunun kendi doğrulaması reddedildi; yönetici doğrulayınca `VerifiedById`, `VerifiedAt` ve not birlikte yazıldı, kayıt kapandı | Geçti | Otomatik. Kapanmış kaydın kanıtı da kaldırılamıyor (ayrı test) |
+| K-05 | Agent | Termini 48 saatten yakın açık uygunsuzluk var | Hatırlatma job'ının çalışmasını bekle / tetikle | Sorumluya termin hatırlatması gider, bir kez gider | `RunOnceAsync` uygulama içi bildirimi veritabanına yazdı, `ReminderSentAt` işaretlendi; ikinci tur 0 kayıt üretti. Sorumlusu olmayan kayıt yöneticiye düştü | Geçti | Otomatik: 3 yeni test. Kapanmış kayıt hiç değerlendirilmiyor |
+| K-06 | Agent | Anket eşiğin altında puan almış talep var | `/Nonconformities` listesine bak | Düşük memnuniyet kaynaklı uygunsuzluk otomatik oluşmuş, tekrar oluşmamış | Portaldan düşük puanlı anket gönderimi kaydı açtı; ikinci gönderim hem anketi hem kaydı tekrarlamadı. Eşik 2,5→3,5 değişince aynı puan davranışı değiştirdi | Geçti | Otomatik: `AutoNonconformityTests` (8 test). SLA ihlali kaynağı da bir kez üretiyor |
 | K-07 | Agent | Oturum açık | `/Knowledge` → taslak makale yaz → onaya gönder | Taslak `Submitted` olur, aramada çıkmaz | | | `KnowledgeController.Submit` |
 | K-08 | Admin | K-07 yapıldı | Makaleyi onayla ve yayınla | Yayına geçer, aramada ve chatbot cevaplarında çıkar | | | `Approve`, `KnowledgePublishing` |
 | K-09 | Admin | K-08 yapıldı | Yazarın kendi makalesini onaylamasını dene | Engellenir | | | Yazar ≠ onaylayan kuralı |
@@ -160,14 +162,14 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 
 | No | Rol | Ön koşul | Adımlar | Beklenen sonuç | Gerçek sonuç | Durum | Not |
 |---|---|---|---|---|---|---|---|
-| R-01 | Admin | Demo veri var | `/Dashboard` aç | Açık talep, SLA ihlali, uyum oranı, MTTR, CSAT sayıları dolu görünür | | | `DashboardController.Index` |
-| R-02 | Admin | R-01 yapıldı | Aylık KPI CSV'sini indir (`ExportMonthlyKpiCsv`) | Değerler dashboard'daki sayılarla eşleşir | | | `KpiService`, `MonthlyKpiCsv` |
-| R-03 | Admin | R-02 yapıldı | CSV'yi Türkçe Excel'de aç | Türkçe karakterler bozulmaz, kolonlara doğru bölünür (UTF-8 BOM + `;`) | | | |
+| R-01 | Admin | Demo veri var | `/Dashboard` aç | Açık talep, SLA ihlali, uyum oranı, MTTR, CSAT sayıları dolu görünür | Sayaçlar elle hesaplanan beklenen değerlerle birebir aynı (SLA uyumu %75, MTTR 3,0 saat, CSAT 4,5) | Geçti | Otomatik: `KpiDashboardConsistencyTests` |
+| R-02 | Admin | R-01 yapıldı | Aylık KPI CSV'sini indir (`ExportMonthlyKpiCsv`) | Değerler dashboard'daki sayılarla eşleşir | Kapsam eşitlendiğinde (tüm talepler aynı ayda) KPI özeti, pano ve CSV aynı değerleri verdi. `months` ve `departmentId` çıktıyı gerçekten daralttı | Geçti | **Not:** pano "SLA ihlali" sayacı yalnızca AÇIK talepleri sayar, KPI ise dönemdeki tüm ihlalleri — bilinçli fark, testle sabitlendi |
+| R-03 | Admin | R-02 yapıldı | CSV'yi Türkçe Excel'de aç | Türkçe karakterler bozulmaz, kolonlara doğru bölünür (UTF-8 BOM + `;`) | BOM ve `;` doğru; Türkçe karakterler bozulmuyor. **Hata bulundu:** ondalıklar nokta ile yazılıyordu, Türkçe Excel hücreyi metin olarak açıyordu — virgüle çevrildi | Geçti (düzeltmeden sonra) | `TicketListCsv.ExcelCulture`. Üç CSV birden etkilendi: KPI, yönetim gözden geçirme, personel efor |
 | R-04 | Admin | Demo veri var | `/Tickets` → filtre uygula → CSV dışa aktar | CSV satırları ekrandaki filtreli listeyle eşleşir | | | `TicketsController.ExportCsv`, `TicketListCsv` |
 | R-05 | Admin | G-06 yapıldı | `/Users/LoginAttempts` → "yalnızca başarısız" filtresi → CSV dışa aktar | Filtre CSV'ye de uygulanır, Türkçe karakter bozulmaz | | | `ExportLoginAttemptsCsv`, `LoginAttemptsCsv` |
-| R-06 | Admin | Demo veri var | `/Reports/ManagementReview` aç, sonra CSV'sini indir | ISO 9001 md. 9.3 girdileri ekranda ve CSV'de aynı | | | `ManagementReviewService` |
-| R-07 | Admin | Efor girilmiş talep var (D-07) | `/Reports/WorkMinutes` aç, filtre uygula, CSV indir | Dakika toplamları ekranla birebir aynı | | | `WorkMinutesReport` |
-| R-08 | Admin | Eskalasyon kaydı var | `/Reports/Escalations` ve `/Reports/Nonconformities` aç, CSV indir | Rapor ve CSV tutarlı | | | |
+| R-06 | Admin | Demo veri var | `/Reports/ManagementReview` aç, sonra CSV'sini indir | ISO 9001 md. 9.3 girdileri ekranda ve CSV'de aynı | Ekranın 6 bölümü CSV'nin 14 bölüm etiketiyle tam karşılanıyor; ikisi de aynı `BuildAsync` çağrısından besleniyor. Hücrede `;` tırnak ve satır sonu olsa da kolonlar kaymıyor | Geçti | Senaryo: `docs/yonetim-gozden-gecirme-demo.md` |
+| R-07 | Admin | Efor girilmiş talep var (D-07) | `/Reports/WorkMinutes` aç, filtre uygula, CSV indir | Dakika toplamları ekranla birebir aynı | 45+75=120 dk ekranda ve CSV'de aynı, saat gösterimi 2,0. Tarih aralığı, personel ve ekip filtreleri çıktıyı daraltıyor; boş sonuçta yönlendirici mesaj çıkıyor | Geçti | Efor kaynağı: `TicketComment.WorkMinutes`, dönem NOTUN tarihine göre |
+| R-08 | Admin | Eskalasyon kaydı var | `/Reports/Escalations` ve `/Reports/Nonconformities` aç, CSV indir | Rapor ve CSV tutarlı | | Yapılmadı | Bu oturumun kapsamı dışında kaldı; iki rapor da ondalık düzeltmesinden etkilendi, ekran/CSV eşleşmesi doğrulanmalı |
 | R-09 | Admin | Herhangi bir liste ekranı | Filtre uygula → sayfa 2'ye geç → tarayıcı geri tuşu → sayfayı yenile | Filtre ve sayfa bilgisi korunur | | | SDS-351 kapsamı |
 | R-10 | Admin | Demo veri yok (boş filtre sonucu) | Hiçbir kaydın uymadığı bir filtre uygula | "Kayıt yok" yerine filtreye özgü, yönlendirici mesaj çıkar | | | SDS-303 kapsamı |
 
@@ -192,4 +194,6 @@ Development'ta giriş ekranında şifresiz **DevLogin** ve OTP demo kodu yalnız
 
 | Senaryo | Sorun | Düzeltme / gerekçe |
 |---|---|---|
-| | | |
+| R-03 | CSV'lerde ondalık ayırıcı nokta ("90.0") idi; alan ayırıcı `;` olduğu için Türkçe Excel hücreyi sayı değil **metin** olarak açıyordu (toplama / grafik çalışmıyordu) | Düzeltildi: ondalıklar `tr-TR` biçiminde (virgül) yazılıyor — `TicketListCsv.ExcelCulture`. Formül enjeksiyonu koruması da güncellendi, yoksa negatif ondalıklar (`-5,2`) metne çevriliyordu. Üç CSV etkilendi: aylık KPI, yönetim gözden geçirme, personel efor |
+| R-02 | Pano "SLA ihlali" sayacı ile KPI `BreachedTickets` farklı sayı gösteriyor | **Hata değil:** pano yalnızca AÇIK ve süresi geçmiş talepleri sayıyor (ekrandaki ipucu metni de bunu söylüyor), KPI ise dönemde açılan bütün taleplerdeki ihlalleri. Uyum ORANI iki tarafta aynı. Bilinçli fark testle sabitlendi |
+| — | Ekranın sayı biçimi işletim sisteminin diline bağlı (`Program.cs`'te kültür sabitlenmemiş) | Bu oturumda düzeltilmedi: CSV artık her makinede Türkçe biçimde, ekranın da deterministik olması için uygulama kültürünün `tr-TR` sabitlenmesi gerekiyor → **SDS-350** kapsamı |

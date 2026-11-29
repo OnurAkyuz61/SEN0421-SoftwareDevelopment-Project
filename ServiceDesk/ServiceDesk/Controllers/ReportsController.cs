@@ -548,14 +548,10 @@ public class ReportsController : Controller
     // formül değildir ve tırnaklanırsa Excel'de metin olur — sayı sütununda
     // toplama, sıralama, grafik çalışmaz. "-1+1+cmd|..." gibi sayı olarak
     // ayrıştırılamayan değerler ise korumayı almaya devam eder.
-    private static string Csv(string v)
-    {
-        if (v.Length > 0 && "=+-@".Contains(v[0])
-            && !double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
-            v = "'" + v;
-
-        return v.IndexOfAny(new[] { ';', '"', '\n', '\r' }) >= 0 ? $"\"{v.Replace("\"", "\"\"")}\"" : v;
-    }
+    // Kaçışlama tek yerde: TicketListCsv.Escape (formül enjeksiyonu koruması +
+    // ; / tırnak / satır sonu tırnaklaması). Eskiden aynı mantık burada bir
+    // kopya olarak duruyordu; iki yerde ayrı ayrı değişme riski vardı.
+    private static string Csv(string v) => TicketListCsv.Escape(v);
 }
 
 // Yönetici: güvenlik ve süreç denetim kaydı + OTP gönderim kayıtları

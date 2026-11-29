@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using ServiceDesk.Models;
 
@@ -66,11 +66,32 @@ public static class TicketListCsv
     public static byte[] ToUtf8BomBytes(string csv) =>
         Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv)).ToArray();
 
+    // ───── ONDALIK AYIRICI ───────────────────────────────────────────────
+    // Dosyalar Türkçe Excel için üretiliyor: alan ayırıcı ";" ve ondalık
+    // ayırıcı ",". İkisi birbirine bağlı — ondalık nokta ile yazılırsa Türkçe
+    // Excel hücreyi SAYI değil METİN olarak açar, toplama / grafik çalışmaz.
+    // Alan ayırıcı ";" olduğu için virgül alanı bölmez.
+    public static readonly CultureInfo ExcelCulture = CultureInfo.GetCultureInfo("tr-TR");
+
+    public static string Number(decimal v, string format = "0.0") => v.ToString(format, ExcelCulture);
+
+    public static string Number(double v, string format = "0.0") => v.ToString(format, ExcelCulture);
+
+    public static string Number(int v) => v.ToString(CultureInfo.InvariantCulture);
+
+    // Hücre bir sayı mı? Formül enjeksiyonu korumasında kullanılır: negatif
+    // sayılar "-" ile başladığı için formül sanılıp başına kesme işareti
+    // konmamalı. Hem Türkçe (virgüllü) hem değişmez (noktalı) biçim kabul
+    // edilir; dosya Türkçe yazılır ama eski / dışarıdan gelen değerler de
+    // sayı sayılsın.
+    private static bool SayiMi(string v) =>
+        double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _)
+        || double.TryParse(v, NumberStyles.Float, ExcelCulture, out _);
+
     // ReportsController.Csv ile aynı: formül enjeksiyonu + ; / tırnak kaçışı
     public static string Escape(string v)
     {
-        if (v.Length > 0 && "=+-@".Contains(v[0])
-            && !double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+        if (v.Length > 0 && "=+-@".Contains(v[0]) && !SayiMi(v))
             v = "'" + v;
 
         return v.IndexOfAny(new[] { Separator, '"', '\n', '\r' }) >= 0

@@ -1,4 +1,4 @@
-using ServiceDesk.Services;
+﻿using ServiceDesk.Services;
 
 namespace ServiceDesk.Tests;
 
@@ -46,5 +46,41 @@ public class WorkMinutesReportTests
         Assert.Equal(2, s.Tickets);
         Assert.Equal(120, s.TotalMinutes);
         Assert.Equal(2.0, s.TotalHours);
+    }
+
+    // SDS-269: CSV'deki "Toplam (saat)" kolonu Türkçe Excel'de sayı olarak
+    // okunmalı, yani ondalık ayırıcı virgül olmalı (alan ayırıcı ";").
+    [Theory]
+    [InlineData(0, "0,0")]
+    [InlineData(30, "0,5")]
+    [InlineData(65, "1,1")]
+    [InlineData(120, "2,0")]
+    [InlineData(630, "10,5")]
+    public void FormatHours_turkce_ondalik_ayirici_kullanir(int dakika, string beklenen)
+    {
+        var sonuc = WorkMinutesReportPolicy.FormatHours(dakika);
+
+        Assert.Equal(beklenen, sonuc);
+        Assert.DoesNotContain(".", sonuc);
+        // Virgül alan ayırıcı olmadığı için kolonu bölmez
+        Assert.DoesNotContain(";", sonuc);
+    }
+
+    // Dakika toplamı ile saat gösterimi aynı veriden gelmeli: ekranda ve
+    // CSV'de aynı sayı yazsın (SDS-269 ekran / CSV eşleşmesi).
+    [Fact]
+    public void FormatHours_dakika_toplamiyla_tutarli()
+    {
+        var rows = new[]
+        {
+            new WorkMinutesReportPolicy.Row(1, "A", null, 2, 1, 45),
+            new WorkMinutesReportPolicy.Row(2, "B", "X", 1, 1, 75),
+        };
+        var ozet = WorkMinutesReportPolicy.Totals(rows, distinctTickets: 2);
+
+        Assert.Equal(120, ozet.TotalMinutes);
+        Assert.Equal("2,0", WorkMinutesReportPolicy.FormatHours(ozet.TotalMinutes));
+        // Satırların dakika toplamı özetle birebir aynı
+        Assert.Equal(ozet.TotalMinutes, rows.Sum(r => r.TotalMinutes));
     }
 }
