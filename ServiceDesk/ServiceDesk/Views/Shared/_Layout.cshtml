@@ -13,9 +13,10 @@
     string? Cur(string ctrl) => c == ctrl ? "page" : null;
     var pendingCount = Db.Tickets.Count(t => t.ApprovalStatus == ApprovalStatus.Pending);
     var ncCount = Db.Nonconformities.Count(n => n.Status != NonconformityStatus.Closed);
+    var unansweredCount = Db.ChatbotQuestions.Count(q => !q.IsResolved);
     var area = c switch
     {
-        "Surveys" or "Nonconformities" or "Knowledge" => "Kalite",
+        "Surveys" or "Nonconformities" or "Knowledge" or "Chatbot" => "Kalite",
         "Users" or "Catalog" or "EscalationRules" => "Yönetim",
         _ => "Servis Masası"
     };
@@ -61,6 +62,10 @@
                         @if (ncCount > 0) { <span class="nav-count" title="Açık kayıt">@ncCount</span> }
                     </a>
                     <a class="nav-link @Act("Knowledge")" aria-current="@Cur("Knowledge")" asp-controller="Knowledge" asp-action="Index"><i class="bi bi-journal-text"></i><span>Bilgi Bankası</span></a>
+                    <a class="nav-link @Act("Chatbot")" aria-current="@Cur("Chatbot")" asp-controller="Chatbot" asp-action="Unanswered">
+                        <i class="bi bi-question-circle"></i><span>Cevapsız Sorular</span>
+                        @if (unansweredCount > 0) { <span class="nav-count" title="Açık soru">@unansweredCount</span> }
+                    </a>
                 </nav>
 
                 <div class="side-label">Yönetim</div>
@@ -155,7 +160,11 @@
         </div>
     </div>
 
-    @* Chatbot henüz çalışmıyor; _ChatbotPartial hazır olunca buraya eklenecek *@
+    @* Destek Asistanı (chatbot): yalnızca oturum açmış kullanıcıya *@
+    @if (Me.IsAuthenticated)
+    {
+        <partial name="_ChatbotPartial" />
+    }
     <partial name="_SessionTimeout" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

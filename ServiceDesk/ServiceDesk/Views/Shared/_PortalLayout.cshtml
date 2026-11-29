@@ -104,7 +104,11 @@
         </div>
     </footer>
 
-    @* Chatbot henüz çalışmıyor; _ChatbotPartial hazır olunca buraya eklenecek *@
+    @* Destek Asistanı (chatbot): yalnızca oturum açmış kullanıcıya *@
+    @if (Me.IsAuthenticated)
+    {
+        <partial name="_ChatbotPartial" />
+    }
     <partial name="_SessionTimeout" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

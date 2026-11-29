@@ -5,6 +5,7 @@ using ServiceDesk.Models;
 using ServiceDesk.Services;
 using ServiceDesk.Services.Search;
 using ServiceDesk.Services.Approvals;
+using ServiceDesk.Services.Chatbot;
 using ServiceDesk.Services.Escalations;
 using ServiceDesk.Services.Messaging;
 using ServiceDesk.Services.Notifications;
@@ -96,6 +97,20 @@ builder.Services.AddHostedService<SurveyReminderService>();   // anket hatırlat
 builder.Services.AddHostedService<AttachmentRetentionService>();   // saklama süresi dolan ekleri kalıcı sil
 builder.Services.AddHostedService<OrphanAttachmentScanService>();  // kaydı olmayan dosyaları raporla
 
+// ───── CHATBOT (yapay zekâ destek asistanı) ─────────────────────────────
+// Ayarlar appsettings.json → "Chatbot". Sağlayıcı değişince yalnızca buradaki
+// kayıt değişir; arayüz (IChatCompletionClient) sabit kalır.
+// API anahtarı: dotnet user-secrets set "Chatbot:ApiKey" "..." veya ortam
+// değişkeni Chatbot__ApiKey (appsettings.json'a yazılmaz).
+builder.Services.Configure<ChatbotSettings>(builder.Configuration.GetSection(ChatbotSettings.Section));
+var chatbotProvider = builder.Configuration[$"{ChatbotSettings.Section}:Provider"] ?? "Logging";
+if (string.Equals(chatbotProvider, "OpenAI", StringComparison.OrdinalIgnoreCase))
+    builder.Services.AddHttpClient<IChatCompletionClient, OpenAiChatClient>();   // gerçek sağlayıcı
+else
+    builder.Services.AddSingleton<IChatCompletionClient, LoggingChatClient>();  // geliştirme: loga yazar
+builder.Services.AddScoped<ChatbotEngine>();      // prompt + RAG + geri düşme
+builder.Services.AddSingleton<ChatbotQuota>();    // kullanıcı başına günlük mesaj / token sınırı
+
 // ───── İSTEK SINIRI (arama ve OTP uçları) ───────────────────────────────
 builder.Services.AddServiceDeskRateLimiting(builder.Configuration);
 // ───── OTURUM (SESSION) ──────────────────────────────────────────────────
@@ -170,3 +185,8 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+// Entegrasyon testleri (WebApplicationFactory<Program>) uygulamayı bu sınıf
+// üzerinden ayağa kaldırır; üst düzey ifadelerin ürettiği sınıf varsayılan
+// olarak internal olduğu için public yapılıyor.
+public partial class Program { }

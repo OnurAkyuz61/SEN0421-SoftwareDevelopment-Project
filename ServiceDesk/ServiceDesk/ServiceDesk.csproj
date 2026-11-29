@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Bilgisayarda sadece .NET 9 runtime varsa da çalışsın -->
     <RollForward>Major</RollForward>
+    <!-- Chatbot API anahtarı için: dotnet user-secrets set "Chatbot:ApiKey" "..." -->
+    <UserSecretsId>servicedesk-sds07-9b1f6c2e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

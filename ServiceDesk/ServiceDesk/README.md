@@ -23,6 +23,7 @@ dotnet run
 cd ..
 dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 ```
+Entegrasyon testleri (`ServiceDesk.Tests/Integration`) uygulamayı `WebApplicationFactory` ile bellekte SQLite üzerinde çalıştırır; SQL Server gerekmez. Kapsam raporu: `..\kapsam-raporu.bat`.
 
 ## Uygulama bölümleri
 | Bölüm | Adres | Kim kullanır |
@@ -36,6 +37,8 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 | Talepler | `/Tickets` | Destek / Yönetici (filtre + sayfalama) |
 | Arşiv | `/Tickets/Archived` | Destek / Yönetici (soft-delete edilmiş talepler) |
 | Profil | `/Profile` | Oturum açmış herkes |
+| Destek Asistanı (chatbot) | sağ alttaki düğme · `/Chatbot/Ask` | Oturum açmış herkes |
+| Cevapsız sorular | `/Chatbot/Unanswered` | Destek / Yönetici |
 
 ## Auth ve roller
 - Akış: e-posta + şifre → OTP kanalı (SMS/WhatsApp simülasyonu) → 6 haneli kod → oturum
@@ -74,7 +77,7 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 - **Dosya yükleme:** Uzantı + içerik imzası (`UploadPolicy`); görseller güvenli başlıklarla sunulur.
 - **Eşzamanlı düzenleme:** `Ticket.RowVersion` + `TicketConcurrency`.
 - **Katalog:** Kategori / birim / ekip adları benzersiz; ekip lideri yalnızca aktif Agent/Admin.
-- **Chatbot:** UI iskeleti var, henüz API yok; layout’lardan gizlendi (`_ChatbotPartial`).
+- **Chatbot:** bilgi bankası destekli yapay zekâ cevabı (RAG), hata / zaman aşımında anahtar kelime aramasına geri düşer. Ayrıntılar ve ayarlar: kök `README.md` → *Yapay zekâ destek asistanı*.
 
 ## Klasör yapısı
 | Dosya / klasör | İçerik |
@@ -88,6 +91,9 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 | `Services/UploadPolicy.cs` / `FileStorage.cs` | Dosya doğrulama ve saklama |
 | `Services/PasswordRules.cs` / `PhoneRules.cs` / `CatalogRules.cs` | Doğrulama kuralları |
 | `Services/Paging.cs` | Ortak sayfalama |
+| `Services/Chatbot/` | Chatbot: `IChatCompletionClient` (Logging / OpenAI), `ChatbotEngine` (prompt + RAG + geri düşme), `ChatbotQuota`, `PiiMasker` |
+| `Controllers/ChatbotController.cs` | Chatbot uçları + cevapsız sorular |
+| `Views/Shared/_ChatbotPartial.cshtml` + `wwwroot/js/chatbot.js` | Chatbot arayüzü |
 | `Services/TicketConcurrency.cs` | Eşzamanlı düzenleme |
 | `Services/ApprovalPolicy.cs` / `TicketWorkflow.cs` | Onay ve durum geçişleri |
 | `Services/NotificationService.cs` | Uygulama içi (+ e-posta stub) bildirimler |

@@ -1,0 +1,112 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ServiceDesk.Models;
+
+namespace ServiceDesk.Tests.Integration;
+
+// Testte bir kullanıcının tarayıcısı: çerezleri (oturum + antiforgery) tutar,
+// yönlendirmeyi izlemez. Formlar gerçek sayfadan alınan antiforgery
+// belirteciyle gönderilir.
+public sealed class TestBrowser : IDisposable
+{
+    private static readonly Regex TokenInput = new(
+        "<input[^>]*name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"", RegexOptions.Compiled);
+
+    // Her rolün açabildiği, antiforgery belirteci içeren sayfa
+    private const string DefaultTokenPage = "/Profile";
+
+    public HttpClient Client { get; }
+
+    private TestBrowser(HttpClient client) => Client = client;
+
+    public static TestBrowser Anonymous(ServiceDeskFactory factory) => new(factory.CreateBrowserClient());
+
+    // Gerçek giriş akışı: şifre → OTP kanalı (SMS) → 6 haneli kod → rol bazlı yönlendirme
+    public static async Task<TestBrowser> LoginAsync(ServiceDeskFactory factory, TestAccount account)
+    {
+        var browser = Anonymous(factory);
+
+        var r = await browser.PostFormAsync("/Account/Login", "/Account/Login",
+            ("Email", account.Email), ("Password", ServiceDeskFactory.Password));
+        Assert.Equal("/Account/OtpChannel", r.Location());
+
+        r = await browser.PostFormAsync("/Account/OtpChannel", "/Account/OtpChannel", ("Channel", "Sms"));
+        Assert.Equal("/Account/OtpVerify", r.Location());
+
+        var code = factory.Sms.LastCodeFor(account.Phone);
+        Assert.NotNull(code);
+
+        r = await browser.PostFormAsync("/Account/OtpVerify", "/Account/OtpVerify", ("Code", code!));
+        Assert.Equal(account.Role == UserRole.User ? "/Portal" : "/Dashboard", r.Location());
+
+        return browser;
+    }
+
+    public async Task<string> GetTokenAsync(string pageUrl = DefaultTokenPage)
+    {
+        var res = await Client.GetAsync(pageUrl);
+        Assert.True(res.StatusCode == HttpStatusCode.OK,
+            $"{pageUrl} açılamadı: {(int)res.StatusCode} {res.Headers.Location}");
+
+        var match = TokenInput.Match(await res.Content.ReadAsStringAsync());
+        Assert.True(match.Success, $"{pageUrl} sayfasında antiforgery alanı bulunamadı");
+        return WebUtility.HtmlDecode(match.Groups[1].Value);
+    }
+
+    // Form gönderimi (application/x-www-form-urlencoded + antiforgery belirteci)
+    public async Task<HttpResponseMessage> PostFormAsync(string url, string tokenPage,
+                                                         params (string Key, string Value)[] fields)
+    {
+        var token = await GetTokenAsync(tokenPage);
+        var body = fields
+            .Select(f => new KeyValuePair<string, string>(f.Key, f.Value))
+            .Append(new KeyValuePair<string, string>("__RequestVerificationToken", token));
+        return await Client.PostAsync(url, new FormUrlEncodedContent(body));
+    }
+
+    public Task<HttpResponseMessage> PostFormAsync(string url, params (string Key, string Value)[] fields) =>
+        PostFormAsync(url, DefaultTokenPage, fields);
+
+    // JSON uçları (chatbot): gövde application/json, cevap JsonElement
+    public async Task<(HttpStatusCode Status, JsonElement Body)> PostJsonAsync(string url, object payload)
+    {
+        var res = await Client.PostAsJsonAsync(url, payload);
+        var text = await res.Content.ReadAsStringAsync();
+        var json = string.IsNullOrWhiteSpace(text) ? default : JsonDocument.Parse(text).RootElement.Clone();
+        return (res.StatusCode, json);
+    }
+
+    public async Task<(HttpStatusCode Status, JsonElement Body)> GetJsonAsync(string url)
+    {
+        var res = await Client.GetAsync(url);
+        var text = await res.Content.ReadAsStringAsync();
+        var json = string.IsNullOrWhiteSpace(text) ? default : JsonDocument.Parse(text).RootElement.Clone();
+        return (res.StatusCode, json);
+    }
+
+    public async Task<string> GetHtmlAsync(string url)
+    {
+        var res = await Client.GetAsync(url);
+        Assert.True(res.StatusCode == HttpStatusCode.OK, $"{url} açılamadı: {(int)res.StatusCode} {res.Headers.Location}");
+        // Razor Türkçe karakterleri &#x...; olarak kodlar; karşılaştırma için çözülür
+        return WebUtility.HtmlDecode(await res.Content.ReadAsStringAsync());
+    }
+
+    public void Dispose() => Client.Dispose();
+}
+
+public static class ResponseExtensions
+{
+    // Yönlendirme adresinin yolu (sorgu dizesi olmadan)
+    public static string? Location(this HttpResponseMessage response)
+    {
+        var location = response.Headers.Location;
+        if (location == null) return null;
+
+        var path = location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString;
+        var q = path.IndexOf('?');
+        return q >= 0 ? path[..q] : path;
+    }
+}

@@ -42,11 +42,15 @@ public class DashboardController : Controller
         var ilkYanitOlculen = await tickets.CountAsync(t => t.FirstResponseDueAt != null);
         var ilkYanitIhlal = await tickets.CountAsync(t => t.IsFirstResponseBreached);
 
-        // Çözüm ve ilk yanıt süreleri: ortalama SQL tarafında alınır
-        var cozulmusSureler = await tickets
-            .Where(t => t.ResolvedAt != null)
-            .Select(t => EF.Functions.DateDiffMinute(t.CreatedAt, t.ResolvedAt!.Value))
-            .ToListAsync();
+        // Çözüm süreleri: yalnızca iki tarih kolonu çekilir, dakika farkı bellekte
+        // hesaplanır. (EF.Functions.DateDiffMinute yalnızca SQL Server'da çalıştığı
+        // için entegrasyon testlerindeki SQLite veritabanında sayfa açılmıyordu.)
+        var cozulmusSureler = (await tickets
+                .Where(t => t.ResolvedAt != null)
+                .Select(t => new { t.CreatedAt, ResolvedAt = t.ResolvedAt!.Value })
+                .ToListAsync())
+            .Select(t => (int)(t.ResolvedAt - t.CreatedAt).TotalMinutes)
+            .ToList();
 
         var puanlar = await _db.SurveyAnswers.AsNoTracking().Select(a => a.Score).ToListAsync();
 

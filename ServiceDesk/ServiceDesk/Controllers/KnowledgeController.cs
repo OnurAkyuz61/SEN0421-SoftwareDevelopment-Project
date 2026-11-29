@@ -90,12 +90,19 @@ public class KnowledgeController : Controller
         return View(article);
     }
 
+    // title: "Cevapsız sorular" listesindeki "Makale yaz" düğmesi soruyu
+    // yeni makalenin başlığına önceden yazar
     [AuthorizeRole(UserRole.Agent, UserRole.Admin)]
-    public async Task<IActionResult> Edit(int? id)
+    public async Task<IActionResult> Edit(int? id, string? title = null)
     {
         await LoadCategoriesAsync();
 
-        if (id == null) return View(new KnowledgeArticle());
+        if (id == null)
+        {
+            var baslik = (title ?? "").Trim();
+            if (baslik.Length > 200) baslik = baslik[..200];
+            return View(new KnowledgeArticle { Title = baslik });
+        }
 
         // Yazar bilgisi sağdaki "Bilgi" kartında gösteriliyor
         var article = await _db.KnowledgeArticles

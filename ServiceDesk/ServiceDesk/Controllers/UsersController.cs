@@ -129,8 +129,11 @@ public class UsersController : Controller
         ViewBag.TopTargets = await _db.LoginAttempts.AsNoTracking()
             .Where(l => l.AttemptedAt >= gun && l.Result != LoginResult.Success && l.Result != LoginResult.DevLogin)
             .GroupBy(l => l.Email)
+            // Sıralama projeksiyondan ÖNCE: EF, kurucuyla oluşturulan kaydın
+            // alanına göre (x.Count) sıralamayı SQL'e çeviremiyor, sayfa 500 veriyordu
+            .OrderByDescending(g => g.Count()).Take(5)
             .Select(g => new LoginTargetRow(g.Key, g.Count()))
-            .OrderByDescending(x => x.Count).Take(5).ToListAsync();
+            .ToListAsync();
 
         return View(await query.OrderByDescending(l => l.AttemptedAt).Take(Limit).ToListAsync());
     }

@@ -1,74 +1,43 @@
-@* CHATBOT – ŞİMDİLİK GİZLİ
-   Mesaj gönderme çalışmadığı için layout'lardan (_Layout / _PortalLayout) çıkarıldı;
-   sağ altta bozuk bir "Destek Asistanı" düğmesi görünmesin diye.
-   Aktifleştirirken: input/butonlardaki "disabled" kaldırılacak, mesajlar bir API'ye
-   bağlanacak, ardından layout'lara <partial name="_ChatbotPartial" /> yeniden eklenecek. *@
+@* CHATBOT – DESTEK ASİSTANI
+   _Layout ve _PortalLayout'ta yalnızca oturum açmış kullanıcıya gösterilir.
+   Mesajlar POST /Chatbot/Ask'e JSON olarak gider; davranış wwwroot/js/chatbot.js'te.
+   Uç adresleri data-* özniteliklerinden okunur ki JS dosyasında adres yazılı olmasın. *@
 <button class="chat-fab" type="button" data-bs-toggle="collapse" data-bs-target="#chatPanel"
         aria-controls="chatPanel" aria-expanded="false" title="Destek Asistanı">
     <i class="bi bi-chat-dots"></i><span class="d-none d-sm-inline">Destek Asistanı</span>
 </button>
 
-<div class="collapse chat-panel" id="chatPanel">
+<div class="collapse chat-panel" id="chatPanel" role="dialog" aria-label="Destek Asistanı"
+     data-ask-url="@Url.Action("Ask", "Chatbot")"
+     data-feedback-url="@Url.Action("Feedback", "Chatbot")"
+     data-suggest-url="@Url.Action("SuggestTicket", "Chatbot")"
+     data-reset-url="@Url.Action("Reset", "Chatbot")"
+     data-sla-url="@Url.Action("Sla", "Chatbot")"
+     data-tickets-url="@Url.Content("~/api/portal/tickets")"
+     data-ticket-url="@Url.Action("Details", "Portal")/"
+     data-create-url="@Url.Action("Create", "Portal")">
     <div class="chat-head">
         <span class="chat-avatar"><i class="bi bi-robot"></i></span>
         <div class="flex-grow-1 lh-sm">
             <div class="fw-semibold">Destek Asistanı</div>
-            <div class="small text-muted"><span class="status-dot"></span>Yakında aktif olacak</div>
+            <div class="small text-muted"><span class="status-dot on"></span>Çevrimiçi</div>
         </div>
-        <button type="button" class="btn btn-sm btn-light border" disabled title="Yeni sohbet"><i class="bi bi-arrow-clockwise"></i></button>
+        <button type="button" class="btn btn-sm btn-light border" data-chat-reset title="Yeni sohbet" aria-label="Yeni sohbet"><i class="bi bi-arrow-clockwise"></i></button>
         <button type="button" class="btn-close ms-1" data-bs-toggle="collapse" data-bs-target="#chatPanel" aria-label="Kapat"></button>
     </div>
 
-    <div class="chat-notice"><i class="bi bi-info-circle"></i> Bu bölüm önizlemedir, mesaj gönderilemez.</div>
-
-    <div class="chat-body">
-        <div class="chat-day">Bugün</div>
-
-        <div class="msg-row">
-            <span class="chat-avatar sm"><i class="bi bi-robot"></i></span>
-            <div>
-                <div class="msg bot">Merhaba! Ben ServiceDesk asistanıyım. Size nasıl yardımcı olabilirim?</div>
-                <div class="msg-time">09:41</div>
-            </div>
-        </div>
-
-        <div class="msg-row me">
-            <div>
-                <div class="msg user">VPN bağlantım sürekli kopuyor.</div>
-                <div class="msg-time text-end">09:42</div>
-            </div>
-        </div>
-
-        <div class="msg-row">
-            <span class="chat-avatar sm"><i class="bi bi-robot"></i></span>
-            <div>
-                <div class="msg bot">
-                    Anladım. Önce şunları deneyebilirsiniz:
-                    <ol class="mb-1 mt-1 ps-3">
-                        <li>VPN uygulamasını kapatıp açın</li>
-                        <li>Farklı bir ağa bağlanın</li>
-                    </ol>
-                    Sorun devam ederse sizin için bir arıza talebi oluşturabilirim.
-                </div>
-                <div class="msg-time">09:42</div>
-            </div>
-        </div>
-
-        <div class="msg-row">
-            <span class="chat-avatar sm"><i class="bi bi-robot"></i></span>
-            <div class="msg bot typing"><span></span><span></span><span></span></div>
-        </div>
-    </div>
+    <div class="chat-body" data-chat-body aria-live="polite"></div>
 
     <div class="chat-quick">
-        <button type="button" class="chip" disabled><i class="bi bi-plus-circle"></i> Talep oluştur</button>
-        <button type="button" class="chip" disabled><i class="bi bi-search"></i> Talebim ne durumda?</button>
-        <button type="button" class="chip" disabled><i class="bi bi-clock"></i> SLA süreleri</button>
+        <button type="button" class="chip" data-chip="create"><i class="bi bi-plus-circle"></i> Talep oluştur</button>
+        <button type="button" class="chip" data-chip="status"><i class="bi bi-search"></i> Talebim ne durumda?</button>
+        <button type="button" class="chip" data-chip="sla"><i class="bi bi-clock"></i> SLA süreleri</button>
     </div>
 
-    <div class="chat-foot">
-        <button type="button" class="btn btn-light border btn-sm" disabled title="Dosya ekle"><i class="bi bi-paperclip"></i></button>
-        <input class="form-control form-control-sm" placeholder="Mesajınızı yazın..." disabled />
-        <button type="button" class="btn btn-primary btn-sm" disabled title="Gönder"><i class="bi bi-send"></i></button>
-    </div>
+    <form class="chat-foot" data-chat-form autocomplete="off">
+        <input class="form-control form-control-sm" placeholder="Mesajınızı yazın..." maxlength="500" aria-label="Mesaj" />
+        <button type="submit" class="btn btn-primary btn-sm" title="Gönder" aria-label="Gönder"><i class="bi bi-send"></i></button>
+    </form>
 </div>
+
+<script src="~/js/chatbot.js" asp-append-version="true" defer></script>

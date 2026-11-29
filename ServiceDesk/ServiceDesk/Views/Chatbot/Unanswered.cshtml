@@ -10,7 +10,8 @@
     <div class="me-auto">
         <a asp-controller="Knowledge" asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Bilgi Bankası</a>
         <h4 class="fw-bold mb-0 mt-1">Chatbot'un cevaplayamadığı sorular</h4>
-        <div class="text-muted small">Bilgi bankasında karşılığı olmayan sorular. En çok sorulanlar üstte; eksik makaleyi yazıp soruyu kapatın.</div>
+        <div class="text-muted small">Bilgi bankasında karşılığı olmayan ya da cevabı faydasız bulunan sorular. En çok sorulanlar üstte.</div>
+        <div class="text-muted small">Akış: <b>Makale yaz</b> → makale onaylanıp yayınlanınca listeden seçip <b>Ele alındı</b> ile soruya bağlayın.</div>
     </div>
     <a asp-action="Unanswered" asp-route-resolved="false" class="btn btn-sm @(cozulenler ? "btn-light border" : "btn-primary")">Açık</a>
     <a asp-action="Unanswered" asp-route-resolved="true" class="btn btn-sm @(cozulenler ? "btn-primary" : "btn-light border")">Ele alınan</a>
@@ -23,7 +24,7 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>
-                <tr><th>Soru</th><th class="text-center">Sorulma</th><th>İlk</th><th>Son</th><th style="width:340px"></th></tr>
+                <tr><th>Soru</th><th class="text-center">Sorulma</th><th>İlk</th><th>Son</th><th style="width:430px"></th></tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
@@ -51,6 +52,10 @@
                             else
                             {
                                 <form asp-action="Resolve" asp-route-id="@q.Id" method="post" class="d-flex gap-2">
+                                    <a asp-controller="Knowledge" asp-action="Edit" asp-route-title="@q.Text"
+                                       class="btn btn-sm btn-outline-primary text-nowrap" title="Bu soru için yeni makale yaz">
+                                        <i class="bi bi-pencil-square"></i> Makale yaz
+                                    </a>
                                     <select name="articleId" class="form-select form-select-sm">
                                         <option value="">Makale bağlama</option>
                                         @foreach (var a in makaleler) { <option value="@a.Id">@a.Title</option> }

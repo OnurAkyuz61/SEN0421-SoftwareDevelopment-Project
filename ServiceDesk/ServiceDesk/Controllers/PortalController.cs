@@ -6,6 +6,7 @@ using ServiceDesk.Filters;
 using ServiceDesk.Models;
 using ServiceDesk.Services;
 using ServiceDesk.Services.Approvals;
+using ServiceDesk.Services.Chatbot;
 
 namespace ServiceDesk.Controllers;
 
@@ -81,10 +82,23 @@ public class PortalController : Controller
         return View(list);
     }
 
-    public async Task<IActionResult> Create()
+    // fromChatbot=true: Destek Asistanı'nın konuşmadan çıkardığı taslak
+    // (ChatbotController.SuggestTicket) formu doldurur. Talep yine kullanıcı
+    // formu kontrol edip gönderince açılır.
+    public async Task<IActionResult> Create(bool fromChatbot = false)
     {
         await LoadCategoriesAsync();
-        return View(new Ticket { Type = TicketType.Incident });
+        var ticket = new Ticket { Type = TicketType.Incident };
+
+        if (fromChatbot && ChatbotSession.TakeDraft(HttpContext.Session) is { } taslak)
+        {
+            ticket.Title = taslak.Title;
+            ticket.Description = taslak.Description;
+            if (taslak.CategoryId is int kategoriId) ticket.CategoryId = kategoriId;
+            TempData["Ok"] = "Form, Destek Asistanı'nın önerisiyle dolduruldu. Kontrol edip gönderin.";
+        }
+
+        return View(ticket);
     }
 
     private async Task LoadCategoriesAsync()

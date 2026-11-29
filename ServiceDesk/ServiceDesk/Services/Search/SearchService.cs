@@ -114,22 +114,38 @@ public class SearchService
     // soruda 1, diğerlerinde 2), skor kuralı ise ortak.
     public async Task<List<ArticleHit>> AnswerArticlesAsync(string? question, int take)
     {
-        var ranked = SearchRanking.Build(question, SearchRanking.ArticleFields, minWordLength: 3);
-        if (ranked == null) return new List<ArticleHit>();
-
-        var esik = ranked.WordCount >= 2 ? 2 : 1;
-
-        return await _db.KnowledgeArticles.AsNoTracking()
-            .Where(a => a.Status == KnowledgeArticleStatus.Published)
-            .Where(ranked.MatchesAtLeast(esik))
-            .OrderByDescending(ranked.Score)
-            .ThenBy(a => a.Title)
+        return await AnswerQuery(question)
             .Take(take)
             .Select(a => new ArticleHit(a.Id, a.Title,
                 a.Category == null ? null : a.Category.Name,
                 a.UsedCount, a.HelpfulCount, a.NotHelpfulCount))
             .ToListAsync();
     }
+
+    // Chatbot eşiği uygulanmış, skora göre sıralı YAYINDAKİ makale sorgusu.
+    // Yapay zekâ cevabı (RAG) makale gövdesine de ihtiyaç duyduğu için sorgu
+    // açık döner; çağıran Take / Select'i kendisi yapar. Aranacak kelime
+    // yoksa boş sonuç döner.
+    public IQueryable<KnowledgeArticle> AnswerQuery(string? question) =>
+        ApplyAnswerRule(_db.KnowledgeArticles.AsNoTracking(), question);
+
+    // Kuralın kendisi kaynaktan bağımsız: birim testi (ChatbotAnswerQualityTests)
+    // aynı kuralı bellekteki makale listesine uygular.
+    public static IQueryable<KnowledgeArticle> ApplyAnswerRule(IQueryable<KnowledgeArticle> source, string? question)
+    {
+        var ranked = SearchRanking.Build(question, SearchRanking.ArticleFields, minWordLength: 3);
+        if (ranked == null) return source.Where(a => false);
+
+        return source
+            .Where(a => a.Status == KnowledgeArticleStatus.Published)
+            .Where(ranked.MatchesAtLeast(AnswerThreshold(ranked.WordCount)))
+            .OrderByDescending(ranked.Score)
+            .ThenBy(a => a.Title);
+    }
+
+    // Cevap sayılması için tutması gereken kelime sayısı: tek kelimelik
+    // soruda 1, diğerlerinde 2 (SDS-258 kalite testi bu eşiği ölçer)
+    public static int AnswerThreshold(int wordCount) => wordCount >= 2 ? 2 : 1;
 
     // ───── Talepler ──────────────────────────────────────────────────────
 

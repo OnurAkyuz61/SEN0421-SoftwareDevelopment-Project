@@ -100,8 +100,7 @@ public class SlaMonitorService : BackgroundService
         foreach (var t in tickets)
         {
             // 0) İlk yanıt ihlali — çözüm ihlalinden ayrı, bir kez işaretlenir
-            if (!t.IsFirstResponseBreached && t.FirstRespondedAt == null
-                && t.FirstResponseDueAt != null && now > t.FirstResponseDueAt)
+            if (IsFirstResponseBreachDue(t, now))
             {
                 t.IsFirstResponseBreached = true;
                 t.FirstResponseBreachedAt = now;
@@ -115,8 +114,7 @@ public class SlaMonitorService : BackgroundService
 
             // 1) SLA yaklaşıyor uyarısı — talep başına bir kez, eşik politikadan
             var warnMinutes = t.SlaPolicy?.WarningMinutesBefore ?? DefaultWarningMinutes;
-            if (!t.IsSlaBreached && t.SlaDueAt > now && t.SlaWarningSentAt == null
-                && t.SlaDueAt <= now.AddMinutes(warnMinutes))
+            if (IsWarningDue(t, now, warnMinutes))
             {
                 var kalan = (int)(t.SlaDueAt - now).TotalMinutes;
                 await NotifyOwnersAsync(db, notify, t, NotificationType.SlaWarning,
@@ -128,7 +126,7 @@ public class SlaMonitorService : BackgroundService
             }
 
             // 2) İhlal tespiti — bir kez işaretlenir
-            if (!t.IsSlaBreached && now > t.SlaDueAt)
+            if (IsBreachDue(t, now))
             {
                 t.IsSlaBreached = true;
                 t.SlaBreachedAt = now;
@@ -165,6 +163,22 @@ public class SlaMonitorService : BackgroundService
             notify.SignalDelivery();
         }
     }
+
+    // ───── Zaman kararları (saf; birim testi: BackgroundJobTimingTests) ──────
+
+    // İlk yanıt süresi doldu ve henüz işaretlenmedi
+    public static bool IsFirstResponseBreachDue(Ticket t, DateTime nowUtc) =>
+        !t.IsFirstResponseBreached && t.FirstRespondedAt == null
+        && t.FirstResponseDueAt != null && nowUtc > t.FirstResponseDueAt;
+
+    // Çözüm süresine warnMinutes ya da daha az kaldı; uyarı bir kez gider
+    public static bool IsWarningDue(Ticket t, DateTime nowUtc, int warnMinutes) =>
+        !t.IsSlaBreached && t.SlaDueAt > nowUtc && t.SlaWarningSentAt == null
+        && t.SlaDueAt <= nowUtc.AddMinutes(warnMinutes);
+
+    // Çözüm süresi aşıldı ve henüz ihlal olarak işaretlenmedi
+    public static bool IsBreachDue(Ticket t, DateTime nowUtc) =>
+        !t.IsSlaBreached && nowUtc > t.SlaDueAt;
 
     // Atanan kişi varsa ona, yoksa tüm destek ekibine
     private static async Task NotifyOwnersAsync(

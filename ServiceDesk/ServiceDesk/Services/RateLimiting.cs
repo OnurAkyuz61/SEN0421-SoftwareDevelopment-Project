@@ -14,10 +14,13 @@ namespace ServiceDesk.Services;
 //              (LoginAuditService) bunun üzerine ikinci katmandır.
 //   • search : talep, arşiv, bilgi bankası, kullanıcı ve onay aramaları.
 //              Oturumdaki kullanıcı (yoksa IP) başına kayan pencere.
+//   • chatbot: Destek Asistanı mesajları (yapay zekâ maliyeti). Kullanıcı
+//              başına kayan pencere; günlük toplam sınır ayrıca ChatbotQuota'da.
 public static class RateLimitPolicies
 {
     public const string Otp = "otp";
     public const string Search = "search";
+    public const string Chatbot = "chatbot";
 }
 
 public class RateLimitSettings
@@ -32,6 +35,9 @@ public class RateLimitSettings
     public int SearchPermitLimit { get; set; } = 60;
     public int SearchWindowSeconds { get; set; } = 60;
     public int SearchSegments { get; set; } = 6;
+
+    public int ChatbotPermitLimit { get; set; } = 10;
+    public int ChatbotWindowSeconds { get; set; } = 60;
 }
 
 public static class RateLimitingSetup
@@ -73,6 +79,22 @@ public static class RateLimitingSetup
                     PermitLimit = cfg.SearchPermitLimit,
                     Window = TimeSpan.FromSeconds(cfg.SearchWindowSeconds),
                     SegmentsPerWindow = Math.Max(1, cfg.SearchSegments),
+                    QueueLimit = 0
+                });
+            });
+
+            opt.AddPolicy(RateLimitPolicies.Chatbot, ctx =>
+            {
+                if (!cfg.Enabled) return RateLimitPartition.GetNoLimiter("off");
+
+                var user = TryGetSessionInt(ctx, SessionKeys.UserId);
+                var key = user != null ? $"chatbot:u{user}" : $"chatbot:ip{ctx.Connection.RemoteIpAddress}";
+
+                return RateLimitPartition.GetSlidingWindowLimiter(key, _ => new SlidingWindowRateLimiterOptions
+                {
+                    PermitLimit = cfg.ChatbotPermitLimit,
+                    Window = TimeSpan.FromSeconds(cfg.ChatbotWindowSeconds),
+                    SegmentsPerWindow = 6,
                     QueueLimit = 0
                 });
             });

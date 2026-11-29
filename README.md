@@ -25,11 +25,12 @@ Uygulamanın temel akışları çalışır durumda; Sprint 2’de güvenlik, do�
 - ISO kalite katmanı: uygunsuzluklar, bilgi bankası, memnuniyet anketleri
 - Katalog (kategori / birim / ekip), eskalasyon kuralları, kullanıcı yönetimi
 - Soft-delete arşiv ekranı; şifre karmaşıklığı, dosya yükleme doğrulaması, eşzamanlı düzenleme koruması
-- Birim testleri (`ServiceDesk.Tests`)
+- Yapay zekâ destek asistanı (chatbot): bilgi bankası destekli cevap (RAG), hızlı yanıt çipleri, talep taslağı, cevapsız soru akışı
+- Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory) ve kapsam raporu
 
 ### Bilinen kısıtlar / sonraki adımlar
 - OTP SMS/WhatsApp ve e-posta gönderimi simülasyon (Development’ta demo kod / log)
-- Chatbot UI hazır ama henüz bağlı değil (layout’tan gizlendi)
+- Chatbot varsayılan olarak geliştirme sağlayıcısıyla (`Logging`) çalışır; gerçek yapay zekâ için API anahtarı gerekir
 - Gerçek SMTP / SMS sağlayıcı entegrasyonu
 
 ---
@@ -88,6 +89,12 @@ cd ServiceDesk
 dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 ```
 
+- **Birim testleri:** saf kural sınıfları, chatbot (sahte LLM istemcisiyle), arka plan servislerinin zaman kuralları
+- **Entegrasyon testleri** (`ServiceDesk.Tests/Integration`): uygulama `WebApplicationFactory` ile bellekte ayağa kalkar, veritabanı bellekte SQLite'tır (SQL Server gerekmez). Giriş + OTP akışı, yetki matrisi, talep yaşam döngüsü, chatbot akışı
+- **Güvenlik denetimi:** tüm POST uçlarının antiforgery ya da JSON gövde kuralıyla korunduğu otomatik kontrol edilir
+- **Kapsam raporu:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
+- **Chatbot cevap kalitesi (SDS-258):** [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md)
+
 ### Demo hesaplar (yalnızca Development)
 | E-posta | Şifre | Rol |
 |---|---|---|
@@ -99,6 +106,67 @@ Development’ta giriş sayfasında şifresiz **DevLogin** ve OTP demo kodu yaln
 
 ---
 
+## Yapay zekâ destek asistanı (chatbot)
+
+Sağ alttaki **Destek Asistanı** yalnızca oturum açmış kullanıcıya görünür (portal ve yönetim paneli).
+
+### Mimari (RAG)
+```
+Kullanıcı sorusu ──► POST /Chatbot/Ask
+                       │
+                       ├─ "Talebim ne durumda?" ─► yalnızca kullanıcının kendi talepleri ─┐
+                       │                                                                 │
+                       └─ SearchService: yayındaki en ilgili 3-5 makale ─────────────────┤
+                                                                                         ▼
+                      ChatbotEngine: sistem prompt'u + oturum geçmişi + bağlam (veri olarak)
+                                                                                         │
+                                       IChatCompletionClient (Logging / OpenAI uyumlu)  ◄┘
+                                                │
+                     cevap + kaynak makale bağlantıları ◄── hata / zaman aşımı: anahtar kelime sonucu
+```
+- **Bağlam (RAG):** soru önce bilgi bankasında aranır; bulunan yayındaki makaleler modele `<bilgi_bankasi>` bölümünde verilir, cevapla birlikte makale bağlantıları döner.
+- **Kurallar (sistem prompt'u):** yalnızca Türkçe ve servis masası kapsamında cevap; bilgi yoksa uydurmaz, talep açmayı önerir; makale içeriği *veri* olarak işaretlenir ve içindeki talimatlar uygulanmaz (prompt injection).
+- **Geri düşme:** yapay zekâ servisi hata verir ya da `TimeoutSeconds` içinde cevap vermezse kullanıcıya bilgi notuyla anahtar kelime araması sonucu gösterilir.
+- **Sohbet geçmişi:** oturumda son `MaxHistoryMessages` mesaj tutulur; **Yeni sohbet** düğmesi siler.
+- **Talep oluşturma:** konuşmadan başlık / açıklama / kategori önerisi üretilir; kullanıcı onaylarsa `Portal/Create` formu dolar, talebi kullanıcı gönderir.
+- **Cevapsız sorular:** bilgi bankasında karşılığı olmayan ya da *faydasız* bulunan soru `Chatbot/Unanswered` listesine düşer → **Makale yaz** → onay → **Ele alındı** ile makaleye bağlanır.
+- **Kayıt ve KVKK:** her cevap için soru, kullanılan makaleler, süre ve token kullanımı loglanır; e-posta ve telefon numaraları maskelenir (`PiiMasker`).
+- **Maliyet koruması:** kullanıcı başına dakikalık istek sınırı (`RateLimiting:Chatbot*`) ve günlük mesaj / token sınırı (`ChatbotQuota`).
+
+### Yapılandırma (`appsettings.json` → `Chatbot`)
+| Ayar | Varsayılan | Açıklama |
+|---|---|---|
+| `Provider` | `Logging` | `None`: yapay zekâ kapalı (yalnızca arama) · `Logging`: dış servise gitmeyen geliştirme sağlayıcısı · `OpenAI`: OpenAI uyumlu `/chat/completions` |
+| `ApiUrl` / `Model` | OpenAI / `gpt-4o-mini` | OpenAI uyumlu başka bir servis de kullanılabilir (ör. yerelde Ollama) |
+| `TimeoutSeconds` | 15 | Bu süre aşılırsa anahtar kelime aramasına geri düşülür |
+| `MaxContextArticles` | 4 | Modele verilecek makale sayısı (3-5) |
+| `MaxHistoryMessages` | 6 | Bağlama eklenen son mesaj sayısı |
+| `MaxAnswerTokens` | 400 | Tek cevabın en fazla token'ı |
+| `DailyMessageLimit` / `DailyTokenLimit` | 50 / 20000 | Kullanıcı başına günlük sınır (0 = sınırsız) |
+
+API anahtarı `appsettings.json`'a **yazılmaz**:
+```bash
+cd ServiceDesk/ServiceDesk
+dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
+# sunucuda: ortam değişkeni Chatbot__ApiKey
+```
+
+### Kapsam ve kısıtlar
+- Cevaplar yalnızca **yayındaki** bilgi bankası makalelerine dayanır; taslak makale kullanılmaz.
+- Makale araması anahtar kelime eşleşmesidir (SQL Server full-text yok): ek almış kelimeler kaçabilir, genel kelimeler ilgisiz makale getirebilir. Ölçüm: [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md).
+- Günlük sınır sayaçları sunucu belleğindedir; uygulama yeniden başlayınca sıfırlanır.
+- Gerçek sağlayıcıda soru metni dış servise gider; kişisel veri yazılmaması kullanıcıya bırakılmıştır (maskeleme loglar ve cevapsız soru kaydı içindir).
+- Dosya eki chatbot'a gönderilemez.
+
+### Sunum için özet
+1. Destek Asistanı bilgi bankası destekli (RAG) çalışır: önce arar, bulduğu makaleleri yapay zekâya bağlam olarak verir, cevabı kaynak bağlantılarıyla gösterir.
+2. Uydurmaz: bilgi yoksa söyler ve talep açmayı önerir; cevaplanamayan soru bilgi bankası eksik listesine düşer (ISO 9001 md. 10.3 sürekli iyileştirme).
+3. Yapay zekâ çalışmazsa sistem durmaz: anahtar kelime aramasına geri düşer.
+4. Güvenlik: yalnızca oturumdaki kullanıcının talepleri, prompt injection koruması, KVKK maskeleme, kullanıcı başına günlük limit.
+5. Sağlayıcıdan bağımsız: `IChatCompletionClient` arayüzü; anahtarsız geliştirme modu ve birim testleri için sahte istemci.
+
+---
+
 ## Klasör yapısı (özet)
 
 | Klasör / dosya | İçerik |
@@ -107,10 +175,11 @@ Development’ta giriş sayfasında şifresiz **DevLogin** ve OTP demo kodu yaln
 | `Data/AppDbContext.cs` | DbContext, ilişkiler, seed, soft-delete filtreleri |
 | `Controllers/` | Portal, Dashboard, Tickets, Approvals, Account, Users, … |
 | `Services/` | SLA, KPI, auth kuralları, dosya yükleme, sayfalama, eskalasyon |
+| `Services/Chatbot/` | Yapay zekâ destek asistanı (LLM soyutlaması, RAG, limit, maskeleme) |
 | `Filters/` | `AuthorizeRole`, `DevelopmentOnly` |
 | `Views/` | Yönetim / portal / auth Razor görünümleri |
 | `Migrations/` | EF Core migration’ları |
-| `../ServiceDesk.Tests/` | Birim testleri |
+| `../ServiceDesk.Tests/` | Birim ve entegrasyon testleri |
 
 Ayrıntılı geliştirici notları: [`ServiceDesk/ServiceDesk/README.md`](ServiceDesk/ServiceDesk/README.md)
 
