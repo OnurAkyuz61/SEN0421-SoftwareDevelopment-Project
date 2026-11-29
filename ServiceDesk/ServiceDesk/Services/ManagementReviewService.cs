@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ServiceDesk.Data;
 using ServiceDesk.Models;
@@ -243,31 +243,54 @@ public class ManagementReviewService
         var files = _db.Attachments.IgnoreQueryFilters();
         var evidence = _db.NonconformityAttachments.IgnoreQueryFilters();
 
-        var aktif = files.Where(a => !a.IsDeleted);
-        var aktifKanit = evidence.Where(a => !a.IsDeleted);
-        var kaldirilan = files.Where(a => a.IsDeleted);
-
         // Saklama süresi dolmuş: AttachmentRetentionService bir sonraki turda
         // bunları diskten ve tablodan kalıcı olarak silecek
         var esik = now.AddDays(-Math.Max(1, _uploads.Retention.Days));
 
+        // Eskiden bu bolum on uc ayri COUNT / SUM sorgusu calistiriyordu (hepsi
+        // ayni iki tabloyu tariyordu). Artik tablo basina TEK sorgu: kosullu
+        // toplamlar (SUM(CASE WHEN ...)). Donen sayilar birebir ayni.
+        var dosya = await files
+            .GroupBy(_ => 1)
+            .Select(g => new DosyaSayim
+            {
+                AktifAdet = g.Sum(a => !a.IsDeleted ? 1 : 0),
+                AktifBayt = g.Sum(a => !a.IsDeleted ? a.Size : 0L),
+                DonemAdet = g.Sum(a => !a.IsDeleted && a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc ? 1 : 0),
+                DonemBayt = g.Sum(a => !a.IsDeleted && a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc ? a.Size : 0L),
+                KaldirilanAdet = g.Sum(a => a.IsDeleted ? 1 : 0),
+                KaldirilanBayt = g.Sum(a => a.IsDeleted ? a.Size : 0L),
+                SilmeZamaniGelen = g.Sum(a => a.IsDeleted && a.DeletedAt != null && a.DeletedAt < esik ? 1 : 0),
+                Supheli = g.Sum(a => !a.IsDeleted && a.ScanStatus == AttachmentScanStatus.Suspicious ? 1 : 0),
+                TaramaHatasi = g.Sum(a => !a.IsDeleted && a.ScanStatus == AttachmentScanStatus.Failed ? 1 : 0),
+                TaramaBekleyen = g.Sum(a => !a.IsDeleted && a.ScanStatus == AttachmentScanStatus.Pending ? 1 : 0)
+            })
+            .FirstOrDefaultAsync(token) ?? new DosyaSayim();
+
+        var kanit = await evidence
+            .GroupBy(_ => 1)
+            .Select(g => new DosyaSayim
+            {
+                AktifAdet = g.Sum(a => !a.IsDeleted ? 1 : 0),
+                AktifBayt = g.Sum(a => !a.IsDeleted ? a.Size : 0L),
+                DonemAdet = g.Sum(a => !a.IsDeleted && a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc ? 1 : 0),
+                DonemBayt = g.Sum(a => !a.IsDeleted && a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc ? a.Size : 0L)
+            })
+            .FirstOrDefaultAsync(token) ?? new DosyaSayim();
+
         return new StorageSection(
-            TicketFileCount: await aktif.CountAsync(token),
-            TicketFileBytes: await aktif.SumAsync(a => a.Size, token),
-            EvidenceFileCount: await aktifKanit.CountAsync(token),
-            EvidenceFileBytes: await aktifKanit.SumAsync(a => a.Size, token),
-            UploadedInPeriod: await aktif.CountAsync(a => a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc, token)
-                              + await aktifKanit.CountAsync(a => a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc, token),
-            UploadedInPeriodBytes: await aktif.Where(a => a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc)
-                                       .SumAsync(a => a.Size, token)
-                                   + await aktifKanit.Where(a => a.UploadedAt >= p.FromUtc && a.UploadedAt < p.ToUtc)
-                                       .SumAsync(a => a.Size, token),
-            RemovedPendingPurge: await kaldirilan.CountAsync(token),
-            RemovedPendingPurgeBytes: await kaldirilan.SumAsync(a => a.Size, token),
-            PurgeDueCount: await kaldirilan.CountAsync(a => a.DeletedAt != null && a.DeletedAt < esik, token),
-            SuspiciousCount: await aktif.CountAsync(a => a.ScanStatus == AttachmentScanStatus.Suspicious, token),
-            FailedScanCount: await aktif.CountAsync(a => a.ScanStatus == AttachmentScanStatus.Failed, token),
-            PendingScanCount: await aktif.CountAsync(a => a.ScanStatus == AttachmentScanStatus.Pending, token),
+            TicketFileCount: dosya.AktifAdet,
+            TicketFileBytes: dosya.AktifBayt,
+            EvidenceFileCount: kanit.AktifAdet,
+            EvidenceFileBytes: kanit.AktifBayt,
+            UploadedInPeriod: dosya.DonemAdet + kanit.DonemAdet,
+            UploadedInPeriodBytes: dosya.DonemBayt + kanit.DonemBayt,
+            RemovedPendingPurge: dosya.KaldirilanAdet,
+            RemovedPendingPurgeBytes: dosya.KaldirilanBayt,
+            PurgeDueCount: dosya.SilmeZamaniGelen,
+            SuspiciousCount: dosya.Supheli,
+            FailedScanCount: dosya.TaramaHatasi,
+            PendingScanCount: dosya.TaramaBekleyen,
             RetentionEnabled: _uploads.Retention.Enabled,
             RetentionDays: _uploads.Retention.Days,
             OrphanScanEnabled: _uploads.OrphanScan.Enabled,
@@ -283,7 +306,22 @@ public class ManagementReviewService
         var esk = _db.EscalationRecords.AsNoTracking()
             .Where(e => e.OccurredAt >= p.FromUtc && e.OccurredAt < p.ToUtc);
 
-        var eskToplam = await esk.CountAsync(token);
+        // Eskalasyon sayaclari tek sorguda (kosullu toplam): toplam, manuel,
+        // otomatik, yedek kullanilan ve ortalama gecikme. Benzersiz talep
+        // sayisi DISTINCT gerektirdigi icin ayri kalir.
+        var eskSayim = await esk
+            .GroupBy(_ => 1)
+            .Select(g => new EskalasyonSayim
+            {
+                Toplam = g.Count(),
+                Manual = g.Sum(e => e.IsManual ? 1 : 0),
+                Otomatik = g.Sum(e => !e.IsManual ? 1 : 0),
+                Yedek = g.Sum(e => e.UsedFallback ? 1 : 0),
+                OrtalamaGecikme = g.Average(e => (double)e.MinutesOverdue)
+            })
+            .FirstOrDefaultAsync(token) ?? new EskalasyonSayim();
+
+        var eskToplam = eskSayim.Toplam;
 
         var byLevel = (await esk.GroupBy(e => e.Level)
                 .Select(g => new { g.Key, C = g.Count() })
@@ -311,24 +349,88 @@ public class ManagementReviewService
             .Select(x => (x.Decided - x.CreatedAt).TotalHours)
             .ToList();
 
+        // Degisiklik talebi ve onay karari sayaclari da tablo basina tek sorgu
+        var degSayim = await changes
+            .GroupBy(_ => 1)
+            .Select(g => new DegisiklikSayim
+            {
+                Toplam = g.Count(),
+                Bekleyen = g.Sum(t => t.ApprovalStatus == ApprovalStatus.Pending ? 1 : 0),
+                Onaylanan = g.Sum(t => t.ApprovalStatus == ApprovalStatus.Approved ? 1 : 0),
+                Reddedilen = g.Sum(t => t.ApprovalStatus == ApprovalStatus.Rejected ? 1 : 0),
+                YenidenGonderilen = g.Sum(t => t.ApprovalRound > 1 ? 1 : 0)
+            })
+            .FirstOrDefaultAsync(token) ?? new DegisiklikSayim();
+
+        var kararSayim = await kararlar
+            .GroupBy(_ => 1)
+            .Select(g => new KararSayim
+            {
+                Toplam = g.Count(),
+                Vekaletli = g.Sum(a => a.OnBehalfOfId != null ? 1 : 0)
+            })
+            .FirstOrDefaultAsync(token) ?? new KararSayim();
+
         return new OperationsSection(
             EscalationTotal: eskToplam,
-            EscalationManual: await esk.CountAsync(e => e.IsManual, token),
-            EscalationAutomatic: await esk.CountAsync(e => !e.IsManual, token),
-            EscalationFallback: await esk.CountAsync(e => e.UsedFallback, token),
+            EscalationManual: eskSayim.Manual,
+            EscalationAutomatic: eskSayim.Otomatik,
+            EscalationFallback: eskSayim.Yedek,
             EscalatedTickets: await esk.Select(e => e.TicketId).Distinct().CountAsync(token),
-            AvgMinutesOverdue: eskToplam == 0 ? 0 : await esk.AverageAsync(e => (double)e.MinutesOverdue, token),
+            AvgMinutesOverdue: eskToplam == 0 ? 0 : eskSayim.OrtalamaGecikme,
             EscalationByLevel: byLevel,
-            ChangeTotal: await changes.CountAsync(token),
-            ApprovalPending: await changes.CountAsync(t => t.ApprovalStatus == ApprovalStatus.Pending, token),
-            ApprovalApproved: await changes.CountAsync(t => t.ApprovalStatus == ApprovalStatus.Approved, token),
-            ApprovalRejected: await changes.CountAsync(t => t.ApprovalStatus == ApprovalStatus.Rejected, token),
-            ApprovalDecisions: await kararlar.CountAsync(token),
-            DelegatedDecisions: await kararlar.CountAsync(a => a.OnBehalfOfId != null, token),
+            ChangeTotal: degSayim.Toplam,
+            ApprovalPending: degSayim.Bekleyen,
+            ApprovalApproved: degSayim.Onaylanan,
+            ApprovalRejected: degSayim.Reddedilen,
+            ApprovalDecisions: kararSayim.Toplam,
+            DelegatedDecisions: kararSayim.Vekaletli,
             // Tur > 1: reddedilip düzeltilerek yeniden gönderilmiş talepler
-            ResubmittedChanges: await changes.CountAsync(t => t.ApprovalRound > 1, token),
+            ResubmittedChanges: degSayim.YenidenGonderilen,
             AvgApprovalHours: kararSureleri.Count == 0
                 ? null
                 : Math.Round(kararSureleri.Average(), 1));
+    }
+
+    // Tek sorgulu sayac tasiyicilari. EF bu projeksiyonlari
+    // SUM(CASE WHEN ...) olarak cevirir; her alan ayri bir COUNT / SUM
+    // sorgusu olmaktan cikar. Tablo bossa grup olusmaz, FirstOrDefaultAsync
+    // null doner ve varsayilan (sifir) nesne kullanilir.
+    private sealed class DosyaSayim
+    {
+        public int AktifAdet { get; set; }
+        public long AktifBayt { get; set; }
+        public int DonemAdet { get; set; }
+        public long DonemBayt { get; set; }
+        public int KaldirilanAdet { get; set; }
+        public long KaldirilanBayt { get; set; }
+        public int SilmeZamaniGelen { get; set; }
+        public int Supheli { get; set; }
+        public int TaramaHatasi { get; set; }
+        public int TaramaBekleyen { get; set; }
+    }
+
+    private sealed class EskalasyonSayim
+    {
+        public int Toplam { get; set; }
+        public int Manual { get; set; }
+        public int Otomatik { get; set; }
+        public int Yedek { get; set; }
+        public double OrtalamaGecikme { get; set; }
+    }
+
+    private sealed class DegisiklikSayim
+    {
+        public int Toplam { get; set; }
+        public int Bekleyen { get; set; }
+        public int Onaylanan { get; set; }
+        public int Reddedilen { get; set; }
+        public int YenidenGonderilen { get; set; }
+    }
+
+    private sealed class KararSayim
+    {
+        public int Toplam { get; set; }
+        public int Vekaletli { get; set; }
     }
 }

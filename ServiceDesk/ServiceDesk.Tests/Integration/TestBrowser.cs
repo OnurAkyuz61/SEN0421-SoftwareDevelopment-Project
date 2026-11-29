@@ -23,19 +23,29 @@ public sealed class TestBrowser : IDisposable
 
     public static TestBrowser Anonymous(ServiceDeskFactory factory) => new(factory.CreateBrowserClient());
 
+    // Performans ölçümü (PerfFactory) gerçek demo hesaplarıyla girer; oradaki
+    // şifreler ServiceDeskFactory.Password'den farklı olduğu için ayrı kurucu.
+    public static TestBrowser Anonymous(HttpClient client) => new(client);
+
     // Gerçek giriş akışı: şifre → OTP kanalı (SMS) → 6 haneli kod → rol bazlı yönlendirme
-    public static async Task<TestBrowser> LoginAsync(ServiceDeskFactory factory, TestAccount account)
+    public static async Task<TestBrowser> LoginAsync(ServiceDeskFactory factory, TestAccount account) =>
+        await LoginAsync(factory.CreateBrowserClient(), factory.Sms, account, ServiceDeskFactory.Password);
+
+    // Giriş akışının fabrikadan bağımsız hâli: hem entegrasyon testleri hem
+    // performans ölçümü aynı yolu kullanır.
+    public static async Task<TestBrowser> LoginAsync(
+        HttpClient client, FakeSmsSender sms, TestAccount account, string password)
     {
-        var browser = Anonymous(factory);
+        var browser = Anonymous(client);
 
         var r = await browser.PostFormAsync("/Account/Login", "/Account/Login",
-            ("Email", account.Email), ("Password", ServiceDeskFactory.Password));
+            ("Email", account.Email), ("Password", password));
         Assert.Equal("/Account/OtpChannel", r.Location());
 
         r = await browser.PostFormAsync("/Account/OtpChannel", "/Account/OtpChannel", ("Channel", "Sms"));
         Assert.Equal("/Account/OtpVerify", r.Location());
 
-        var code = factory.Sms.LastCodeFor(account.Phone);
+        var code = sms.LastCodeFor(account.Phone);
         Assert.NotNull(code);
 
         r = await browser.PostFormAsync("/Account/OtpVerify", "/Account/OtpVerify", ("Code", code!));

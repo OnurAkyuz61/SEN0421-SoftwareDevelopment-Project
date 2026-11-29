@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Data;
 using ServiceDesk.Filters;
@@ -16,35 +16,50 @@ public partial class SurveysController : Controller
 
     public async Task<IActionResult> Index(int page = 1)
     {
-        // KPI'lar tüm yanıtlardan; tablo yalnızca ilgili sayfa (Paging)
-        var tumPuanlar = await _db.SurveyAnswers.AsNoTracking()
-            .Select(a => new { a.QuestionId, a.Score })
+        // KPI'lar tüm yanıtlardan; tablo yalnızca ilgili sayfa (Paging).
+        //
+        // Eskiden bütün anket cevap satırları (QuestionId + Score) belleğe
+        // çekilip ortalama, puan dağılımı ve soru bazlı ortalama LINQ ile
+        // hesaplanıyordu. Cevap sayısı talep sayısıyla doğrusal arttığı için
+        // bu tarama sayfanın en pahalı işiydi. Üçü de artık SQL'de:
+        //   • puan dağılımı  → GROUP BY Score
+        //   • soru bazlı     → GROUP BY QuestionId
+        //   • genel ortalama → dağılımdan türetilir (ek sorgu yok)
+        var dagilim = await _db.SurveyAnswers.AsNoTracking()
+            .GroupBy(a => a.Score)
+            .Select(g => new { Puan = g.Key, Adet = g.Count() })
             .ToListAsync();
 
-        ViewBag.Avg = tumPuanlar.Count == 0 ? 0 : Math.Round(tumPuanlar.Average(a => a.Score), 2);
+        var toplamCevap = dagilim.Sum(d => d.Adet);
+        ViewBag.Avg = toplamCevap == 0
+            ? 0
+            : Math.Round(dagilim.Sum(d => (double)d.Puan * d.Adet) / toplamCevap, 2);
         ViewBag.Dist = Enumerable.Range(1, 5)
-            .Select(s => tumPuanlar.Count(a => a.Score == s)).ToArray();
+            .Select(s => dagilim.FirstOrDefault(d => d.Puan == s)?.Adet ?? 0).ToArray();
         ViewBag.TotalResponses = await _db.SurveyResponses.CountAsync();
 
         // Soru bazında ortalama: hangi boyutta zayıfız
-        ViewBag.ByQuestion = await _db.SurveyQuestions
+        var soruBazli = (await _db.SurveyAnswers.AsNoTracking()
+                .GroupBy(a => a.QuestionId)
+                .Select(g => new { QuestionId = g.Key, Adet = g.Count(), Ortalama = g.Average(a => (double)a.Score) })
+                .ToListAsync())
+            .ToDictionary(x => x.QuestionId);
+
+        var sorular = await _db.SurveyQuestions
             .AsNoTracking()
             .Where(q => q.IsActive)
             .OrderBy(q => q.SortOrder)
+            .Select(q => new { q.Id, q.Text })
+            .ToListAsync();
+
+        ViewBag.ByQuestion = sorular
             .Select(q => new QuestionAverage
             {
                 Text = q.Text,
-                Count = q.Id,
-                Average = 0
+                Count = soruBazli.TryGetValue(q.Id, out var v) ? v.Adet : 0,
+                Average = soruBazli.TryGetValue(q.Id, out var o) ? Math.Round(o.Ortalama, 2) : 0
             })
-            .ToListAsync();
-
-        foreach (var qa in (List<QuestionAverage>)ViewBag.ByQuestion)
-        {
-            var puanlar = tumPuanlar.Where(a => a.QuestionId == qa.Count).Select(a => a.Score).ToList();
-            qa.Count = puanlar.Count;
-            qa.Average = puanlar.Count == 0 ? 0 : Math.Round(puanlar.Average(), 2);
-        }
+            .ToList();
 
         var (list, pager) = await _db.SurveyResponses
             .AsNoTracking()

@@ -67,19 +67,48 @@ public class PortalController : Controller
         return BackToTicket(id, returnTo);
     }
 
-    public async Task<IActionResult> Index()
+    // Liste SAYFALANIR. Eskiden kullanıcının bütün talepleri tek seferde
+    // çekiliyordu; çok talep açmış bir kullanıcıda (yük denemesinde 1000
+    // talep) sayfa yüzlerce milisaniye sürüyordu. Üstteki üç sayaç yine
+    // TÜM taleplere göre hesaplanır — ama bellekte değil, tek SQL sorgusuyla.
+    public async Task<IActionResult> Index(int page = 1)
     {
         var me = _current.User!;
 
-        var list = await _db.Tickets
-            .AsNoTracking()
+        var benim = _db.Tickets.AsNoTracking().Where(t => t.RequesterId == me.Id);
+
+        // Toplam / açık sayıları tek sorguda (koşullu toplam). Açık talep
+        // tanımı TicketWorkflow.IsOpen ile aynı: New, InProgress,
+        // WaitingForCustomer.
+        var sayim = await benim
+            .GroupBy(_ => 1)
+            .Select(g => new PortalSayim
+            {
+                Toplam = g.Count(),
+                Acik = g.Sum(t => t.Status == TicketStatus.New
+                                  || t.Status == TicketStatus.InProgress
+                                  || t.Status == TicketStatus.WaitingForCustomer ? 1 : 0)
+            })
+            .FirstOrDefaultAsync() ?? new PortalSayim();
+
+        ViewBag.Toplam = sayim.Toplam;
+        ViewBag.Acik = sayim.Acik;
+
+        var (list, pager) = await benim
             .Include(t => t.Category)!.ThenInclude(c => c!.Parent)
             .Include(t => t.Survey)
-            .Where(t => t.RequesterId == me.Id)
             .OrderByDescending(t => t.CreatedAt)
-            .ToListAsync();
+            .ToPageAsync(page);
 
+        ViewBag.Pager = pager;
         return View(list);
+    }
+
+    // Üstteki sayaçlar için tek sorgu sonucu
+    private sealed class PortalSayim
+    {
+        public int Toplam { get; set; }
+        public int Acik { get; set; }
     }
 
     // fromChatbot=true: Destek Asistanı'nın konuşmadan çıkardığı taslak

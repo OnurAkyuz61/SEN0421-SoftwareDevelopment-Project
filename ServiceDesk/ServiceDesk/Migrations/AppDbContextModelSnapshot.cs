@@ -2074,15 +2074,11 @@ namespace ServiceDesk.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("DeletedById");
 
                     b.HasIndex("Number")
                         .IsUnique()
                         .HasFilter("[Number] IS NOT NULL");
-
-                    b.HasIndex("RequesterId");
 
                     b.HasIndex("ResolvedByArticleId");
 
@@ -2090,7 +2086,11 @@ namespace ServiceDesk.Migrations
 
                     b.HasIndex("SlaPolicyId");
 
-                    b.HasIndex("Status");
+                    b.HasIndex("IsDeleted", "CreatedAt");
+
+                    b.HasIndex("RequesterId", "CreatedAt");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.HasIndex("Status", "SlaDueAt");
 

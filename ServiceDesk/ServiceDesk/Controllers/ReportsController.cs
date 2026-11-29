@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -150,13 +150,30 @@ public class ReportsController : Controller
                 .Select(g => new { g.Key, C = g.Count() }).OrderByDescending(x => x.C).Take(10).ToListAsync())
             .Select(x => (x.Key, x.C)).ToList();
 
+        // Özet sayaçları TEK sorguda (koşullu toplam). Eskiden manuel /
+        // otomatik / yedek / öncelik yükseltilen sayıları ve ortalama gecikme
+        // ayrı ayrı beş sorgu çalıştırıyordu; hepsi aynı filtreli kümeyi
+        // taradığı için tek SELECT'e indirildi. Benzersiz talep sayısı
+        // DISTINCT gerektirdiği için ayrı kalır.
+        var ozet = await q
+            .GroupBy(_ => 1)
+            .Select(g => new EskalasyonSayim
+            {
+                Manual = g.Sum(e => e.IsManual ? 1 : 0),
+                Otomatik = g.Sum(e => !e.IsManual ? 1 : 0),
+                Yedek = g.Sum(e => e.UsedFallback ? 1 : 0),
+                OncelikYukseltilen = g.Sum(e => e.PriorityAfter != null ? 1 : 0),
+                OrtalamaGecikme = g.Average(e => (double)e.MinutesOverdue)
+            })
+            .FirstOrDefaultAsync() ?? new EskalasyonSayim();
+
         var summary = new EscalationSummary(
             total,
-            await q.CountAsync(e => e.IsManual),
-            await q.CountAsync(e => !e.IsManual),
-            await q.CountAsync(e => e.UsedFallback),
-            await q.CountAsync(e => e.PriorityAfter != null),
-            total == 0 ? 0 : await q.AverageAsync(e => (double)e.MinutesOverdue),
+            ozet.Manual,
+            ozet.Otomatik,
+            ozet.Yedek,
+            ozet.OncelikYukseltilen,
+            total == 0 ? 0 : ozet.OrtalamaGecikme,
             await q.Select(e => e.TicketId).Distinct().CountAsync(),
             byLevel, byTarget, byTeam);
 
@@ -172,6 +189,16 @@ public class ReportsController : Controller
         ViewBag.Pager = pager;
         ViewBag.Teams = await _db.Teams.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Name).ToListAsync();
         return View(rows);
+    }
+
+    // Eskalasyon özeti için tek sorgu sonucu (EF SUM(CASE WHEN ...) çevirir)
+    private sealed class EskalasyonSayim
+    {
+        public int Manual { get; set; }
+        public int Otomatik { get; set; }
+        public int Yedek { get; set; }
+        public int OncelikYukseltilen { get; set; }
+        public double OrtalamaGecikme { get; set; }
     }
 
     // Aynı filtreyle CSV dışa aktarma (Excel Türkçe karakterleri doğru açsın diye UTF-8 BOM)

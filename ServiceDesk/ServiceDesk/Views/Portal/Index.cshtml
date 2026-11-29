@@ -1,7 +1,11 @@
-@model List<Ticket>
+﻿@model List<Ticket>
 @{
     ViewData["Title"] = "Taleplerim";
-    var open = Model.Count(t => TicketWorkflow.IsOpen(t.Status));
+    // Sayaçlar TÜM talepler üzerinden sunucuda hesaplanır; bu sayfada
+    // yalnızca ilgili sayfanın satırları var (PortalController.Index)
+    var toplam = (int)ViewBag.Toplam;
+    var open = (int)ViewBag.Acik;
+    var pager = (PagerInfo)ViewBag.Pager;
     var openTicket = Context.Request.Query["open"].ToString();
     var showSurvey = Context.Request.Query["survey"] == "1";
 }
@@ -15,9 +19,9 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-4"><div class="stat"><div class="label">Toplam</div><div class="value">@Model.Count</div></div></div>
+    <div class="col-4"><div class="stat"><div class="label">Toplam</div><div class="value">@toplam</div></div></div>
     <div class="col-4"><div class="stat"><div class="label">Açık</div><div class="value">@open</div></div></div>
-    <div class="col-4"><div class="stat"><div class="label">Çözülen</div><div class="value">@(Model.Count - open)</div></div></div>
+    <div class="col-4"><div class="stat"><div class="label">Çözülen</div><div class="value">@(toplam - open)</div></div></div>
 </div>
 
 <div class="panel">
@@ -53,6 +57,7 @@
             </tbody>
         </table>
     </div>
+    <partial name="_Pager" model="pager" />
 </div>
 
 @* Talep detay popup *@

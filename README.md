@@ -133,6 +133,7 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Kapsam raporu:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
 - **Chatbot cevap kalitesi (SDS-258):** [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md)
 - **Kullanıcı kabul testi (SDS-356):** [`docs/uat-kabul-testi.md`](docs/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
+- **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/performans-raporu.md`](docs/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
 
 ### Demo hesaplar (yalnızca Development)
 | E-posta | Şifre | Rol |
