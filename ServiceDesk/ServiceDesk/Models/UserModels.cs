@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using ServiceDesk.Services;
 
 namespace ServiceDesk.Models;
@@ -113,13 +113,19 @@ public class UserInviteVm
     public int? TeamId { get; set; }
 }
 
-// CSV içe aktarma sonucu (geçici şifreler yalnızca bu yanıtta gösterilir)
+// CSV içe aktarma sonucu (geçici şifreler yalnızca bu yanıtta gösterilir).
+//
+// Kısmi başarı satır satır okunabilir olmalı: oluşturulanlar, hata veren
+// satırlar ve "zaten kayıtlı" diye atlanan satırlar ayrı ayrı listelenir.
+// Atlananlar yalnızca sayı olarak gösterildiğinde yönetici hangi kişinin
+// aktarılmadığını dosyayla karşılaştırmadan göremiyordu.
 public class UserCsvImportResultVm
 {
     public int Created { get; set; }
     public int SkippedExisting { get; set; }
     public List<(int Line, string Error)> Errors { get; set; } = new();
     public List<(string Email, string FullName, string? TempPassword)> CreatedUsers { get; set; } = new();
+    public List<(int Line, string Email)> SkippedUsers { get; set; } = new();
 }
 
 // Davetli: bağlantıdan şifre + telefon belirleyerek hesabı tamamlar

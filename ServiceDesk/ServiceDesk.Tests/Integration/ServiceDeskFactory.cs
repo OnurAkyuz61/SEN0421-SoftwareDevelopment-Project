@@ -40,6 +40,10 @@ public class ServiceDeskFactory : WebApplicationFactory<Program>
 
     public FakeSmsSender Sms { get; } = new();
 
+    // Davet / şifre sıfırlama bağlantıları e-postayla gidiyor: testin
+    // bağlantıyı okuyabilmesi için gönderilen postalar bellekte tutulur
+    public FakeEmailSender Email { get; } = new();
+
     // Seed'de oluşturulan kayıtlar
     public int OtherUsersTicketId { get; private set; }
     public int PublishedArticleId { get; private set; }
@@ -66,6 +70,9 @@ public class ServiceDeskFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ISmsSender>();
             services.AddSingleton<ISmsSender>(Sms);
+
+            services.RemoveAll<ServiceDesk.Services.IEmailSender>();
+            services.AddSingleton<ServiceDesk.Services.IEmailSender>(Email);
 
             // Uygulamanın kendi arka plan servisleri (IHostedService) kaldırılır
             var jobs = services

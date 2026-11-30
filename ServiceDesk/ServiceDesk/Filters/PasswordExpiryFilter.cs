@@ -41,6 +41,9 @@ public class PasswordExpiryFilter : IAuthorizationFilter
         var tempData = services.GetRequiredService<ITempDataDictionaryFactory>()
             .GetTempData(context.HttpContext);
         tempData["Err"] = message;
+        // Yetki süzgeci isteği kısa devre yaptığında MVC'nin SaveTempDataFilter'ı
+        // çalışmaz; mesaj kaydedilsin diye elle yazılır (bkz. AuthorizeRoleAttribute).
+        tempData.Save();
 
         context.Result = new RedirectToActionResult("Index", "Profile", null);
     }

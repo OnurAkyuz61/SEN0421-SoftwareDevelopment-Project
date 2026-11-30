@@ -255,6 +255,7 @@ public class UsersController : Controller
             if (existingEmails.Contains(row.Email))
             {
                 result.SkippedExisting++;
+                result.SkippedUsers.Add((row.Line, row.Email));
                 continue;
             }
 
