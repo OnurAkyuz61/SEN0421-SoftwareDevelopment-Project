@@ -130,16 +130,26 @@ public class PortalController : Controller
         return View(ticket);
     }
 
+    // Yeni talep formunun kategori ve hizmet listeleri.
+    //
+    // Listeye yalnızca GERÇEKTEN talep açılabilen kayıtlar girer; aksi halde
+    // kullanıcı listeden seçiyor, gönderiyor ve sunucudan "bu kategori pasif"
+    // hatası alıyordu (CatalogRules.TicketCategoryError). İki durum atlanmıştı:
+    //   • üstü pasifleştirilmiş alt kategori (kendisi aktif görünür)
+    //   • kategorisi pasifleştirilmiş hizmet öğesi (kendisi aktif görünür)
+    // Kayıtlar silinmediği için eski taleplerde bu adlar okunmaya devam eder.
     private async Task LoadCategoriesAsync()
     {
         var list = await _db.Categories.AsNoTracking()
             .Include(c => c.Parent)
-            .Where(c => c.IsActive)
+            .Where(c => c.IsActive && (c.Parent == null || c.Parent.IsActive))
             .ToListAsync();
         ViewBag.Categories = CatalogRules.OrderByHierarchy(list, c => c.Id, c => c.ParentId,
             c => c.SortOrder, c => c.Name);
+
+        var secilebilirKategoriler = list.Select(c => c.Id).ToList();
         ViewBag.ServiceItems = await _db.ServiceItems.AsNoTracking()
-            .Where(s => s.IsActive)
+            .Where(s => s.IsActive && secilebilirKategoriler.Contains(s.CategoryId))
             .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
             .ToListAsync();
     }
@@ -180,6 +190,24 @@ public class PortalController : Controller
             .FirstOrDefaultAsync(c => c.Id == ticket.CategoryId);
         if (CatalogRules.TicketCategoryError(category) is { } katHata)
             ModelState.AddModelError(nameof(Ticket.CategoryId), katHata);
+
+        // Katalogdaki varsayılan öncelik: hizmet öğesi > kategori.
+        //
+        // Ekrandaki JavaScript öncelik alanını kategori seçilince zaten
+        // dolduruyor, ama kural YALNIZCA orada kalınca formun öncelik alanını
+        // hiç taşımayan istekler (JavaScript kapalı tarayıcı, mobil / API
+        // istemcisi, elle kurulmuş POST) varsayılanı almıyor, modelin kendi
+        // varsayılanı olan "Orta" ile açılıyordu. Hizmet öğesinin
+        // DefaultType'ı sunucuda uygulandığı hâlde DefaultPriority'si hiç
+        // uygulanmıyordu; kural tek yerde olsun diye buraya alındı.
+        //
+        // Alan formda GELDİYSE kullanıcının seçimi geçerlidir: varsayılan
+        // yalnızca bir öneridir, kullanıcı değiştirebilir (bkz. Category.DefaultPriority).
+        if (!Request.Form.ContainsKey(nameof(Ticket.Priority))
+            && (hizmet?.DefaultPriority ?? category?.DefaultPriority) is { } varsayilanOncelik)
+        {
+            ticket.Priority = varsayilanOncelik;
+        }
 
         // Ekip: hizmet öğesi > kategori varsayılanı
         var hedefEkipId = hizmet?.DefaultTeamId ?? category?.DefaultTeamId;

@@ -316,13 +316,18 @@ public class TicketsController : Controller
                 .Where(u => u.IsActive && u.Role != UserRole.User && u.Id != ticket.AssigneeId)
                 .OrderBy(u => u.Role).ThenBy(u => u.FirstName).ToListAsync();
 
-        // Takipçi (CC) olarak eklenebilecek aktif kullanıcılar
+        // Takipçi (CC) olarak eklenebilecek aktif kullanıcılar.
+        // Listede yalnızca bu talebi GÖREBİLEN kişiler durur (AddFollower ile
+        // aynı kural): göremeyecek biri listede dururken seçilirse kullanıcı
+        // kaydedilemeyen bir işlem denemiş olurdu.
         var takipciler = ticket.Followers.Select(f => f.UserId).ToList();
         ViewBag.FollowerCandidates = ticket.IsDeleted
             ? new List<AppUser>()
-            : await _db.Users.AsNoTracking()
+            : (await _db.Users.AsNoTracking()
                 .Where(u => u.IsActive && u.Id != ticket.RequesterId && !takipciler.Contains(u.Id))
-                .OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ToListAsync();
+                .OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ToListAsync())
+              .Where(u => TicketScope.CanSearch(u, ticket))
+              .ToList();
 
         // Çözüm makalesi seçimi için yayındaki makaleler (arşivde gerekmez).
         // Taslak ve onay bekleyen makale listeye girmez: kullanıcıya çözüm
@@ -627,13 +632,21 @@ public class TicketsController : Controller
                 $"Talebinize yanıt: {Ui.TicketNo(ticket)} {ticket.Title}",
                 $"{_current.User!.FullName} yanıt yazdı.", ticket.Id);
 
+            // Bildirim başlığı talebin numarasını ve BAŞLIĞINI taşıyor:
+            // talebi göremeyecek bir takipçiye gönderilmez. Eski kayıtlarda
+            // (ör. AddFollower kuralından önce eklenmiş ya da birleştirme ile
+            // taşınmış satırlar) böyle bir takipçi kalmış olabilir.
             var takipciler = await _db.TicketFollowers.AsNoTracking()
+                .Include(f => f.User)
                 .Where(f => f.TicketId == id && f.UserId != ticket.RequesterId && f.UserId != Me.Id)
-                .Select(f => f.UserId).ToListAsync();
-            foreach (var uid in takipciler)
-                _notify.Queue(uid, NotificationType.NewComment,
+                .ToListAsync();
+            foreach (var takipci in takipciler)
+            {
+                if (takipci.User is not { IsActive: true } kisi || !TicketScope.CanSearch(kisi, ticket)) continue;
+                _notify.Queue(takipci.UserId, NotificationType.NewComment,
                     $"Takip ettiğiniz talepte yanıt: {Ui.TicketNo(ticket)} {ticket.Title}",
                     $"{_current.User!.FullName} yanıt yazdı.", ticket.Id);
+            }
         }
 
         // Mesaj eklemek bir düzenleme değil, eklemedir: arada talep başkası
@@ -834,13 +847,23 @@ public class TicketsController : Controller
         dup.RootCause = $"{Ui.TicketNo(main)} ile birleştirildi.";
         await _sla.ApplyStatusAsync(dup, TicketStatus.Closed, now);
 
+        // Takipçiler asıl talebe taşınır — ama yalnızca asıl talebi
+        // GÖREBİLENLER (AddFollower ile aynı kural). Mükerrer talebin sahibi
+        // genelde son kullanıcıdır ve başkasının talebini portalda açamaz;
+        // takipçi yapılırsa kendisine açamayacağı bir talebin başlığını
+        // taşıyan bildirim giderdi. Birleştirmeden haberdar olması zaten
+        // aşağıdaki ayrı bildirimle sağlanıyor.
         var mevcutTakipciler = await _db.TicketFollowers
             .Where(f => f.TicketId == main.Id).Select(f => f.UserId).ToListAsync();
-        var yeniTakipciler = dup.Followers.Select(f => f.UserId).Append(dup.RequesterId)
+        var adayIdler = dup.Followers.Select(f => f.UserId).Append(dup.RequesterId)
             .Where(u => u != main.RequesterId && !mevcutTakipciler.Contains(u))
-            .Distinct();
-        foreach (var uid in yeniTakipciler)
-            _db.TicketFollowers.Add(new TicketFollower { TicketId = main.Id, UserId = uid, AddedAt = now });
+            .Distinct()
+            .ToList();
+        var adaylar = await _db.Users.AsNoTracking()
+            .Where(u => adayIdler.Contains(u.Id) && u.IsActive)
+            .ToListAsync();
+        foreach (var aday in adaylar.Where(a => TicketScope.CanSearch(a, main)))
+            _db.TicketFollowers.Add(new TicketFollower { TicketId = main.Id, UserId = aday.Id, AddedAt = now });
 
         _db.TicketComments.Add(new TicketComment
         {
@@ -866,14 +889,28 @@ public class TicketsController : Controller
     }
 
     // ───── Takipçi (CC) ──────────────────────────────────────────────────
+    //
+    // Takipçinin TEK işlevi, talebe kullanıcıya görünen bir yanıt yazıldığında
+    // bildirim almaktır (bkz. AddComment). Bu yüzden aday, talebi GÖREBİLEN
+    // biri olmalı: göremeyecek birine gönderilen bildirim hem başkasının
+    // talebinin numarasını ve başlığını taşır hem de bağlantısı 404'e düşer
+    // ("bildirim geldi, açamıyorum"). Kural rol bazlı değil görünürlük
+    // bazlıdır ve tek yerde yazılı: TicketScope.CanSearch — son kullanıcı
+    // yalnızca kendi talebini, ekibi tanımlı destek personeli ekip kapsamını,
+    // yönetici hepsini görür.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AddFollower(int id, int userId)
     {
         var ticket = await _db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id);
         if (ticket == null || !TicketScope.CanSee(Me, ticket)) return NotFound();
 
-        if (!await _db.Users.AnyAsync(u => u.Id == userId && u.IsActive))
+        var aday = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
+
+        if (aday == null)
             TempData["Err"] = "Seçilen kullanıcı takipçi olarak eklenemez.";
+        else if (!TicketScope.CanSearch(aday, ticket))
+            TempData["Err"] = $"{aday.FullName} bu talebi göremediği için takipçi olarak eklenemez: " +
+                              "takipçi, talebe yazılan yanıtların bildirimini alır ve talebi açabilmelidir.";
         else if (userId == ticket.RequesterId)
             TempData["Err"] = "Talep sahibi zaten bilgilendiriliyor.";
         else if (await _db.TicketFollowers.AnyAsync(f => f.TicketId == id && f.UserId == userId))

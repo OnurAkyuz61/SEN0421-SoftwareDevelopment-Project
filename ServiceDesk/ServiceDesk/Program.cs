@@ -23,7 +23,21 @@ builder.Services.AddControllersWithViews(opt =>
 {
     // Şifre süresi dolunca profil dışına çıkışı engeller (Auth:PasswordMaxAgeDays)
     opt.Filters.AddService<ServiceDesk.Filters.PasswordExpiryFilter>();
+
+    // Model bağlama hataları Türkçe (bkz. TurkishValidation): arayüz Türkçe
+    // olduğu hâlde .NET'in varsayılan metinleri İngilizceydi
+    opt.UseTurkishMessages();
 });
+
+// Doğrulama metinlerinin Türkçeleştirilmesi (TurkishValidation). Ayrı bir
+// Configure çağrısı: MVC'nin kendi sağlayıcıları AddControllersWithViews
+// içinde kaydedildiği için listeye onlardan SONRA eklenmesi gerekiyor —
+// istemci tarafı "zorunlu alan" metni MVC'nin sağlayıcısı çalıştıktan sonra
+// üretiliyor.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(opt =>
+    opt.ModelMetadataDetailsProviders.Add(new TurkishValidation.TurkishMessageProvider()));
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcViewOptions>(opt =>
+    opt.ClientModelValidatorProviders.Add(new TurkishValidation.TurkishImplicitRequiredProvider()));
 builder.Services.AddScoped<ServiceDesk.Filters.PasswordExpiryFilter>();
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
