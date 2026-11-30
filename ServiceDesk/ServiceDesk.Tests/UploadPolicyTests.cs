@@ -149,4 +149,78 @@ public class UploadPolicyTests
     {
         Assert.Equal(beklenen, UploadPolicy.SafeFileName(giris));
     }
+
+    // ───── SDS-317: ad ve uzantı kenar durumları ─────────────────────────
+
+    // Çift uzantıda karar SON uzantıya göre verilir: "fatura.pdf.exe" bir
+    // exe'dir, adının ortasındaki ".pdf" onu izinli yapmaz.
+    [Theory]
+    [InlineData("fatura.pdf.exe")]
+    [InlineData("rapor.png.bat")]
+    [InlineData("kurulum.docx.js")]
+    public void Cift_uzantili_dosyada_son_uzanti_gecerlidir(string ad)
+    {
+        var hata = UploadPolicy.Check(ad, "application/octet-stream", S(ExeBytes));
+        Assert.NotNull(hata);
+        Assert.Contains("türü desteklenmiyor", hata);
+    }
+
+    // Tersi de geçerli: son uzantı izinliyse içerik o biçimde OLMALI
+    [Fact]
+    public void Izinli_uzantiyla_bitse_de_icerik_uymazsa_reddedilir()
+    {
+        var hata = UploadPolicy.Check("zararli.exe.png", "image/png", S(ExeBytes));
+        Assert.NotNull(hata);
+        Assert.Contains(".png biçiminde değil", hata);
+    }
+
+    [Theory]
+    [InlineData("dosya")]
+    [InlineData("README")]
+    [InlineData("arsiv.")]
+    public void Uzantisiz_dosya_reddedilir(string ad)
+    {
+        var hata = UploadPolicy.Check(ad, "text/plain", S(Encoding.UTF8.GetBytes("metin")));
+        Assert.NotNull(hata);
+        Assert.Contains("türü desteklenmiyor", hata);
+    }
+
+    // Çok uzun ad kırpılır ama uzantısı KORUNUR: uzantı kırpılırsa dosya
+    // izin listesinin dışına düşer ve geçerli bir yükleme reddedilirdi
+    [Fact]
+    public void Cok_uzun_ad_uzantisi_korunarak_kirpilir()
+    {
+        var ad = new string('a', 400) + ".png";
+        var temiz = UploadPolicy.SafeFileName(ad);
+
+        Assert.Equal(200, temiz.Length);
+        Assert.EndsWith(".png", temiz);
+        Assert.Null(UploadPolicy.Check(ad, "image/png", S(PngBytes)));
+    }
+
+    // Yol geçişi içeren ad yalnızca dosya adına iner; sonuçta hiçbir ayırıcı
+    // kalmaz (diskte guid saklanıyor, bu ad yalnızca gösterim / indirme adı)
+    [Theory]
+    [InlineData("../../../etc/passwd.png")]
+    [InlineData(@"..\..\Windows\System32\notepad.png")]
+    [InlineData("/var/www/ek.png")]
+    [InlineData(@"C:\gizli\ek.png")]
+    public void Yol_gecisi_iceren_ad_dosya_adina_iner(string ad)
+    {
+        var temiz = UploadPolicy.SafeFileName(ad);
+
+        Assert.DoesNotContain("/", temiz);
+        Assert.DoesNotContain("\\", temiz);
+        Assert.DoesNotContain("..", temiz);
+        Assert.DoesNotContain(":", temiz);
+        Assert.EndsWith(".png", temiz);
+    }
+
+    // Yalnızca nokta / boşluktan oluşan ad kullanılabilir bir ada döner
+    [Theory]
+    [InlineData("..")]
+    [InlineData("   ")]
+    [InlineData("")]
+    public void Bos_ya_da_noktadan_olusan_ad_yer_tutucuya_doner(string ad) =>
+        Assert.Equal("dosya", UploadPolicy.SafeFileName(ad));
 }

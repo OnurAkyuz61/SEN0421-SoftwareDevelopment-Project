@@ -60,10 +60,20 @@ public class AttachmentsController : Controller
         if (!AttachmentPolicy.IsServable(a))
         {
             Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Content(a.ScanStatus == AttachmentScanStatus.Suspicious
-                ? "Bu dosya güvenlik taramasında şüpheli bulundu; indirilemez. Destek ekibiyle görüşün."
-                : "Bu dosya henüz güvenlik taramasından geçmedi. Lütfen birkaç dakika sonra yeniden deneyin.",
-                "text/plain; charset=utf-8");
+
+            // Üç durum, üç ayrı cümle. "Birkaç dakika sonra deneyin" YALNIZCA
+            // Pending'de doğru: taraması başarısız olan (Failed) dosyayı
+            // yeniden tarayan bir iş yok, bekleyen kullanıcı hiç indiremezdi.
+            return Content(a.ScanStatus switch
+            {
+                AttachmentScanStatus.Suspicious =>
+                    "Bu dosya güvenlik taramasında şüpheli bulundu; indirilemez. Destek ekibiyle görüşün.",
+                AttachmentScanStatus.Failed =>
+                    "Bu dosya güvenlik taramasından geçirilemedi, bu yüzden indirilemez. "
+                    + "Dosyayı yeniden yükleyin; sorun sürerse destek ekibiyle görüşün.",
+                _ =>
+                    "Bu dosya henüz güvenlik taramasından geçmedi. Lütfen birkaç dakika sonra yeniden deneyin."
+            }, "text/plain; charset=utf-8");
         }
 
         var path = _files.PathOf(a);

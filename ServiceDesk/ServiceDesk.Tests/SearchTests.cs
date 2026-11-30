@@ -355,3 +355,68 @@ public class TicketSearchScopeTests
         }
     }
 }
+
+// ───── Aramanın "anlamlı" sayılması (SDS-318) ────────────────────────────
+//
+// Uzunluk eşiği tek başına yetmiyordu: eşiği geçen ama skora girecek
+// KELİME taşımayan bir sorgu (noktalama, yalnızca durak kelimeler) süzgeç
+// kuramadığı için bütün listeyi döndürüyordu.
+public class SearchableQueryTests
+{
+    [Theory]
+    [InlineData("yazici")]
+    [InlineData("ag sorunu")]
+    [InlineData("İNTERNET")]
+    [InlineData("vpn")]
+    public void Kelime_tasiyan_sorgu_aranabilir(string q)
+    {
+        Assert.True(SearchService.HasRankableWords(q));
+        Assert.True(SearchService.IsSearchable(q));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("a")]           // tek harf
+    [InlineData("%")]
+    [InlineData("%%")]
+    [InlineData("--")]
+    [InlineData("...")]
+    [InlineData("''")]
+    [InlineData("ve ile bir")]  // hepsi durak kelime
+    public void Kelime_tasimayan_sorgu_aranabilir_sayilmaz(string q)
+    {
+        Assert.False(SearchService.HasRankableWords(q));
+        Assert.False(SearchService.IsSearchable(q));
+    }
+
+    // Talep numarası kelime taşımasa da geçerli bir aramadır: kullanıcı
+    // listeyi taramak değil o talebe gitmek ister
+    [Theory]
+    [InlineData("#7")]
+    [InlineData("#42")]
+    [InlineData("42")]
+    [InlineData("INC-2026-00042")]
+    public void Talep_numarasi_kelimesiz_de_aranabilir(string q)
+    {
+        Assert.True(SearchService.IsSearchable(q));
+        Assert.NotNull(SearchTerms.ParseTicketReference(q));
+    }
+
+    // Tek karakterlik metin uzunluk eşiğini geçmiyor: tek haneli talep
+    // numarası "#7" biçiminde yazılmalı (bu kural eskiden de böyleydi)
+    [Fact]
+    public void Tek_karakterlik_numara_uzunluk_esigini_gecmez()
+    {
+        Assert.False(SearchService.IsSearchable("7"));
+        Assert.True(SearchService.IsSearchable("#7"));
+    }
+
+    // "#0" numara değil ve kelime de taşımıyor
+    [Fact]
+    public void Gecersiz_numara_aranabilir_sayilmaz()
+    {
+        Assert.Null(SearchTerms.ParseTicketReference("#0"));
+        Assert.False(SearchService.IsSearchable("#0"));
+    }
+}

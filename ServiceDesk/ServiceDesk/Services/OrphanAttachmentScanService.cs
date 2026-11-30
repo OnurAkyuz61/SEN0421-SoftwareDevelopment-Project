@@ -74,12 +74,40 @@ public class OrphanAttachmentScanService : BackgroundService
     public sealed record ScanOutcome(int Found, long Bytes, int Deleted);
 
     // Bir dosya sahipsiz mi (saf; birim testi yazılabilsin diye ayrı).
-    // knownNames: Attachments tablosundaki diskteki adlar — yumuşak silinmiş
-    // ekler DAHİL, onların dosyası saklama süresi boyunca diskte durur.
+    // knownNames: kaydı olan diskteki adlar (KnownStoredNamesAsync) — yumuşak
+    // silinmiş ekler DAHİL, onların dosyası saklama süresi boyunca diskte durur.
     public static bool IsOrphan(string fileName, DateTime lastWriteUtc, DateTime nowUtc,
                                 ISet<string> knownNames, int minAgeMinutes) =>
         !knownNames.Contains(fileName)
         && nowUtc - lastWriteUtc >= TimeSpan.FromMinutes(Math.Max(0, minAgeMinutes));
+
+    // Uploads/ klasöründe KAYDI OLAN dosya adları.
+    //
+    // İki tablo birden okunur: FileStorage aynı klasöre hem talep ekini
+    // (Attachment) hem uygunsuzluk kanıtını (NonconformityAttachment) yazıyor
+    // — ikisi de guid + uzantı adıyla, alt klasör yok. Yalnızca Attachments'a
+    // bakılırsa her kanıt dosyası sahipsiz raporlanır ve silme açıldığında
+    // (Uploads:OrphanScan:DeleteFiles) ISO 9001 md. 10.2.2 kapsamındaki
+    // kapanış kanıtı diskten silinir.
+    //
+    // IgnoreQueryFilters: kaldırılmış ekin, silinmiş talebin ekinin ve
+    // kaldırılmış kanıtın dosyası da diskte durur, bunlar sahipsiz DEĞİL.
+    // Onları saklama süresi dolunca AttachmentRetentionService temizler.
+    //
+    // Dosya sistemi (Windows) büyük/küçük harfe duyarsız: karşılaştırma da öyle.
+    public static async Task<HashSet<string>> KnownStoredNamesAsync(
+        AppDbContext db, CancellationToken token = default)
+    {
+        var known = await db.Attachments
+            .IgnoreQueryFilters()
+            .Select(a => a.StoredFileName)
+            .Concat(db.NonconformityAttachments
+                .IgnoreQueryFilters()
+                .Select(a => a.StoredFileName))
+            .ToListAsync(token);
+
+        return new HashSet<string>(known, StringComparer.OrdinalIgnoreCase);
+    }
 
     public async Task<ScanOutcome> RunOnceAsync(CancellationToken token = default)
     {
@@ -95,16 +123,9 @@ public class OrphanAttachmentScanService : BackgroundService
         var onDisk = new DirectoryInfo(root).GetFiles();
         if (onDisk.Length == 0) return new ScanOutcome(0, 0, 0);
 
-        // IgnoreQueryFilters: kaldırılmış ekin ve silinmiş talebin ekinin
-        // dosyası da diskte durur, bunlar sahipsiz DEĞİL. Onları saklama
-        // süresi dolunca AttachmentRetentionService temizler.
-        var known = await db.Attachments
-            .IgnoreQueryFilters()
-            .Select(a => a.StoredFileName)
-            .ToListAsync(token);
-
-        // Dosya sistemi (Windows) büyük/küçük harfe duyarsız: karşılaştırma da öyle
-        var knownNames = new HashSet<string>(known, StringComparer.OrdinalIgnoreCase);
+        // Talep eki + uygunsuzluk kanıtı: ikisi de aynı klasörde (bkz.
+        // KnownStoredNamesAsync)
+        var knownNames = await KnownStoredNamesAsync(db, token);
 
         var now = AppTime.UtcNow;
         var orphans = onDisk

@@ -86,8 +86,12 @@ public class SearchApiController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Global(string? q, int perGroup = SearchService.DefaultGroupSize)
     {
+        // Hata metni iki durumu birden anlatır: sorgu çok kısa olabilir ya da
+        // (ör. "%%", "--", yalnızca durak kelimeler) aranacak bir kelime
+        // taşımıyor olabilir — ikisinde de süzgeç kurulamaz.
         if (!SearchService.IsSearchable(q))
-            return BadRequest(new ApiError($"Arama en az {SearchService.MinQueryLength} karakter olmalı."));
+            return BadRequest(new ApiError(
+                $"Arama en az {SearchService.MinQueryLength} karakter olmalı ve en az bir harf ya da rakam içermeli."));
 
         var hits = await _search.GlobalAsync(q, perGroup);
 

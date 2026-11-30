@@ -75,6 +75,110 @@ public class ListPerformanceTests : IClassFixture<PerfFactory>
         Assert.All(olcumler, o => Assert.True(o.Sorgu > 0, $"{o.Ekran}: sorgu sayılamadı"));
     }
 
+    // ───── SDS-318: arama / öneri API'si yanıt süresi ────────────────────
+    //
+    // Global arama ve makale önerisi uçları 1000+ taleplik veride ölçülür.
+    // Öneri ucu yazarken her tuşta (debounce sonrası) çağrıldığı için süre
+    // doğrudan kullanıcının gördüğü gecikmedir.
+    private static readonly (string Ekran, string Url)[] AramaUclari =
+    {
+        ("API: öneri (tek kelime)", "/api/search/articles?q=yazici"),
+        ("API: öneri (iki kelime)", "/api/search/articles?q=yazici%20kagit"),
+        ("API: öneri (eşleşmesiz)", "/api/search/articles?q=zzzyyyxxx"),
+        ("API: global (kelime)", "/api/search?q=yazici"),
+        ("API: global (iki kelime)", "/api/search?q=yazici%20kagit"),
+        ("API: global (talep no)", "/api/search?q=INC-2026-00042"),
+        ("API: global (#id)", "/api/search?q=%23500"),
+        ("API: global (uzun sorgu)", "/api/search?q=" +
+            "yazici%20kagit%20sikismasi%20toner%20ag%20vpn%20internet%20erisim%20parola%20sifre"),
+        ("API: global (perGroup=20)", "/api/search?q=yazici&perGroup=20")
+    };
+
+    [PerfFact]
+    public async Task Arama_api_yanit_suresi_olculur()
+    {
+        var olcumler = new List<SayfaOlcum>();
+
+        // Yönetici kapsamı en geniş: süzgeç en çok satıra bakar
+        using var admin = await TestBrowser.LoginAsync(
+            _factory.CreateBrowserClient(), _factory.Sms, PerfFactory.Admin, PerfFactory.AdminPassword);
+
+        foreach (var (ekran, url) in AramaUclari)
+            olcumler.Add(await PerfOlcer.OlcAsync(_factory, admin, ekran, url));
+
+        // Son kullanıcı kapsamı: yalnızca kendi talepleri
+        using var user = await TestBrowser.LoginAsync(
+            _factory.CreateBrowserClient(), _factory.Sms, PerfFactory.User, PerfFactory.UserPassword);
+
+        olcumler.Add(await PerfOlcer.OlcAsync(_factory, user, "API: global (son kullanıcı)", "/api/search?q=yazici"));
+        olcumler.Add(await PerfOlcer.OlcAsync(_factory, user, "API: öneri (son kullanıcı)", "/api/search/articles?q=yazici"));
+
+        var sb = new StringBuilder();
+        sb.AppendLine($"<!-- SDS-318 arama API ölçümü · talep sayısı: {_factory.SeededTickets} "
+                      + $"· veritabanı: {PerfSettings.DatabaseName} -->");
+        sb.AppendLine();
+        sb.AppendLine("| Uç | URL | Sorgu | Süre (ms) |");
+        sb.AppendLine("|---|---|---|---|");
+        foreach (var o in olcumler)
+            sb.AppendLine($"| {o.Ekran} | `{o.Url}` | {o.Sorgu} | {o.Ms:0.0} |");
+
+        sb.AppendLine();
+        sb.AppendLine($"En yavaş: {olcumler.OrderByDescending(o => o.Ms).First().Ekran} "
+                      + $"({olcumler.Max(o => o.Ms):0.0} ms) · "
+                      + $"en çok sorgu: {olcumler.Max(o => o.Sorgu)}");
+
+        var yol = Path.Combine(Path.GetDirectoryName(CiktiDosyasi())!, "arama-api-perf.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(yol)!);
+        File.WriteAllText(yol, sb.ToString(), new UTF8Encoding(true));
+
+        _out.WriteLine($"Talep sayısı: {_factory.SeededTickets}");
+        foreach (var o in olcumler) _out.WriteLine(o.ToString());
+        _out.WriteLine($"Rapor: {yol}");
+
+        // Ölçüm gerçekten yapıldı mı
+        Assert.All(olcumler, o => Assert.True(o.Sorgu > 0, $"{o.Ekran}: sorgu sayılamadı"));
+    }
+
+    // Kolon tarafının (veritabanı lower()) TÜRKÇE davranışı: bellekteki
+    // SQLite yalnızca ASCII harfleri küçültür, SQL Server'da sonuç
+    // harmanlama düzenine (collation) bağlıdır. Ölçüm veritabanı gerçek SQL
+    // Server olduğu için davranış burada kayda geçer.
+    [PerfFact]
+    public async Task Turkce_buyuk_harfli_icerik_aranabiliyor_mu()
+    {
+        using var admin = await TestBrowser.LoginAsync(
+            _factory.CreateBrowserClient(), _factory.Sms, PerfFactory.Admin, PerfFactory.AdminPassword);
+
+        var ek = Guid.NewGuid().ToString("N")[..6];
+        var buyukBaslik = $"İNTERNET ERİŞİM ARIZASI {ek}";
+        var kucukBaslik = $"internet erişim arızası {ek}";
+
+        _factory.Query(db =>
+        {
+            var yazar = db.Users.AsNoTracking().First(u => u.Role == UserRole.Admin).Id;
+            foreach (var baslik in new[] { buyukBaslik, kucukBaslik })
+                db.KnowledgeArticles.Add(new KnowledgeArticle
+                {
+                    Title = baslik, Body = "olcum kaydi",
+                    AuthorId = yazar, Status = KnowledgeArticleStatus.Published,
+                    ApprovedById = yazar, ApprovedAt = DateTime.UtcNow, CreatedAt = DateTime.UtcNow
+                });
+            return db.SaveChanges();
+        });
+
+        var json = await admin.Client.GetStringAsync($"/api/search?q=internet%20{ek}");
+
+        var buyukBulundu = json.Contains(buyukBaslik, StringComparison.Ordinal);
+        var kucukBulundu = json.Contains(kucukBaslik, StringComparison.Ordinal);
+
+        _out.WriteLine($"Türkçe küçültme ({PerfSettings.DatabaseName}): "
+                       + $"küçük harfli içerik bulundu = {kucukBulundu}, "
+                       + $"BÜYÜK harfli içerik bulundu = {buyukBulundu}");
+
+        // Küçük harfli içerik her ortamda bulunmalı
+        Assert.True(kucukBulundu, "küçük harfli içerik bulunamadı");
+    }
+
     // Tek bir sayfanın çalıştırdığı SQL komutlarını dökmek için: hangi sorgu
     // tekrarlanıyor, nerede N+1 var sorusunu cevaplar.
     [PerfFact]

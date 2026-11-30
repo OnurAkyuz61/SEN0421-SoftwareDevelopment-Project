@@ -103,8 +103,14 @@ public static class RateLimitingSetup
             opt.OnRejected = async (context, token) =>
             {
                 var http = context.HttpContext;
-                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry))
-                    http.Response.Headers.RetryAfter = ((int)retry.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+
+                // Retry-After her zaman yazılır: yerleşik sabit / kayan
+                // pencere sınırlayıcıları kuyruk kapalıyken (QueueLimit = 0)
+                // RetryAfter bilgisi ÜRETMEDİĞİ için eskiden başlık hiç
+                // gönderilmiyordu ve istemci ne kadar bekleyeceğini
+                // bilmiyordu (öneri ucu her tuşta yeniden deniyordu).
+                http.Response.Headers.RetryAfter =
+                    RetryAfterSeconds(context, cfg).ToString(CultureInfo.InvariantCulture);
 
                 try
                 {
@@ -117,7 +123,13 @@ public static class RateLimitingSetup
                     // Denetim kaydı yazılamasa da 429 yanıtı dönmeli
                 }
 
-                var wantsJson = http.Request.Headers.Accept.ToString().Contains("application/json");
+                // JSON uçları (api/...) Accept başlığı gelmese de JSON yanıt
+                // almalı: sözleşmesi { error: "..." } olan bir uçtan HTML
+                // sayfası dönerse istemci onu ayrıştıramaz ("Unexpected
+                // token <") ve kullanıcıya hiçbir açıklama ulaşmaz.
+                var wantsJson = http.Request.Headers.Accept.ToString().Contains("application/json")
+                    || http.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
+
                 if (wantsJson)
                 {
                     await http.Response.WriteAsJsonAsync(new { error = "Çok fazla istek. Lütfen biraz bekleyin." }, token);
@@ -136,6 +148,26 @@ public static class RateLimitingSetup
         });
 
         return services;
+    }
+
+    // İstemcinin ne kadar bekleyeceği. Sınırlayıcı bir süre bildirdiyse o,
+    // bildirmediyse reddeden politikanın PENCERE süresi: istemci en kötü
+    // durumda bu kadar bekler. Politika, isteği karşılayan uç noktanın
+    // [EnableRateLimiting] bilgisinden okunur.
+    private static int RetryAfterSeconds(OnRejectedContext context, RateLimitSettings cfg)
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry) && retry.TotalSeconds >= 1)
+            return (int)Math.Ceiling(retry.TotalSeconds);
+
+        var policy = context.HttpContext.GetEndpoint()?.Metadata
+            .GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
+
+        return policy switch
+        {
+            RateLimitPolicies.Otp => Math.Max(1, cfg.OtpWindowSeconds),
+            RateLimitPolicies.Chatbot => Math.Max(1, cfg.ChatbotWindowSeconds),
+            _ => Math.Max(1, cfg.SearchWindowSeconds)
+        };
     }
 
     private static int? TryGetSessionInt(HttpContext ctx, string key)

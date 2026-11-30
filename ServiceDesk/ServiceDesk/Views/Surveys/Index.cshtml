@@ -59,7 +59,15 @@
             @foreach (var q in byQuestion)
             {
                 <tr>
-                    <td>@q.Text</td>
+                    <td>
+                        @q.Text
+                        @* Pasifleştirilen soru artık sorulmuyor ama eski
+                           cevapları raporda duruyor: ayrımı etiket söylüyor *@
+                        @if (!q.IsActive)
+                        {
+                            <span class="tag tag-gray ms-1" title="Soru pasifleştirildi; yeni anketlerde sorulmuyor, geçmiş cevapları raporda duruyor">pasif soru</span>
+                        }
+                    </td>
                     <td style="width:120px" class="text-end">
                         <span class="tag @(q.Average >= 4 ? "tag-green" : q.Average >= 3 ? "tag-amber" : "tag-red")">
                             @q.Average.ToString("0.00") / 5
