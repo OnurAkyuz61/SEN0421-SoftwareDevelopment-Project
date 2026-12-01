@@ -3,11 +3,16 @@
 ASP.NET Core 8 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5
 
 ## Kurulum (tek tık)
-`kurulum.bat` dosyasına çift tıkla, ardından:
+**Windows:** `kurulum.bat` dosyasına çift tıkla.
+**macOS / Linux:** `chmod +x kurulum.sh` ve `./kurulum.sh`
+
+Ardından:
 
 ```
 dotnet run
 ```
+
+> `kurulum.sh` aynı adımları yapar (restore → `dotnet-ef` 8.0.10 → bekleyen model değişikliği kontrolü → `database update`). LocalDB Windows'a özgü olduğu için macOS / Linux'ta bağlantı dizesi değiştirilmelidir: Docker içinde SQL Server ya da SQLite. İki seçeneğin adımları `kurulum.sh` dosyasının başındaki açıklamada yazılı.
 
 ## Kurulum (elle)
 ```
@@ -17,6 +22,38 @@ dotnet ef database update
 dotnet run
 ```
 > Sadece .NET 9/10 kuruluysa önce: `set DOTNET_ROLL_FORWARD=Major` (Windows) / `export DOTNET_ROLL_FORWARD=Major` (macOS/Linux)
+
+## Demo veritabanını sıfırlama
+Demoyu ya da bir test senaryosunu temiz veriyle baştan koşmak için: veritabanı silinir, migration'lar baştan uygulanır, örnek veri yeniden üretilir.
+
+```
+demo-sifirla.bat            # Windows
+./demo-sifirla.sh           # macOS / Linux (önce: chmod +x demo-sifirla.sh)
+```
+
+> ⚠️ **Veritabanındaki bütün veri kalıcı olarak silinir** (talepler, kullanıcılar, ekler, denetim kayıtları). Geri alınamaz. Script önce onay sorar; onay verilmezse veritabanına dokunulmaz.
+
+Yük denemesi için hedeflenen talep sayısı parametre olarak verilir:
+
+```
+demo-sifirla.bat 1000       # Windows
+./demo-sifirla.sh 1000      # macOS / Linux
+```
+
+| Ayar | Nerede | Varsayılan |
+|---|---|---|
+| `DevData:SeedTicketCount` | `appsettings.Development.json` | `0` = bugünkü hacim (18 talep) |
+| `DevData__SeedTicketCount` | ortam değişkeni (script bunu kullanır) | — |
+
+`DevDataSeeder` talepleri `ChunkSize` (250) parçalar hâlinde yazar ve her parçadan sonra change tracker'ı boşaltır; 1000 talep yaklaşık 28 saniyede üretilir. `Random` tohumu sabit olduğu için aynı hedef sayısı her sıfırlamada aynı veriyi verir. Üretilen talep sayısı 18'i aştığında açılış tarihleri daha geniş bir aralığa yayılır (hedefin sekizde biri kadar gün, en çok 365) — aksi halde bütün kayıtlar aynı haftaya yığılır ve KPI eğilim grafikleri anlamsız görünür.
+
+Veritabanını silmeden yalnızca örnek veri üretmek için:
+
+```
+dotnet run -- --seed
+```
+
+Bu anahtar web sunucusunu hiç başlatmaz, veriyi üretip çıkar ve yalnızca Development ortamında çalışır (başka ortamda hata verip `1` ile çıkar).
 
 ## Testler
 ```
@@ -85,7 +122,9 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 | `Models/Entities.cs` | Ticket, Attachment, SlaPolicy, AppUser, Change*, Survey*, NC, Knowledge + enum’lar |
 | `Models/Ui.cs` | Etiket renkleri ve Türkçe metinler |
 | `Data/AppDbContext.cs` | DbContext, ilişkiler, seed, soft-delete query filter |
-| `Data/DevDataSeeder.cs` | Development demo kullanıcı / örnek veri |
+| `Data/DevDataSeeder.cs` | Development demo kullanıcı / örnek veri (ölçeklenebilir: `DevData:SeedTicketCount`) |
+| `kurulum.bat` / `kurulum.sh` | Tek tık kurulum (Windows / macOS-Linux) |
+| `demo-sifirla.bat` / `demo-sifirla.sh` | Demo veritabanını sıfırla (drop + migrate + seed) |
 | `Services/SlaMonitorService.cs` | SLA tarama + eskalasyon (arka plan) |
 | `Services/SlaCalculator.cs` / `TicketSlaService.cs` | İş takvimi ile SLA süreleri |
 | `Services/UploadPolicy.cs` / `FileStorage.cs` | Dosya doğrulama ve saklama |

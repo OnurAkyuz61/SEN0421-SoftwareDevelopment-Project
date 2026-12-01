@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace ServiceDesk.Services;
 
@@ -8,8 +9,16 @@ public static class TicketTags
     public const int MaxTags = 10;
     public const int MaxTagLength = 30;
     private static readonly CultureInfo Tr = new("tr-TR");
+    private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled);
 
-    public static string Normalize(string tag) => tag.Trim().ToLower(Tr);
+    // Küçük harf TÜRKÇE kuralla ("VPN" → "vpn", "İZİN" → "izin"), baştaki /
+    // sondaki boşluklar atılır, ARADAKİ boşluklar teke indirilir.
+    //
+    // Aradaki boşluk da normalleştirilmezse "ağ   sorunu" ile "ağ sorunu"
+    // iki ayrı etiket sayılıyordu: aynı etiket listeye iki kez giriyor,
+    // raporda iki satır olarak görünüyordu. Aynı kural katalog adlarında
+    // da uygulanıyor (CatalogRules.NormalizeName).
+    public static string Normalize(string tag) => Spaces.Replace(tag, " ").Trim().ToLower(Tr);
 
     // "VPN, laptop ,vpn" → "vpn,laptop". Hata varsa error dolu döner.
     public static (string? Value, string? Error) Parse(string? input)

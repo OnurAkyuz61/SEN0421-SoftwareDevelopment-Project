@@ -15,7 +15,7 @@
     height: 100vh; position: sticky; top: 0;
     display: flex; flex-direction: column;
     background: var(--sd-ink);
-    color: #c9d4d8;
+    color: var(--sd-on-ink);
     background-image:
         radial-gradient(420px 260px at -20% -10%, rgba(13, 148, 136, .22), transparent 60%),
         radial-gradient(300px 200px at 120% 105%, rgba(14, 165, 233, .10), transparent 60%);
@@ -27,44 +27,46 @@
 }
 .sidebar .brand {
     display: flex; align-items: center; gap: .65rem;
-    color: #fff; text-decoration: none; font-weight: 700; font-size: 1.02rem; letter-spacing: -.02em;
+    color: var(--sd-on-ink-strong); text-decoration: none; font-weight: 700; font-size: 1.02rem; letter-spacing: -.02em;
 }
 .sidebar .brand small {
     display: block; font-size: .66rem; font-weight: 600; letter-spacing: .08em;
-    text-transform: uppercase; color: #7f949c; margin-top: -.15rem;
+    text-transform: uppercase; color: var(--sd-on-ink-muted); margin-top: -.15rem;
 }
-.sidebar-close { display: none; background: none; border: 0; color: #9fb0b6; font-size: 1.4rem; line-height: 1; padding: .25rem; }
-.sidebar-close:hover { color: #fff; }
+.sidebar-close { display: none; background: none; border: 0; color: var(--sd-on-ink); font-size: 1.4rem; line-height: 1; padding: .25rem; }
+.sidebar-close:hover { color: var(--sd-on-ink-strong); }
 
 .sidebar-scroll { flex: 1 1 auto; overflow-y: auto; padding: .25rem 0 1rem; scrollbar-width: thin; scrollbar-color: var(--sd-ink-3) transparent; }
 .side-label {
     padding: 1.1rem 1.4rem .45rem;
     font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    color: #6f858d;
+    /* 4.47:1 kalıyordu; --sd-on-ink-muted 5.46:1 */
+    color: var(--sd-on-ink-muted);
 }
 .sidebar .nav-link {
     position: relative;
     display: flex; align-items: center; gap: .75rem;
     margin: 1px .7rem; padding: .55rem .75rem;
     border-radius: 8px;
-    color: #b7c4c9; font-weight: 500; font-size: .9rem;
+    color: var(--sd-on-ink); font-weight: 500; font-size: .9rem;
     transition: background-color .15s, color .15s;
 }
-.sidebar .nav-link i { font-size: 1.05rem; color: #7f949c; transition: color .15s; width: 1.1rem; text-align: center; }
-.sidebar .nav-link:hover { background: var(--sd-ink-2); color: #fff; }
-.sidebar .nav-link:hover i { color: #d6e0e3; }
+.sidebar .nav-link i { font-size: 1.05rem; color: var(--sd-on-ink-icon); transition: color .15s; width: 1.1rem; text-align: center; }
+.sidebar .nav-link:hover { background: var(--sd-ink-2); color: var(--sd-on-ink-strong); }
+.sidebar .nav-link:hover i { color: var(--sd-on-ink-strong); }
 .sidebar .nav-link.active {
     background: linear-gradient(90deg, rgba(13, 148, 136, .24), rgba(13, 148, 136, .08));
-    color: #fff; font-weight: 600;
+    color: var(--sd-on-ink-strong); font-weight: 600;
 }
-.sidebar .nav-link.active i { color: #5eead4; }
+.sidebar .nav-link.active i { color: var(--sd-on-ink-accent); }
 .sidebar .nav-link.active::before {
     content: ""; position: absolute; left: -.7rem; top: 22%; bottom: 22%;
-    width: 3px; border-radius: 0 3px 3px 0; background: #2dd4bf;
+    width: 3px; border-radius: 0 3px 3px 0; background: var(--sd-on-ink-accent);
 }
 .nav-count {
     margin-left: auto; min-width: 1.4rem; text-align: center;
     font-size: .7rem; font-weight: 700; padding: .08rem .45rem; border-radius: 999px;
+    /* Koyu sidebar zemininde her iki temada aynı: 7.53:1 */
     background: rgba(245, 158, 11, .18); color: #fbbf24;
 }
 
@@ -74,20 +76,20 @@
     padding: .55rem .6rem; border-radius: 10px;
     background: rgba(255, 255, 255, .04);
 }
-.user-card .avatar { background: rgba(45, 212, 191, .16); color: #5eead4; }
+.user-card .avatar { background: rgba(45, 212, 191, .16); color: var(--sd-on-ink-accent); }
 .user-card .who { min-width: 0; line-height: 1.25; }
-.user-card .who strong { display: block; color: #fff; font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-card .who span { font-size: .72rem; color: #8aa0a7; }
-.user-card .btn-icon { margin-left: auto; color: #8aa0a7; }
-.user-card .btn-icon:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.user-card .who strong { display: block; color: var(--sd-on-ink-strong); font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-card .who span { font-size: .72rem; color: var(--sd-on-ink-muted); }
+.user-card .btn-icon { margin-left: auto; color: var(--sd-on-ink); }
+.user-card .btn-icon:hover { color: var(--sd-on-ink-strong); background: rgba(255, 255, 255, .08); }
 .iso-chip {
     display: flex; align-items: center; gap: .4rem; justify-content: center;
-    margin-top: .65rem; font-size: .68rem; letter-spacing: .06em; color: #6f858d;
+    margin-top: .65rem; font-size: .68rem; letter-spacing: .06em; color: var(--sd-on-ink-muted);
 }
 
 .sidebar-backdrop {
     position: fixed; inset: 0; z-index: 1035;
-    background: rgba(15, 28, 36, .45); backdrop-filter: blur(2px);
+    background: var(--sd-backdrop); backdrop-filter: blur(2px);
     opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s;
 }
 
@@ -110,7 +112,7 @@
     position: sticky; top: 0; z-index: 1020;
     height: 64px; display: flex; align-items: center; gap: .75rem;
     padding: 0 1.75rem;
-    background: rgba(255, 255, 255, .86);
+    background: var(--sd-topbar-bg);
     backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--sd-border);
 }
@@ -127,14 +129,8 @@
     .topbar .menu-toggle { display: inline-grid; }
 }
 
-.btn-icon {
-    width: 36px; height: 36px; padding: 0;
-    display: inline-grid; place-items: center;
-    border: 1px solid transparent; border-radius: 9px;
-    background: transparent; color: var(--sd-text-2); font-size: 1.1rem;
-    transition: background-color .15s, color .15s, border-color .15s;
-}
-.btn-icon:hover { background: var(--sd-surface-2); border-color: var(--sd-border); color: var(--sd-text); }
+/* .btn-icon theme.css'e taşındı: giriş ekranları site.css'i yüklemiyor,
+   tema düğmesi orada da kullanılıyor (SDS-352). */
 
 /* Bildirim zili (ViewComponent) */
 .bell {
@@ -144,7 +140,7 @@
     background: var(--sd-surface) !important; color: var(--sd-text-2);
 }
 .bell:hover { border-color: var(--sd-border-strong) !important; color: var(--sd-text); }
-.bell .badge { font-size: .62rem; padding: .25em .45em; border: 2px solid #fff; }
+.bell .badge { font-size: .62rem; padding: .25em .45em; border: 2px solid var(--sd-surface); }
 .notif-menu { width: 360px; max-width: calc(100vw - 1.5rem); padding: 0; overflow: hidden; }
 .notif-menu-head {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem;
@@ -156,10 +152,10 @@
     padding: .75rem 1rem; text-decoration: none; color: inherit;
     border-bottom: 1px solid var(--sd-border);
 }
-.notif-item:hover { background: var(--sd-surface-2, #f6f8f8); }
+.notif-item:hover { background: var(--sd-surface-2); }
 .notif-icon {
     width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px;
-    display: grid; place-items: center; background: var(--sd-surface, #f3f5f5); font-size: 1rem;
+    display: grid; place-items: center; background: var(--sd-surface-2); font-size: 1rem;
 }
 .notif-body { min-width: 0; display: grid; gap: .15rem; }
 .notif-title { font-size: .86rem; font-weight: 600; line-height: 1.3; }
@@ -175,10 +171,10 @@
 .notif-empty i { font-size: 1.4rem; opacity: .7; }
 .notif-footer {
     display: block; text-align: center; padding: .7rem 1rem;
-    font-size: .82rem; font-weight: 600; color: var(--sd-accent-700, #0f766e);
+    font-size: .82rem; font-weight: 600; color: var(--sd-link);
     text-decoration: none; border-top: 1px solid var(--sd-border);
 }
-.notif-footer:hover { background: var(--sd-surface-2, #f6f8f8); }
+.notif-footer:hover { background: var(--sd-surface-2); }
 
 /* Kullanıcı menüsü */
 .user-menu-btn {
@@ -196,7 +192,7 @@
 .role-pill {
     display: inline-flex; align-items: center; gap: .3rem;
     margin-top: .35rem; padding: .1rem .5rem; border-radius: 999px;
-    font-size: .7rem; font-weight: 700; background: var(--sd-accent-soft); color: var(--sd-accent-700);
+    font-size: .7rem; font-weight: 700; background: var(--sd-accent-soft); color: var(--sd-link);
 }
 
 /* ---------- Kartlar ---------- */
@@ -219,7 +215,9 @@
     gap: .6rem; padding: .75rem 1.15rem; border-top: 1px solid var(--sd-border);
 }
 .pager-links { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
-.pager .btn.disabled { pointer-events: none; opacity: .45; }
+/* Devre dışı sayfalama düğmesi: WCAG kontrast şartı devre dışı
+   bileşenleri kapsamaz, ama .45 saydamlık okunamıyordu (2.34:1) */
+.pager .btn.disabled { pointer-events: none; opacity: .6; }
 
 .stat {
     position: relative; height: 100%;
@@ -230,14 +228,16 @@
 .stat .label i { color: var(--sd-accent); }
 .stat .value { font-size: 1.7rem; font-weight: 800; margin-top: .25rem; line-height: 1.15; letter-spacing: -.03em; }
 .stat .hint { font-size: .74rem; color: var(--sd-muted); }
-.stat.warn { box-shadow: inset 3px 0 0 #f59e0b, var(--sd-shadow-sm); }
-.stat.warn .label i { color: #d97706; }
-.stat.bad { box-shadow: inset 3px 0 0 #ef4444, var(--sd-shadow-sm); }
-.stat.bad .label i { color: #dc2626; }
+.stat.warn { box-shadow: inset 3px 0 0 var(--sd-warn-bar), var(--sd-shadow-sm); }
+.stat.warn .label i { color: var(--sd-warn-icon); }
+.stat.bad { box-shadow: inset 3px 0 0 var(--sd-bad-bar), var(--sd-shadow-sm); }
+.stat.bad .label i { color: var(--sd-bad-icon); }
 
-/* SLA ihlali satır vurgusu (dashboard + talep listesi) */
-.sla-breach-row { background: linear-gradient(90deg, #fef2f2 0%, #fff 28%) !important; }
-.sla-breach-row td { box-shadow: inset 3px 0 0 #ef4444; }
+/* SLA ihlali satır vurgusu (dashboard + talep listesi).
+   Vurgu YALNIZCA renk değil: satırdaki "İhlal" etiketi aynı bilgiyi
+   metinle de veriyor (SDS-300). */
+.sla-breach-row { background: var(--sd-row-breach) !important; }
+.sla-breach-row td { box-shadow: inset 3px 0 0 var(--sd-row-breach-bar); }
 .sla-breach-row td:not(:first-child) { box-shadow: none; }
 
 /* ---------- Tablo ---------- */
@@ -257,11 +257,13 @@
     padding: .14rem .55rem; border-radius: 999px;
     font-size: .72rem; font-weight: 700; border: 1px solid; white-space: nowrap;
 }
-.tag-red   { background: var(--sd-danger-soft);  color: #a61b1b; border-color: #f4c7c7; }
-.tag-amber { background: var(--sd-warning-soft); color: #92400e; border-color: #f0d6a6; }
-.tag-green { background: var(--sd-success-soft); color: #166534; border-color: #bfe3ca; }
-.tag-blue  { background: var(--sd-info-soft);    color: #075985; border-color: #bcdcf0; }
-.tag-gray  { background: #f0f3f2; color: #46555c; border-color: #dbe2df; }
+/* Renkler theme.css'te: koyu temada metin açılır, zemin saydam tona döner.
+   Kenar renkleri bileşen sınırı sayıldığı için ≥3:1 seçildi (SDS-300). */
+.tag-red   { background: var(--sd-tag-red-bg);   color: var(--sd-tag-red-fg);   border-color: var(--sd-tag-red-bd); }
+.tag-amber { background: var(--sd-tag-amber-bg); color: var(--sd-tag-amber-fg); border-color: var(--sd-tag-amber-bd); }
+.tag-green { background: var(--sd-tag-green-bg); color: var(--sd-tag-green-fg); border-color: var(--sd-tag-green-bd); }
+.tag-blue  { background: var(--sd-tag-blue-bg);  color: var(--sd-tag-blue-fg);  border-color: var(--sd-tag-blue-bd); }
+.tag-gray  { background: var(--sd-tag-gray-bg);  color: var(--sd-tag-gray-fg);  border-color: var(--sd-tag-gray-bd); }
 
 /* ---------- Dosya yükleme ---------- */
 .dropzone {
@@ -292,14 +294,14 @@
 .attach-item:hover .attach-del, .attach-del:focus-within { opacity: 1; }
 /* Taraması temiz olmayan dosya: tıklanamaz, soluk */
 .attach-blocked { cursor: not-allowed; opacity: .75; }
-.attach-blocked .thumb i { color: var(--sd-danger, #dc3545); }
+.attach-blocked .thumb i { color: var(--sd-danger); }
 
 /* ---------- Kullanıcı portalı ---------- */
 .portal-body { display: flex; flex-direction: column; min-height: 100vh; }
 .portal-body > main { flex: 1 0 auto; }
 .portal-nav {
     position: sticky; top: 0; z-index: 1020;
-    background: rgba(255, 255, 255, .88);
+    background: var(--sd-topbar-bg);
     backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--sd-border);
 }
@@ -310,16 +312,18 @@
     padding: .45rem .8rem; border-radius: 8px;
 }
 .portal-nav .nav-link:hover { background: var(--sd-surface-2); color: var(--sd-text); }
-.portal-nav .nav-link.active { color: var(--sd-accent-700); background: var(--sd-accent-soft); }
+.portal-nav .nav-link.active { color: var(--sd-link); background: var(--sd-accent-soft); }
 .portal-wrap { max-width: 1040px; }
 
 /* Portal talep satırı → popup */
 .ticket-row { cursor: pointer; }
-.ticket-row:hover { background: var(--sd-accent-soft, #e8f5f3) !important; }
-.ticket-row:focus-visible { outline: 2px solid var(--sd-accent, #0d9488); outline-offset: -2px; }
+.ticket-row:hover { background: var(--sd-accent-soft) !important; }
+.ticket-row:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: -2px; }
 #ticketModal .modal-content { border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px -20px rgba(15, 28, 36, .45); }
 #ticketModal .modal-header { border-bottom: 1px solid var(--sd-border); padding: .9rem 1.15rem; }
-#ticketModal .modal-body { padding: 1.15rem; background: var(--sd-page, #f4f7f6); }
+/* --sd-page diye bir değişken yok: sayfa zemini her zaman yedek değere
+   düşüyordu, koyu temada açık gri kalırdı */
+#ticketModal .modal-body { padding: 1.15rem; background: var(--sd-bg); }
 #ticketModal .ticket-detail-modal .panel { box-shadow: none; }
 [id^="surveyModal-"] .modal-content { border: 0; border-radius: 14px; }
 .portal-hero {
@@ -327,7 +331,7 @@
     background-image:
         radial-gradient(600px 240px at 0% 0%, rgba(13, 148, 136, .35), transparent 60%),
         radial-gradient(500px 220px at 100% 100%, rgba(14, 165, 233, .18), transparent 60%);
-    color: #e6eef0;
+    color: var(--sd-on-ink);
 }
 .portal-foot { border-top: 1px solid var(--sd-border); background: var(--sd-surface); font-size: .8rem; color: var(--sd-muted); }
 .portal-mobile-nav { display: none; }
@@ -345,11 +349,11 @@
     position: fixed; right: 22px; bottom: 22px; z-index: 1050;
     display: flex; align-items: center; gap: .5rem;
     height: 48px; padding: 0 1.15rem; border: 0; border-radius: 999px;
-    background: var(--sd-ink); color: #fff; font-size: .9rem; font-weight: 700;
+    background: var(--sd-ink); color: var(--sd-on-ink-strong); font-size: .9rem; font-weight: 700;
     box-shadow: 0 10px 24px -10px rgba(15, 28, 36, .55);
     transition: transform .15s, background-color .15s;
 }
-.chat-fab i { font-size: 1.15rem; color: #5eead4; }
+.chat-fab i { font-size: 1.15rem; color: var(--sd-on-ink-accent); }
 .chat-fab:hover { background: var(--sd-ink-2); transform: translateY(-1px); }
 
 .chat-panel {
@@ -364,11 +368,11 @@
 .chat-head { display: flex; align-items: center; gap: .6rem; padding: .8rem .95rem; border-bottom: 1px solid var(--sd-border); }
 .chat-avatar {
     width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-    display: grid; place-items: center; background: var(--sd-accent-soft); color: var(--sd-accent-700);
+    display: grid; place-items: center; background: var(--sd-accent-soft); color: var(--sd-link);
 }
 .chat-avatar.sm { width: 26px; height: 26px; font-size: .8rem; }
-.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #b8c2c6; margin-right: .35rem; vertical-align: middle; }
-.chat-notice { padding: .45rem .95rem; font-size: .76rem; color: #92400e; background: var(--sd-warning-soft); border-bottom: 1px solid #f0d6a6; }
+.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sd-border-strong); margin-right: .35rem; vertical-align: middle; }
+.chat-notice { padding: .45rem .95rem; font-size: .76rem; color: var(--sd-tag-amber-fg); background: var(--sd-tag-amber-bg); border-bottom: 1px solid var(--sd-tag-amber-bd); }
 
 .chat-body { height: 300px; overflow-y: auto; padding: .9rem; background: var(--sd-bg); }
 .chat-day { text-align: center; font-size: .7rem; color: var(--sd-muted); margin-bottom: .6rem; }
@@ -377,11 +381,13 @@
 .msg-row.me { justify-content: flex-end; }
 .msg { padding: .5rem .75rem; border-radius: 12px; font-size: .86rem; line-height: 1.4; }
 .msg.bot { background: var(--sd-surface); border: 1px solid var(--sd-border); border-bottom-left-radius: 4px; }
-.msg.user { background: var(--sd-accent); color: #fff; border-bottom-right-radius: 4px; }
+/* Beyaz metin --sd-accent üstünde 3.74:1 kalıyordu; dolgu rengi 4.5:1
+   tutan --sd-accent-fill (SDS-300) */
+.msg.user { background: var(--sd-accent-fill); color: var(--sd-on-accent); border-bottom-right-radius: 4px; }
 .msg-time { font-size: .68rem; color: var(--sd-muted); margin-top: .15rem; }
 
 .typing { display: flex; gap: 4px; padding: .65rem .8rem; }
-.typing span { width: 6px; height: 6px; border-radius: 50%; background: #b8c2c6; animation: blink 1.2s infinite; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--sd-border-strong); animation: blink 1.2s infinite; }
 .typing span:nth-child(2) { animation-delay: .2s; }
 .typing span:nth-child(3) { animation-delay: .4s; }
 @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
@@ -391,19 +397,19 @@
     flex-shrink: 0; font-size: .75rem; padding: .25rem .65rem; white-space: nowrap;
     border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-surface); color: var(--sd-text-2);
 }
-.chip:hover:not(:disabled) { border-color: var(--sd-accent); color: var(--sd-accent-700); }
+.chip:hover:not(:disabled) { border-color: var(--sd-accent); color: var(--sd-link); }
 .chip:disabled { opacity: .6; cursor: not-allowed; }
 .chat-foot { display: flex; gap: .4rem; padding: .6rem .7rem; border-top: 1px solid var(--sd-border); }
 
-.status-dot.on { background: #22c55e; }
-.msg.msg-error { border-color: #f3c0c0; background: #fdf2f2; color: #9b1c1c; }
+.status-dot.on { background: var(--sd-success); }
+.msg.msg-error { border-color: var(--sd-tag-red-bd); background: var(--sd-tag-red-bg); color: var(--sd-tag-red-fg); }
 .chat-links { margin: .35rem 0 0; padding-left: 1.1rem; }
 .chat-links li + li { margin-top: .15rem; }
-.chat-note { margin-top: .4rem; font-size: .74rem; color: #92400e; }
+.chat-note { margin-top: .4rem; font-size: .74rem; color: var(--sd-tag-amber-fg); }
 .chat-card { margin-top: .4rem; padding: .5rem .6rem; border: 1px solid var(--sd-border); border-radius: 8px; background: var(--sd-bg); }
 .chat-feedback { display: flex; align-items: center; gap: .3rem; margin-top: .45rem; font-size: .72rem; color: var(--sd-muted); }
 .chat-rate { border: 0; background: none; padding: 0 .15rem; color: var(--sd-muted); }
-.chat-rate:hover:not(:disabled) { color: var(--sd-accent-700); }
+.chat-rate:hover:not(:disabled) { color: var(--sd-link); }
 
 /* Yönetim panelinde mobil menü açıkken asistan menünün üstünde kalmasın */
 body.sidebar-open .chat-fab,
@@ -430,7 +436,9 @@ body:has(.chat-fab) .portal-foot { padding-bottom: 80px; }
     padding: .75rem .9rem;
     background: var(--sd-surface);
 }
-.comment-internal { border-left-color: #f59e0b; background: #fffbf2; }
+/* İç not: renk tek işaret değil, başlıkta "İç not" etiketi de var.
+   Yazdırmada hiç basılmaz (bkz. @@media print). */
+.comment-internal { border-left-color: var(--sd-note-internal-bar); background: var(--sd-note-internal); }
 .comment-mine { border-left-color: var(--sd-accent); }
 
 .timeline { list-style: none; margin: 0; padding: 0 0 0 1.15rem; position: relative; }
@@ -447,14 +455,14 @@ body:has(.chat-fab) .portal-foot { padding-bottom: 80px; }
 }
 
 /* Okunmamış bildirim satırı */
-.bg-unread { background: #f0f8f7; }
+.bg-unread { background: var(--sd-row-unread); }
 .min-w-0 { min-width: 0; }
 
 /* ---------- Oturum süresi uyarısı ---------- */
 .session-ring {
     width: 64px; height: 64px; margin: 0 auto .9rem; border-radius: 50%;
     display: grid; place-items: center;
-    background: var(--sd-warning-soft); color: #b45309; font-size: 1.6rem;
+    background: var(--sd-warning-soft); color: var(--sd-tag-amber-fg); font-size: 1.6rem;
 }
 .session-count { font-family: var(--sd-mono); font-weight: 700; font-size: 1.5rem; color: var(--sd-text); letter-spacing: .02em; }
 
@@ -473,36 +481,223 @@ body:has(.chat-fab) .portal-foot { padding-bottom: 80px; }
     line-height: 1.7;
 }
 
-/* ---------- Yazdırma düzeni (raporlar) ----------
-   Yönetim gözden geçirme raporu (md. 9.3) toplantıya kâğıt olarak giriyor.
-   Ekranın gezinme ve süzgeç parçaları kâğıda basılmaz, bölümler sayfa
-   ortasından bölünmez. Kural rapor sayfasına özel değil: .no-print ve
-   .print-block işaretleri bütün raporlarda kullanılabilir. */
+/* ==========================================================================
+   DAR EKRAN DÜZELTMELERİ (SDS-301)
+   --------------------------------------------------------------------------
+   360 ve 400 piksel genişlikte ölçüldü. Kurallar Bootstrap 5'in kendi
+   kırılma noktalarını kullanır; yeni bir düzen sistemi kurulmaz.
+   ========================================================================== */
+
+/* 1) SAYFA YATAY KAYMASIN.
+   Tablolar kendi .table-responsive konteynerinde kaydırılır; gövdenin
+   kendisi asla kaymaz. 360 px'te ölçülerek doğrulandı: sayfanın
+   scrollWidth'i viewport ile aynı, taşan tek öğe kendi kaydırma
+   konteyneri olan <table>.
+
+   NOT: "html, body { overflow-x: hidden }" BİLEREK kullanılmıyor — taşmayı
+   gizler ama sebebini çözmez, üstelik overflow-x kısıtı sticky üst barı
+   (position: sticky) bazı tarayıcılarda bozuyor. Taşan öğe varsa kaynağı
+   düzeltiliyor (aşağıdaki portal menüsü kuralı buradan çıktı). */
+.table-responsive { -webkit-overflow-scrolling: touch; }
+
+/* 2) UZUN METİNLER SATIR KIRSIN.
+   Talep numarası, e-posta ve dosya adı boşluk içermediği için
+   kırılmıyor ve hücreyi genişletiyordu. */
+.break-anywhere, .notif-title, .notif-msg,
+.user-menu-head span, .attach .meta div, .file-list li span {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+@media (max-width: 575.98px) {
+    /* 3) DOKUNMA HEDEFİ EN AZ 44px (WCAG 2.5.5 / 2.5.8).
+       360 px'te ölçülen değerler: btn-sm 31–38px, zil 38px, hesap menüsü
+       31px, menü kapatma 30px. Hepsi 44px'e çıkarılıyor; yazı boyutu
+       değişmiyor, yalnızca dokunulabilir alan büyüyor. */
+    .btn, .btn-sm, .chip,
+    .bell, .user-menu-btn, .sidebar-close, .btn-icon, .chat-rate {
+        min-height: 44px;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-icon, .bell, .sidebar-close { min-width: 44px; width: 44px; height: 44px; }
+    /* Form alanları da parmakla kolay seçilsin */
+    .form-control, .form-select { min-height: 44px; }
+    .form-check-input { width: 1.25rem; height: 1.25rem; }
+
+    /* Satır içi düğme grupları üst üste binmesin */
+    .table td .d-flex, .table td form { flex-wrap: wrap; }
+    .table td form.d-inline { display: inline-flex !important; }
+
+    /* 4) FİLTRE FORMLARI: alanlar tam genişlik, etiketler okunur kalsın */
+    form.panel .row > [class*="col-"] { margin-bottom: .35rem; }
+    form.panel .btn { width: 100%; }
+
+    /* 5) MODAL EKRANDAN TAŞMASIN */
+    .modal-dialog { margin: .5rem; max-width: calc(100vw - 1rem); }
+    .modal-body { padding: .9rem !important; }
+    #ticketModal .modal-content { border-radius: 12px; }
+
+    /* 6) Sayfa dolgusu daralt: 360px'te içerik kenarlara yapışmasın */
+    .page-wrap { padding: .9rem .75rem 1.5rem; }
+    .panel-body { padding: .9rem; }
+    .pager { padding: .6rem .75rem; }
+    .pager-links { gap: .25rem; }
+
+    /* 6b) PORTAL MENÜSÜ 360 px'te 2 piksel taşıyordu: dokunma hedefleri
+       44 px'e çıkınca sağdaki düğme grubu (tema + zil + hesap + ☰)
+       sığmıyordu. Araları daraltılıyor ve marka yazısı gerekirse
+       kısalıyor; düğme boyutlarından ödün verilmiyor. */
+    .portal-nav .bar { gap: .5rem; }
+    .portal-nav .bar > .ms-auto { gap: .35rem !important; }
+    .portal-nav .brand { min-width: 0; }
+    .portal-nav .brand > span:last-child {
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* 7) Başlık ve araç çubuğu satırları alt alta geçsin */
+    .panel-head { flex-wrap: wrap; row-gap: .4rem; }
+    .stat .value { font-size: 1.45rem; }
+}
+
+/* 400px ve altı: tablo hücreleri daha dar yazı ile sığsın */
+@media (max-width: 400px) {
+    .table td, .table th { padding: .55rem .6rem; font-size: .84rem; }
+    .tag { font-size: .68rem; padding: .12rem .45rem; }
+}
+
+/* ==========================================================================
+   YAZDIRMA DÜZENİ (SDS-353)
+   --------------------------------------------------------------------------
+   İki hedef: TALEP DETAYI (Views/Tickets/Details.cshtml) ve YÖNETİM GÖZDEN
+   GEÇİRME RAPORU (Views/Reports/ManagementReview.cshtml, ISO 9001 md. 9.3 —
+   toplantıya kâğıt olarak giriyor).
+
+   NE GİZLENİR: kenar çubuğu, üst bar, bildirim çanı, kullanıcı ve tema
+   menüsü, filtre formları, düğmeler, sayfalama, Destek Asistanı paneli,
+   portal menüsü, oturum süresi uyarısı ve .no-print işaretli her şey.
+
+   NE KALIR: talep numarası ve başlık, durum / öncelik / atanan, tarihler
+   (ekranda Türkiye saatiyle yazılıyor, kâğıda da öyle çıkar), açıklama,
+   MÜŞTERİYE AÇIK yorumlar, ek dosya listesi (ad + boyut; kâğıttan dosya
+   indirilemediği için bağlantı gereksiz) ve zaman çizelgesi.
+
+   DAHİLİ NOTLAR BASILMAZ. Bu kritik: talep detayı yazdırılıp kullanıcıya
+   verilebiliyor, iç notlar ise portalda hiç gösterilmiyor (AttachmentPolicy
+   / PortalController aynı kuralı uyguluyor). Kural hem notun kendisini hem
+   ekini hem de iç not yazma formunu kapsar.
+   ========================================================================== */
 @media print {
-    /* Gezinme, üst bar ve etkileşimli parçalar kâğıda çıkmaz */
-    .sidebar, .sidebar-backdrop, .topbar, .no-print, .pager, form.panel { display: none !important; }
+    /* ---- 1) Ekrana özgü her şey gizlenir ---- */
+    .sidebar, .sidebar-backdrop, .topbar, .portal-nav, .portal-mobile-nav,
+    .portal-foot, .no-print, .pager, form.panel,
+    .chat-fab, .chat-panel, .bell, .notif-menu, .user-menu-btn, .dropdown-menu,
+    [data-theme-toggle], #sessionModal, .modal, .modal-backdrop,
+    .visually-hidden-focusable, .dropzone, .attach-del {
+        display: none !important;
+    }
 
-    /* Sayfa kenar boşluğu yazıcıya bırakılır; ekran dolgusu kaldırılır */
-    body { background: #fff; }
-    .app-shell, .main { display: block; }
-    .page-wrap { padding: 0 !important; max-width: none !important; }
+    /* Yazdırmada iş yapan düğme ve bağlantılar da kâğıda çıkmaz.
+       .print-keep işareti istisnadır (kâğıtta anlamı olan bir bağlantı). */
+    .btn:not(.print-keep), button:not(.print-keep) { display: none !important; }
 
-    /* Panel çerçevesi mürekkep yemesin; bölüm sayfa ortasından bölünmesin */
+    /* ---- 2) DAHİLİ NOTLAR: kâğıda asla basılmaz ---- */
+    .comment-internal, .internal-only { display: none !important; }
+
+    /* ---- 3) Koyu tema kâğıda beyaz zemin / siyah metin olarak çıkar ----
+       Yazıcı mürekkebi koyu zemin basmaz; renkler zorla açık temaya çekilir. */
+    html, body {
+        background: #fff !important;
+        color: #000 !important;
+        color-scheme: light !important;
+    }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .panel, .stat, .comment, .table, .table td, .table th, .kb-preview {
+        background: #fff !important;
+    }
+    /* Metin rengi tek tek değil TOPTAN siyaha çekilir: başlıklar (h1–h6)
+       kendi renklerini --sd-text'ten alıyordu ve koyu temadan yazdırınca
+       kâğıtta açık gri çıkıyordu (neredeyse görünmez). */
+    body, body * { color: #000 !important; }
+    /* İkincil metin biraz açık kalsın: okunabilirliği bozmadan ayrışır */
+    .text-muted, .small, .crumb, .form-text { color: #333 !important; }
+
+    /* ---- 4) Sayfa iskeleti: ekran dolgusu kaldırılır ---- */
+    .app-shell, .main, .portal-body { display: block !important; }
+    .page-wrap, .portal-wrap, .container {
+        padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important;
+    }
+    @page { margin: 14mm 12mm; }
+
+    /* Sağ kolon gizlendiğinde sol kolon kâğıdın tamamını kullansın:
+       aksi halde sayfanın üçte biri boş kalıyordu */
+    [class*="col-"] {
+        width: 100% !important; max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    /* ---- 5) Panel ve tablolar sayfa ortasından bölünmez ---- */
     .panel {
         border: 1px solid #d0d5d8 !important;
         box-shadow: none !important;
         break-inside: avoid;
         page-break-inside: avoid;
+        margin-bottom: .6rem !important;
     }
-    .print-block { break-inside: avoid; page-break-inside: avoid; }
-    .panel-head { background: #f3f5f6 !important; }
+    .print-block, .comment, .stat, .attach-item, .timeline li {
+        break-inside: avoid; page-break-inside: avoid;
+    }
+    .panel-head { background: #f3f5f6 !important; color: #000 !important; }
+
+    /* Uzun tablo birden fazla sayfaya taşarsa BAŞLIK SATIRI tekrar eder */
+    table { break-inside: auto; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr, td, th { break-inside: avoid; page-break-inside: avoid; }
 
     /* Kaydırmalı tablo kâğıtta tamamı görünsün */
     .table-responsive { overflow: visible !important; }
 
-    /* Etiket renkleri gri tonlu yazıcıda da ayırt edilsin */
-    .tag { border: 1px solid #adb5bd !important; }
+    /* ---- 5b) EK DOSYA LİSTESİ: ad + boyut yeterli ----
+       Kâğıttan dosya indirilemez; 90 piksellik önizleme görseli yalnızca
+       mürekkep harcar. Küçük resim kaldırılır, ad ve boyut kalır. */
+    .attach-grid { display: block !important; }
+    .attach .thumb { display: none !important; }
+    /* :not(.internal-only) ŞART: aşağıdaki display:block kuralı yukarıdaki
+       "iç nota ait ek gizlenir" kuralını eziyordu (ikisi de !important,
+       sonra gelen kazanıyor) */
+    .attach, .attach-item:not(.internal-only) {
+        display: block !important; border: 0 !important; margin: 0 !important;
+    }
+    .attach .meta { padding: .1rem 0 !important; font-size: .82rem !important; }
+    .attach .meta div { white-space: normal !important; }
+    /* Taraması temiz olmayan dosya kâğıtta da durum etiketiyle görünür */
+    .attach-blocked { opacity: 1 !important; }
 
-    /* Bağlantının altı çizili kalması kâğıtta gürültü */
-    a { text-decoration: none !important; color: inherit !important; }
+    /* ---- 6) Etiketler gri tonlu yazıcıda da ayırt edilsin ----
+       Rozetin anlamı zaten metinle yazılı; kenarlık şekli ayırt ediyor. */
+    .tag {
+        border: 1px solid #666 !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    /* ---- 7) Bağlantılar ---- */
+    a { text-decoration: none !important; color: #000 !important; }
+    /* Dış bağlantının adresi kâğıtta gerekiyorsa yanına yazılır.
+       İç bağlantılar (talep, kullanıcı) yazılmaz: adres kâğıtta işe yaramaz
+       ve satırları okunamaz hale getiriyordu. */
+    a.print-url::after { content: " (" attr(href) ")"; font-size: .8em; color: #444; }
+
+    /* ---- 8) ManagementReview: her bölüm yeni sayfada başlar ----
+       Raporun 1. bölümü işaretlenmez (başlıkla birlikte ilk sayfada
+       kalır); 2…6. bölümler yeni sayfadan başlar. */
+    .print-page { break-before: page; page-break-before: always; }
+
+    /* Rapor başlığı her sayfada değil yalnızca ilk sayfada: başlık bloğu
+       sayfa başına sabitlenmez, akışta kalır. */
+    .print-title { break-after: avoid; page-break-after: avoid; }
+
+    /* Grafikler kâğıda çıkmaz: ekran öğesi (canvas) ve veri tablosu zaten
+       aynı sayfada yazılı */
+    canvas, .chart-box { display: none !important; }
 }

@@ -344,8 +344,33 @@
         });
     });
 
-    // Panel açılınca yazma alanına odaklan
-    panel.addEventListener('shown.bs.collapse', function () { input.focus(); });
+    // ───── Odak yönetimi (SDS-300) ────────────────────────────────────
+    // Panel role="dialog" taşıyor ama modal değil: sayfanın geri kalanı
+    // kullanılabilir kalıyor. Yine de klavye kullanıcısı için üç şey şart:
+    //   1. Panel açılınca odak panelin İÇİNE girer (yazma alanı).
+    //   2. Esc paneli kapatır.
+    //   3. Kapanınca odak paneli AÇAN düğmeye döner — yoksa odak sayfanın
+    //      en başına düşüyor ve kullanıcı yerini kaybediyordu.
+    const fab = document.querySelector('[data-chat-fab]');
+    let odakGeriDonsun = false;
+
+    panel.addEventListener('shown.bs.collapse', function () {
+        odakGeriDonsun = true;
+        input.focus();
+    });
+
+    panel.addEventListener('hidden.bs.collapse', function () {
+        if (odakGeriDonsun && fab) fab.focus();
+        odakGeriDonsun = false;
+    });
+
+    panel.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        e.stopPropagation();           // yönetim panelinde sidebar kapatma kuralı tetiklenmesin
+        if (window.bootstrap) {
+            bootstrap.Collapse.getOrCreateInstance(panel).hide();
+        }
+    });
 
     botSay(GREETING);
 })();

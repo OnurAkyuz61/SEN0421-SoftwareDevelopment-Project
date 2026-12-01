@@ -113,8 +113,8 @@
                     <div class="panel-head">Bilgi</div>
                     <table class="table table-sm mb-0 small">
                         <tr><td class="text-muted">Yazar</td><td>@Model.Author.FullName</td></tr>
-                        <tr><td class="text-muted">Oluşturma</td><td>@AppTime.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy")</td></tr>
-                        <tr><td class="text-muted">Son güncelleme</td><td>@(AppTime.ToLocal(Model.UpdatedAt)?.ToString("dd.MM.yyyy") ?? "-")</td></tr>
+                        <tr><td class="text-muted">Oluşturma</td><td>@Ui.Tarih(Model.CreatedAt)</td></tr>
+                        <tr><td class="text-muted">Son güncelleme</td><td>@(Ui.Tarih(Model.UpdatedAt))</td></tr>
                         <tr><td class="text-muted">Onaylayan</td><td>@(Model.Status == KnowledgeArticleStatus.Published ? Model.ApprovedBy?.FullName ?? "-" : "-")</td></tr>
                         <tr><td class="text-muted">Kullanım</td><td>@Model.UsedCount talep</td></tr>
                     </table>

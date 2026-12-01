@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -144,13 +144,17 @@ public class UsersController : Controller
     public async Task<IActionResult> ExportLoginAttemptsCsv(string? q, LoginResult? result, bool failedOnly = false,
                                                             DateTime? from = null, DateTime? to = null)
     {
+        // MaxRows + 1: fazlalık gelirse liste kesildi (bkz. TicketsController.ExportCsv)
         var rows = await FilteredLoginAttempts(q, result, failedOnly, from, to)
             .OrderByDescending(l => l.AttemptedAt)
-            .Take(LoginAttemptsCsv.MaxRows)
+            .Take(LoginAttemptsCsv.MaxRows + 1)
             .ToListAsync();
 
-        var csv = LoginAttemptsCsv.Build(rows.Select(LoginAttemptsCsv.From));
-        var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd-HHmm");
+        var kesildi = rows.Count > LoginAttemptsCsv.MaxRows;
+        if (kesildi) rows = rows.Take(LoginAttemptsCsv.MaxRows).ToList();
+
+        var csv = LoginAttemptsCsv.Build(rows.Select(LoginAttemptsCsv.From), kesildi);
+        var stamp = Ui.DosyaDamgasi(AppTime.UtcNow);
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"giris-denemeleri-{stamp}.csv");
     }
@@ -251,6 +255,7 @@ public class UsersController : Controller
             if (existingEmails.Contains(row.Email))
             {
                 result.SkippedExisting++;
+                result.SkippedUsers.Add((row.Line, row.Email));
                 continue;
             }
 
@@ -341,9 +346,16 @@ public class UsersController : Controller
     public async Task<IActionResult> Invite(UserInviteVm vm)
     {
         var me = _current.User!;
-        vm.Email = vm.Email.Trim().ToLowerInvariant();
-        vm.FirstName = vm.FirstName.Trim();
-        vm.LastName = vm.LastName.Trim();
+
+        // NOT: model bağlama BOŞ metni null'a çeviriyor (ASP.NET Core'un
+        // varsayılanı), bu yüzden zorunlu alan boş gönderildiğinde doğrudan
+        // .Trim() çağırmak NullReferenceException veriyordu: kullanıcı
+        // "E-posta adresi girin." yerine 500 hata sayfası görüyordu.
+        // Kırpma null'a dayanıklı; boş değer doğrulamaya [Required] ile
+        // takılmaya devam eder.
+        vm.Email = (vm.Email ?? "").Trim().ToLowerInvariant();
+        vm.FirstName = (vm.FirstName ?? "").Trim();
+        vm.LastName = (vm.LastName ?? "").Trim();
 
         if (await _db.Users.AnyAsync(u => u.Email == vm.Email))
             ModelState.AddModelError(nameof(vm.Email), "Bu e-posta zaten kayıtlı; davet yerine hesabı düzenleyin.");
@@ -363,7 +375,7 @@ public class UsersController : Controller
             ModelState.AddModelError(nameof(vm.TeamId), org.Error);
 
         if (vm.DepartmentId != null && !await _db.Departments.AnyAsync(d => d.Id == vm.DepartmentId))
-            ModelState.AddModelError(nameof(vm.DepartmentId), "Geçerli bir birim seçin");
+            ModelState.AddModelError(nameof(vm.DepartmentId), "Listeden bir birim seçin.");
 
         if (!ModelState.IsValid)
         {
@@ -466,13 +478,15 @@ public class UsersController : Controller
             }
         }
 
-        vm.Email = vm.Email.Trim();
+        // Boş gönderilen zorunlu alan null gelir (bkz. Invite): kırpma
+        // null'a dayanıklı olmalı, yoksa doğrulama mesajı yerine 500 çıkar
+        vm.Email = (vm.Email ?? "").Trim();
         var phone = PhoneRules.Normalize(vm.PhoneNumber);
 
         // Şifre yeni kayıtta zorunlu; düzenlemede boş bırakılırsa değişmez.
         // Doluysa karmaşıklık kuralları (PasswordRules / StrongPassword) uygulanır.
         if (vm.IsNew && string.IsNullOrEmpty(vm.Password))
-            ModelState.AddModelError(nameof(vm.Password), "Yeni hesap için şifre belirleyin");
+            ModelState.AddModelError(nameof(vm.Password), "Yeni hesap için bir şifre belirleyin.");
         else if (!string.IsNullOrEmpty(vm.Password) && PasswordRules.Validate(vm.Password) is { } pwdErr)
             ModelState.AddModelError(nameof(vm.Password), pwdErr);
         else if (!string.IsNullOrEmpty(vm.Password) && user != null &&
@@ -480,12 +494,12 @@ public class UsersController : Controller
             ModelState.AddModelError(nameof(vm.Password), reuseErr);
 
         if (await _db.Users.AnyAsync(u => u.Email == vm.Email && u.Id != vm.Id))
-            ModelState.AddModelError(nameof(vm.Email), "Bu e-posta adresi başka bir hesapta kayıtlı");
+            ModelState.AddModelError(nameof(vm.Email), "Bu e-posta adresi başka bir hesapta kayıtlı. Farklı bir adres girin.");
 
         if (PhoneRules.Validate(phone) is { } phoneError)
             ModelState.AddModelError(nameof(vm.PhoneNumber), phoneError);
         else if (phone != null && await PhoneTakenAsync(phone, vm.Id))
-            ModelState.AddModelError(nameof(vm.PhoneNumber), "Bu telefon numarası başka bir hesapta kayıtlı");
+            ModelState.AddModelError(nameof(vm.PhoneNumber), "Bu telefon numarası başka bir hesapta kayıtlı. Farklı bir numara girin.");
 
         // Aktif hesabın kayıtlı numarası boşaltılamaz: OTP gidecek yer kalmaz ve
         // kişi giriş yapamaz. (Telefonsuz yeni hesap açmak hâlâ mümkün; listede
@@ -515,7 +529,7 @@ public class UsersController : Controller
             ModelState.AddModelError(nameof(vm.TeamId), org.Error);
 
         if (vm.DepartmentId != null && !await _db.Departments.AnyAsync(d => d.Id == vm.DepartmentId))
-            ModelState.AddModelError(nameof(vm.DepartmentId), "Geçerli bir birim seçin");
+            ModelState.AddModelError(nameof(vm.DepartmentId), "Listeden bir birim seçin.");
 
         // Yönetici kendi yetkisini ve erişimini elinden alamaz: aksi halde
         // sistemde yönetici kalmadan kilitlenme yaşanabilir
@@ -525,7 +539,7 @@ public class UsersController : Controller
                 ModelState.AddModelError(nameof(vm.Role),
                     "Kendi rolünüzü değiştiremezsiniz; bunu başka bir yönetici yapmalı");
             if (!vm.IsActive)
-                ModelState.AddModelError(nameof(vm.IsActive), "Kendi hesabınızı pasifleştiremezsiniz");
+                ModelState.AddModelError(nameof(vm.IsActive), "Kendi hesabınızı pasifleştiremezsiniz; bunu başka bir yönetici yapmalı.");
         }
 
         // Son aktif yönetici korunur

@@ -10,13 +10,48 @@ using ServiceDesk.Services.Escalations;
 using ServiceDesk.Services.Messaging;
 using ServiceDesk.Services.Notifications;
 
-var builder = WebApplication.CreateBuilder(args);
+// ───── "--seed" ANAHTARI ────────────────────────────────────────────────
+// "dotnet run -- --seed" uygulamayı başlatmadan yalnızca örnek veriyi üretir
+// ve çıkar; demo-sifirla script'i bu yolu kullanır. Bayrak host'un
+// yapılandırma sağlayıcısına geçmesin diye argümanlardan ayıklanır.
+var seedOnly = args.Contains("--seed");
+var hostArgs = args.Where(a => a != "--seed").ToArray();
+
+// ───── KÜLTÜR: tr-TR (SDS-350 / SDS-302) ────────────────────────────────
+// Uygulama kültürü SABİTLENİR. Daha önce sunucunun / geliştirici
+// bilgisayarının işletim sistemi dili geçerliydi: aynı ekran bir makinede
+// "1.234,5" ve "Aralık", başka makinede "1,234.5" ve "December" basıyordu.
+// Model bağlama da aynı kültürü kullanır, yani sayı ve tarih girişleri
+// Türkçe biçimde (virgüllü ondalık) kabul edilir.
+//
+// DİKKAT: bu yalnızca BİÇİMLENDİRME ve GİRDİ ayrıştırmasıdır. Tarihler
+// veritabanında UTC saklanmaya devam eder; saat dilimi çevrimi
+// AppTime.ToLocal'ın işidir (Ui.TarihSaat vb.).
+var trTR = new System.Globalization.CultureInfo("tr-TR");
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = trTR;
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = trTR;
+
+var builder = WebApplication.CreateBuilder(hostArgs);
 
 builder.Services.AddControllersWithViews(opt =>
 {
     // Şifre süresi dolunca profil dışına çıkışı engeller (Auth:PasswordMaxAgeDays)
     opt.Filters.AddService<ServiceDesk.Filters.PasswordExpiryFilter>();
+
+    // Model bağlama hataları Türkçe (bkz. TurkishValidation): arayüz Türkçe
+    // olduğu hâlde .NET'in varsayılan metinleri İngilizceydi
+    opt.UseTurkishMessages();
 });
+
+// Doğrulama metinlerinin Türkçeleştirilmesi (TurkishValidation). Ayrı bir
+// Configure çağrısı: MVC'nin kendi sağlayıcıları AddControllersWithViews
+// içinde kaydedildiği için listeye onlardan SONRA eklenmesi gerekiyor —
+// istemci tarafı "zorunlu alan" metni MVC'nin sağlayıcısı çalıştıktan sonra
+// üretiliyor.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(opt =>
+    opt.ModelMetadataDetailsProviders.Add(new TurkishValidation.TurkishMessageProvider()));
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcViewOptions>(opt =>
+    opt.ClientModelValidatorProviders.Add(new TurkishValidation.TurkishImplicitRequiredProvider()));
 builder.Services.AddScoped<ServiceDesk.Filters.PasswordExpiryFilter>();
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -145,13 +180,27 @@ if (app.Environment.IsDevelopment())
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DevDataSeeder");
     try
     {
-        await DevDataSeeder.SeedAsync(db, logger);
+        // Hedef talep sayısı: appsettings.Development.json → DevData:SeedTicketCount
+        // ya da ortam değişkeni DevData__SeedTicketCount. 0 / verilmemiş ise
+        // varsayılan hacim (konu listesi kadar talep) üretilir.
+        var hedefTalep = app.Configuration.GetValue<int>("DevData:SeedTicketCount");
+        await DevDataSeeder.SeedAsync(db, logger, hedefTalep);
     }
     catch (Exception ex)
     {
         logger.LogError(ex, "Örnek veri üretilemedi");
     }
 }
+else if (seedOnly)
+{
+    // Yanlışlıkla canlı/başka bir ortamda çalıştırılmasın
+    app.Logger.LogError(
+        "--seed yalnızca Development ortamında çalışır. Şu anki ortam: {Ortam}", app.Environment.EnvironmentName);
+    return 1;
+}
+
+// Yalnızca örnek veri istenmişti: web sunucusunu hiç başlatmadan çık
+if (seedOnly) return 0;
 
 if (!app.Environment.IsDevelopment())
 {
@@ -174,6 +223,15 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseHttpsRedirection();
+// Her isteğin kültürü de tr-TR: iş parçacığı havuzundan gelen istek
+// sunucunun kültürüne düşmesin (RequestLocalization sabit tek kültürle)
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(trTR),
+    SupportedCultures = new[] { trTR },
+    SupportedUICultures = new[] { trTR }
+});
+
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
@@ -185,6 +243,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+return 0;
 
 // Entegrasyon testleri (WebApplicationFactory<Program>) uygulamayı bu sınıf
 // üzerinden ayağa kaldırır; üst düzey ifadelerin ürettiği sınıf varsayılan

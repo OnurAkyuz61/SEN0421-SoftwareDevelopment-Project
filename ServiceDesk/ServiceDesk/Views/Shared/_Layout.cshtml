@@ -117,6 +117,7 @@
                 </div>
 
                 <div class="topbar-actions">
+                    <partial name="_ThemeToggle" />
                     @await Component.InvokeAsync("Notifications")
 
                     @if (Me.IsAuthenticated)

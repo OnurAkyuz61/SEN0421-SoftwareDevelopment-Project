@@ -1,0 +1,57 @@
+@* AÇIK / KOYU TEMA DÜĞMESİ (SDS-352)
+   Seçim localStorage["sd-theme"] içinde saklanır ve <html data-theme="...">
+   olarak uygulanır; sayfa açılışında <head> içindeki betik (bkz.
+   _ThemeHead.cshtml) aynı değeri okuyup yazar.
+
+   Üç durum vardır: "light", "dark" ve SEÇİM YOK. Seçim yoksa sistem tercihi
+   geçerlidir (theme.css'teki prefers-color-scheme bloğu); düğme bu durumda
+   sistemin o anki temasının TERSİNİ seçer, yani ilk tıklama her zaman
+   görünür bir değişiklik yapar.
+
+   Davranış burada satır içi duruyor: giriş ekranları site.js'i yüklemiyor
+   (yalnızca auth.js), düğme ise üç layout'ta birden kullanılıyor.
+   aria-pressed yok, çünkü düğme bir aç/kapa değil "diğer temaya geç"
+   eylemidir; durum aria-label metninde söylenir ve her tıklamada güncellenir. *@
+<button type="button" class="btn-icon" data-theme-toggle
+        aria-label="Koyu temaya geç" title="Tema değiştir">
+    <i class="bi bi-moon-stars theme-icon-light" aria-hidden="true"></i>
+    <i class="bi bi-sun theme-icon-dark" aria-hidden="true"></i>
+</button>
+<script>
+    (function () {
+        var btn = document.currentScript.previousElementSibling;
+        if (!btn) { return; }
+
+        var kok = document.documentElement;
+
+        function aktifTema() {
+            var secim = kok.getAttribute('data-theme');
+            if (secim === 'light' || secim === 'dark') { return secim; }
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function etiketiYaz() {
+            btn.setAttribute('aria-label',
+                aktifTema() === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç');
+        }
+
+        btn.addEventListener('click', function () {
+            var yeni = aktifTema() === 'dark' ? 'light' : 'dark';
+            kok.setAttribute('data-theme', yeni);
+            try { localStorage.setItem('sd-theme', yeni); } catch (e) { /* depolama kapalı */ }
+            etiketiYaz();
+            // Renkleri CSS'ten okuyan parçalar (Chart.js) kendilerini yenilesin
+            document.dispatchEvent(new CustomEvent('sd:themechange', { detail: { theme: yeni } }));
+        });
+
+        // Seçim yapılmadıysa sistem temasını izlemeye devam et
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+            if (!kok.hasAttribute('data-theme')) {
+                etiketiYaz();
+                document.dispatchEvent(new CustomEvent('sd:themechange', { detail: { theme: aktifTema() } }));
+            }
+        });
+
+        etiketiYaz();
+    })();
+</script>

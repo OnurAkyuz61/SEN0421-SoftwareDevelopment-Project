@@ -5,13 +5,13 @@ namespace ServiceDesk.Models;
 
 public class LoginVm
 {
-    [Required(ErrorMessage = "E-posta adresinizi girin")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin")]
+    [Required(ErrorMessage = Dogrulama.Eposta)]
+    [EmailAddress(ErrorMessage = Dogrulama.EpostaBicimi)]
     [StringLength(150)]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = "";
 
-    [Required(ErrorMessage = "Şifrenizi girin"), DataType(DataType.Password)]
+    [Required(ErrorMessage = Dogrulama.Sifre), DataType(DataType.Password)]
     [StringLength(128)]
     [Display(Name = "Şifre")]
     public string Password { get; set; } = "";
@@ -24,7 +24,7 @@ public class OtpChannelVm
 {
     public string MaskedPhone { get; set; } = "";
 
-    [Required(ErrorMessage = "Bir kanal seçin")]
+    [Required(ErrorMessage = Dogrulama.Kanal)]
     public OtpDeliveryChannel Channel { get; set; } = OtpDeliveryChannel.Sms;
 }
 
@@ -40,16 +40,16 @@ public class OtpVerifyVm
     public int SendsLeft { get; set; }
     public int AttemptsLeft { get; set; }
 
-    [Required(ErrorMessage = "6 haneli kodu girin")]
-    [StringLength(6, MinimumLength = 6, ErrorMessage = "6 haneli kodu girin")]
-    [RegularExpression(@"^\d{6}$", ErrorMessage = "Kod yalnızca rakamlardan oluşmalı")]
+    [Required(ErrorMessage = Dogrulama.Kod)]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = Dogrulama.Kod)]
+    [RegularExpression(@"^\d{6}$", ErrorMessage = Dogrulama.KodBicimi)]
     public string Code { get; set; } = "";
 }
 
 public class ForgotPasswordVm
 {
-    [Required(ErrorMessage = "E-posta adresinizi girin")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin")]
+    [Required(ErrorMessage = Dogrulama.Eposta)]
+    [EmailAddress(ErrorMessage = Dogrulama.EpostaBicimi)]
     [StringLength(150)]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = "";
@@ -67,14 +67,14 @@ public class ResetPasswordVm
     [Required]
     public string Token { get; set; } = "";
 
-    [Required(ErrorMessage = "Yeni şifrenizi girin"), DataType(DataType.Password)]
+    [Required(ErrorMessage = Dogrulama.YeniSifre), DataType(DataType.Password)]
     [StringLength(PasswordRules.MaxLength)]
     [StrongPassword]
     [Display(Name = "Yeni şifre")]
     public string Password { get; set; } = "";
 
-    [Required(ErrorMessage = "Şifreyi tekrar girin"), DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "Şifreler eşleşmiyor")]
+    [Required(ErrorMessage = Dogrulama.SifreTekrari), DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = Dogrulama.SifrelerAyniOlmali)]
     [Display(Name = "Şifre tekrar")]
     public string ConfirmPassword { get; set; } = "";
 }

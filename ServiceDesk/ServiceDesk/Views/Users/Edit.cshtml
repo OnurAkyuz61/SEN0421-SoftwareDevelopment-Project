@@ -236,13 +236,13 @@
                         <div class="small text-muted border-top mt-3 pt-3">
                             @if (Model.CreatedAt != null)
                             {
-                                <div>Kayıt: @AppTime.ToLocal(Model.CreatedAt)?.ToString("dd.MM.yyyy HH:mm")</div>
+                                <div>Kayıt: @Ui.TarihSaat(Model.CreatedAt)</div>
                             }
                             <div>
                                 Son giriş:
                                 @(Model.LastLoginAt == null
                                     ? "henüz yok"
-                                    : AppTime.ToLocal(Model.LastLoginAt)?.ToString("dd.MM.yyyy HH:mm"))
+                                    : Ui.TarihSaat(Model.LastLoginAt))
                             </div>
                         </div>
                     }

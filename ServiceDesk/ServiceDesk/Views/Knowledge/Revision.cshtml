@@ -33,7 +33,7 @@
 
 <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
     <div class="small text-muted me-auto">
-        @(Model.CreatedBy?.FullName ?? "-") · @AppTime.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy HH:mm")
+        @(Model.CreatedBy?.FullName ?? "-") · @Ui.TarihSaat(Model.CreatedAt)
     </div>
     @if (farkli && duzenleyebilir)
     {

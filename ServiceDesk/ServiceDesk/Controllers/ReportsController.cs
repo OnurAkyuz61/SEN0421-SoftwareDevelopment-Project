@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -150,13 +150,30 @@ public class ReportsController : Controller
                 .Select(g => new { g.Key, C = g.Count() }).OrderByDescending(x => x.C).Take(10).ToListAsync())
             .Select(x => (x.Key, x.C)).ToList();
 
+        // Özet sayaçları TEK sorguda (koşullu toplam). Eskiden manuel /
+        // otomatik / yedek / öncelik yükseltilen sayıları ve ortalama gecikme
+        // ayrı ayrı beş sorgu çalıştırıyordu; hepsi aynı filtreli kümeyi
+        // taradığı için tek SELECT'e indirildi. Benzersiz talep sayısı
+        // DISTINCT gerektirdiği için ayrı kalır.
+        var ozet = await q
+            .GroupBy(_ => 1)
+            .Select(g => new EskalasyonSayim
+            {
+                Manual = g.Sum(e => e.IsManual ? 1 : 0),
+                Otomatik = g.Sum(e => !e.IsManual ? 1 : 0),
+                Yedek = g.Sum(e => e.UsedFallback ? 1 : 0),
+                OncelikYukseltilen = g.Sum(e => e.PriorityAfter != null ? 1 : 0),
+                OrtalamaGecikme = g.Average(e => (double)e.MinutesOverdue)
+            })
+            .FirstOrDefaultAsync() ?? new EskalasyonSayim();
+
         var summary = new EscalationSummary(
             total,
-            await q.CountAsync(e => e.IsManual),
-            await q.CountAsync(e => !e.IsManual),
-            await q.CountAsync(e => e.UsedFallback),
-            await q.CountAsync(e => e.PriorityAfter != null),
-            total == 0 ? 0 : await q.AverageAsync(e => (double)e.MinutesOverdue),
+            ozet.Manual,
+            ozet.Otomatik,
+            ozet.Yedek,
+            ozet.OncelikYukseltilen,
+            total == 0 ? 0 : ozet.OrtalamaGecikme,
             await q.Select(e => e.TicketId).Distinct().CountAsync(),
             byLevel, byTarget, byTeam);
 
@@ -172,6 +189,16 @@ public class ReportsController : Controller
         ViewBag.Pager = pager;
         ViewBag.Teams = await _db.Teams.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.Name).ToListAsync();
         return View(rows);
+    }
+
+    // Eskalasyon özeti için tek sorgu sonucu (EF SUM(CASE WHEN ...) çevirir)
+    private sealed class EskalasyonSayim
+    {
+        public int Manual { get; set; }
+        public int Otomatik { get; set; }
+        public int Yedek { get; set; }
+        public int OncelikYukseltilen { get; set; }
+        public double OrtalamaGecikme { get; set; }
     }
 
     // Aynı filtreyle CSV dışa aktarma (Excel Türkçe karakterleri doğru açsın diye UTF-8 BOM)
@@ -191,7 +218,7 @@ public class ReportsController : Controller
         {
             sb.AppendLine(string.Join(';', new[]
             {
-                AppTime.ToLocal(e.OccurredAt).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
+                Ui.TarihSaat(e.OccurredAt),
                 e.Ticket == null ? $"#{e.TicketId}" : Ui.TicketNo(e.Ticket),
                 e.Ticket?.Title ?? "",
                 e.Ticket?.AssignedTeam?.Name ?? "",
@@ -521,14 +548,10 @@ public class ReportsController : Controller
     // formül değildir ve tırnaklanırsa Excel'de metin olur — sayı sütununda
     // toplama, sıralama, grafik çalışmaz. "-1+1+cmd|..." gibi sayı olarak
     // ayrıştırılamayan değerler ise korumayı almaya devam eder.
-    private static string Csv(string v)
-    {
-        if (v.Length > 0 && "=+-@".Contains(v[0])
-            && !double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
-            v = "'" + v;
-
-        return v.IndexOfAny(new[] { ';', '"', '\n', '\r' }) >= 0 ? $"\"{v.Replace("\"", "\"\"")}\"" : v;
-    }
+    // Kaçışlama tek yerde: TicketListCsv.Escape (formül enjeksiyonu koruması +
+    // ; / tırnak / satır sonu tırnaklaması). Eskiden aynı mantık burada bir
+    // kopya olarak duruyordu; iki yerde ayrı ayrı değişme riski vardı.
+    private static string Csv(string v) => TicketListCsv.Escape(v);
 }
 
 // Yönetici: güvenlik ve süreç denetim kaydı + OTP gönderim kayıtları
@@ -538,7 +561,14 @@ public class AuditController : Controller
     private readonly AppDbContext _db;
     public AuditController(AppDbContext db) => _db = db;
 
-    public async Task<IActionResult> Index(AuditAction? action, string? q, bool criticalOnly = false, int page = 1)
+    // [FromQuery] ŞART: "action" aynı zamanda MVC'nin route değeri
+    // ({controller}/{action}/{id?}). Model bağlama route değerlerini sorgu
+    // dizesinden ÖNCE okuduğu için parametre, sorguda ne gelirse gelsin
+    // route'tan gelen "Index" metnini alıyordu; bu AuditAction'a
+    // çevrilemediği için null kalıyor ve olay süzgeci SESSİZCE çalışmıyordu.
+    // [FromQuery] bağlama kaynağını yalnızca sorgu dizesiyle sınırlar.
+    public async Task<IActionResult> Index([FromQuery] AuditAction? action, string? q,
+                                           bool criticalOnly = false, int page = 1)
     {
         var query = _db.AuditLogs.AsNoTracking().Include(a => a.User).AsQueryable();
         if (action != null) query = query.Where(a => a.Action == action);

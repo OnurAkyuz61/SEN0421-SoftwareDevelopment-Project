@@ -715,7 +715,7 @@ public class TicketComment
     public int AuthorId { get; set; }
     public AppUser? Author { get; set; }
 
-    [Required(ErrorMessage = "Mesaj boş olamaz"), StringLength(4000), Display(Name = "Mesaj")]
+    [Required(ErrorMessage = Dogrulama.Mesaj), StringLength(4000), Display(Name = "Mesaj")]
     public string Body { get; set; } = "";
 
     // Yalnızca destek ekibinin gördüğü iç not

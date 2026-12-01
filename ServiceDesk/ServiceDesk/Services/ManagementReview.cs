@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using ServiceDesk.Models;
 
 namespace ServiceDesk.Services;
@@ -237,9 +237,11 @@ public static class ManagementReviewPolicy
         var rows = new List<CsvRow>();
         var inv = CultureInfo.InvariantCulture;
 
-        string N(int v) => v.ToString(inv);
-        string D(decimal v, string f = "0.0") => v.ToString(f, inv);
-        string Dd(double? v, string f = "0.0") => v == null ? "" : v.Value.ToString(f, inv);
+        // Tam sayılarda ayırıcı yok; ondalıklar Türkçe Excel'in beklediği
+        // virgülle yazılır, yoksa hücre metin olarak açılır.
+        string N(int v) => TicketListCsv.Number(v);
+        string D(decimal v, string f = "0.0") => TicketListCsv.Number(v, f);
+        string Dd(double? v, string f = "0.0") => v == null ? "" : TicketListCsv.Number(v.Value, f);
 
         void Kpi(string metric, decimal cur, decimal prev, bool higherIsBetter, string f = "0.0")
         {
@@ -252,7 +254,7 @@ public static class ManagementReviewPolicy
         rows.Add(new CsvRow("Dönem", "Gün sayısı", N(r.Period.Days), N(r.PreviousPeriod.Days)));
         rows.Add(new CsvRow("Dönem", "KPI snapshot günü", N(r.Kpi.SnapshotDays), N(r.PreviousKpi.SnapshotDays)));
         rows.Add(new CsvRow("Dönem", "Rapor zamanı",
-            AppTime.ToLocal(r.GeneratedAt).ToString("dd.MM.yyyy HH:mm", inv)));
+            Ui.TarihSaat(r.GeneratedAt)));
 
         // ── KPI ──
         Kpi("Toplam talep", r.Kpi.TotalTickets, r.PreviousKpi.TotalTickets, true, "0");

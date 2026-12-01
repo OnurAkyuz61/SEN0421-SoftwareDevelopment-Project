@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiceDesk.Data;
 using Microsoft.Extensions.Options;
@@ -35,12 +35,39 @@ public class DashboardController : Controller
         var acik = tickets.Where(t => t.Status == TicketStatus.New || t.Status == TicketStatus.InProgress
                                       || t.Status == TicketStatus.WaitingForCustomer);
 
-        var toplam = await tickets.CountAsync();
-        var ihlalToplam = await tickets.CountAsync(t => t.IsSlaBreached);
+        // Bütün talep sayaçları TEK sorguda (koşullu toplam). Eskiden sekiz ayrı
+        // COUNT çalışıyordu: toplam, ihlal, ilk yanıt ölçülen / ihlal, açık,
+        // açık+atanmamış, onay bekleyen, açık+ihlal. Hepsi aynı tabloyu
+        // taradığı için tek SELECT'e indirildi; sayılar aynı kalır.
+        var sayim = await tickets
+            .GroupBy(_ => 1)
+            .Select(g => new TalepSayim
+            {
+                Toplam = g.Count(),
+                IhlalToplam = g.Sum(t => t.IsSlaBreached ? 1 : 0),
+                IlkYanitOlculen = g.Sum(t => t.FirstResponseDueAt != null ? 1 : 0),
+                IlkYanitIhlal = g.Sum(t => t.IsFirstResponseBreached ? 1 : 0),
+                Acik = g.Sum(t => t.Status == TicketStatus.New
+                                  || t.Status == TicketStatus.InProgress
+                                  || t.Status == TicketStatus.WaitingForCustomer ? 1 : 0),
+                AcikAtanmamis = g.Sum(t => (t.Status == TicketStatus.New
+                                            || t.Status == TicketStatus.InProgress
+                                            || t.Status == TicketStatus.WaitingForCustomer)
+                                           && t.AssigneeId == null ? 1 : 0),
+                AcikIhlal = g.Sum(t => (t.Status == TicketStatus.New
+                                        || t.Status == TicketStatus.InProgress
+                                        || t.Status == TicketStatus.WaitingForCustomer)
+                                       && t.IsSlaBreached ? 1 : 0),
+                OnayBekleyen = g.Sum(t => t.ApprovalStatus == ApprovalStatus.Pending ? 1 : 0)
+            })
+            .FirstOrDefaultAsync() ?? new TalepSayim();
+
+        var toplam = sayim.Toplam;
+        var ihlalToplam = sayim.IhlalToplam;
 
         // İlk yanıt SLA'sı çözüm SLA'sından ayrı ölçülür
-        var ilkYanitOlculen = await tickets.CountAsync(t => t.FirstResponseDueAt != null);
-        var ilkYanitIhlal = await tickets.CountAsync(t => t.IsFirstResponseBreached);
+        var ilkYanitOlculen = sayim.IlkYanitOlculen;
+        var ilkYanitIhlal = sayim.IlkYanitIhlal;
 
         // Çözüm süreleri: yalnızca iki tarih kolonu çekilir, dakika farkı bellekte
         // hesaplanır. (EF.Functions.DateDiffMinute yalnızca SQL Server'da çalıştığı
@@ -52,7 +79,11 @@ public class DashboardController : Controller
             .Select(t => (int)(t.ResolvedAt - t.CreatedAt).TotalMinutes)
             .ToList();
 
-        var puanlar = await _db.SurveyAnswers.AsNoTracking().Select(a => a.Score).ToListAsync();
+        // CSAT: eskiden bütün anket cevap satırları belleğe çekilip ortalaması
+        // alınıyordu (1000 talepte ~1100 satır, tablo büyüdükçe doğrusal artar).
+        // Artık ortalama SQL'de hesaplanır; boş tabloda null döner.
+        var csatOrtalama = await _db.SurveyAnswers.AsNoTracking()
+            .AverageAsync(a => (double?)a.Score);
 
         // Durum ve kategori kırılımları: tek GROUP BY
         var durumSayilari = await tickets
@@ -91,19 +122,30 @@ public class DashboardController : Controller
 
         var simdi = AppTime.UtcNow;
 
+        // Açık ve termini geçmiş uygunsuzluk: iki COUNT yerine tek sorgu
+        var ncSayim = await _db.Nonconformities.AsNoTracking()
+            .GroupBy(_ => 1)
+            .Select(g => new NcSayim
+            {
+                Acik = g.Sum(n => n.Status != NonconformityStatus.Closed ? 1 : 0),
+                Geciken = g.Sum(n => n.Status != NonconformityStatus.Closed
+                                     && n.DueAt != null && n.DueAt < simdi ? 1 : 0)
+            })
+            .FirstOrDefaultAsync() ?? new NcSayim();
+
         var vm = new DashboardVm
         {
             Total = toplam,
-            Open = await acik.CountAsync(),
-            Unassigned = await acik.CountAsync(t => t.AssigneeId == null),
-            PendingApproval = await tickets.CountAsync(t => t.ApprovalStatus == ApprovalStatus.Pending),
-            Breached = await acik.CountAsync(t => t.IsSlaBreached),
+            Open = sayim.Acik,
+            Unassigned = sayim.AcikAtanmamis,
+            PendingApproval = sayim.OnayBekleyen,
+            Breached = sayim.AcikIhlal,
             SlaRate = toplam == 0 ? 100 : Math.Round(100.0 * (toplam - ihlalToplam) / toplam, 1),
             FirstResponseSlaRate = ilkYanitOlculen == 0 ? 100
                 : Math.Round(100.0 * (ilkYanitOlculen - ilkYanitIhlal) / ilkYanitOlculen, 1),
             FirstResponseBreached = ilkYanitIhlal,
             Mttr = cozulmusSureler.Count == 0 ? 0 : Math.Round(cozulmusSureler.Average() / 60.0, 1),
-            Csat = puanlar.Count == 0 ? 0 : Math.Round(puanlar.Average(), 2),
+            Csat = csatOrtalama == null ? 0 : Math.Round(csatOrtalama.Value, 2),
 
             StatusLabels = Enum.GetValues<TicketStatus>().Select(Ui.StatusText).ToArray(),
             StatusCounts = Enum.GetValues<TicketStatus>()
@@ -139,15 +181,33 @@ public class DashboardController : Controller
                 .OrderByDescending(k => k.PeriodStart).Take(6).ToListAsync())
                 .OrderBy(k => k.PeriodStart).ToList(),
             LowCsatThreshold = _quality.LowSatisfactionThreshold,
-            OpenNonconformities = await _db.Nonconformities
-                .CountAsync(n => n.Status != NonconformityStatus.Closed),
-            OverdueNonconformities = await _db.Nonconformities
-                .CountAsync(n => n.Status != NonconformityStatus.Closed && n.DueAt != null && n.DueAt < simdi),
+            OpenNonconformities = ncSayim.Acik,
+            OverdueNonconformities = ncSayim.Geciken,
             MissingPhoneUsers = await _db.Users.CountAsync(u =>
                 u.IsActive && (u.PhoneNumber == null || u.PhoneNumber == ""))
         };
 
         return View(vm);
+    }
+
+    // Panelin sayaçları için tek sorgu sonuçları. EF bunları SUM(CASE WHEN ...)
+    // olarak çevirir; her alan ayrı bir COUNT sorgusu olmaktan çıkar.
+    private sealed class TalepSayim
+    {
+        public int Toplam { get; set; }
+        public int IhlalToplam { get; set; }
+        public int IlkYanitOlculen { get; set; }
+        public int IlkYanitIhlal { get; set; }
+        public int Acik { get; set; }
+        public int AcikAtanmamis { get; set; }
+        public int AcikIhlal { get; set; }
+        public int OnayBekleyen { get; set; }
+    }
+
+    private sealed class NcSayim
+    {
+        public int Acik { get; set; }
+        public int Geciken { get; set; }
     }
 
     // Aylık KPI özeti CSV (Excel uyumlu). Varsayılan: kurum geneli, son 24 ay.
@@ -168,7 +228,7 @@ public class DashboardController : Controller
         snaps = snaps.OrderBy(k => k.PeriodStart).ToList();
 
         var csv = MonthlyKpiCsv.Build(snaps.Select(MonthlyKpiCsv.From));
-        var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd");
+        var stamp = Ui.DosyaGunu(AppTime.UtcNow);
         var scope = departmentId == null ? "kurum" : $"birim-{departmentId}";
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"kpi-aylik-{scope}-{stamp}.csv");

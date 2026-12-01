@@ -1,0 +1,24 @@
+@model BosDurum
+@* _EmptyState'in iç gövdesi: ikon + başlık + açıklama + eylem düğmesi.
+   Ayrı dosya, çünkü aynı gövde hem <td> hem <div> içinde çiziliyor.
+
+   Hata durumu ekran okuyucuya duyurulur (role="alert"); boş liste sıradan
+   bir içerik, duyurulmaz. *@
+<div @(Model.Tur == BosDurumTuru.Hata ? "role=alert" : "")>
+    <i class="bi @Model.Ikon fs-3 d-block mb-2 opacity-75" aria-hidden="true"></i>
+
+    <div class="fw-semibold text-body">@Model.Baslik</div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+    {
+        <div class="small mt-1">@Model.Aciklama</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.EylemMetni) && !string.IsNullOrWhiteSpace(Model.EylemUrl))
+    {
+        <a class="btn btn-sm @(Model.Tur == BosDurumTuru.KayitYok ? "btn-primary" : "btn-light border") mt-3"
+           href="@Model.EylemUrl">
+            <i class="bi @Model.EylemIkon" aria-hidden="true"></i> @Model.EylemMetni
+        </a>
+    }
+</div>

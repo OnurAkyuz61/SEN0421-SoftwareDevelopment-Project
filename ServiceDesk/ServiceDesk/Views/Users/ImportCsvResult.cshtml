@@ -1,4 +1,4 @@
-@model UserCsvImportResultVm
+﻿@model UserCsvImportResultVm
 @{
     ViewData["Title"] = "CSV aktarım sonucu";
 }
@@ -26,7 +26,8 @@
         <div class="panel-head">Oluşturulan hesaplar</div>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
-                <thead><tr><th>Ad</th><th>E-posta</th><th>Geçici şifre</th></tr></thead>
+                <caption class="visually-hidden">Oluşturulan hesaplar ve geçici şifreleri</caption>
+                <thead><tr><th scope="col">Ad</th><th scope="col">E-posta</th><th scope="col">Geçici şifre</th></tr></thead>
                 <tbody>
                 @foreach (var u in Model.CreatedUsers)
                 {
@@ -39,6 +40,22 @@
                 </tbody>
             </table>
         </div>
+    </div>
+}
+
+@if (Model.SkippedUsers.Count > 0)
+{
+    <div class="panel mb-3">
+        <div class="panel-head">Atlanan satırlar (e-posta zaten kayıtlı)</div>
+        <ul class="list-group list-group-flush">
+            @foreach (var a in Model.SkippedUsers)
+            {
+                <li class="list-group-item small">
+                    <span class="text-muted">Satır @a.Line · </span>
+                    @a.Email adresi zaten kayıtlı; hesap oluşturulmadı, mevcut hesap değiştirilmedi.
+                </li>
+            }
+        </ul>
     </div>
 }
 

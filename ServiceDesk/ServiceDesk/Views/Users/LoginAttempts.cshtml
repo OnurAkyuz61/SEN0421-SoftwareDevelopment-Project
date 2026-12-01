@@ -1,4 +1,4 @@
-@model List<LoginAttempt>
+﻿@model List<LoginAttempt>
 @using ServiceDesk.Controllers
 @{
     ViewData["Title"] = "Giriş Denemeleri";
@@ -31,6 +31,13 @@
        title="Filtrelenmiş denetim izini CSV olarak indir (Excel ile açılır)">
         <i class="bi bi-download"></i> CSV
     </a>
+    @if (toplam > LoginAttemptsCsv.MaxRows)
+    {
+        <span class="badge text-bg-warning" title="Filtreyi daraltıp yeniden indirin">
+            <i class="bi bi-exclamation-triangle"></i>
+            CSV @LoginAttemptsCsv.MaxRows.ToString("N0") satırda kesilir
+        </span>
+    }
 </div>
 
 <div class="row g-3 mb-3">
@@ -107,7 +114,8 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
-            <thead><tr><th>E-posta</th><th>Hesap</th><th>Sonuç</th><th>IP</th><th class="text-end">Zaman</th></tr></thead>
+            <caption class="visually-hidden">Giriş denemeleri</caption>
+            <thead><tr><th scope="col">E-posta</th><th scope="col">Hesap</th><th scope="col">Sonuç</th><th scope="col">IP</th><th scope="col" class="text-end">Zaman</th></tr></thead>
             <tbody>
                 @if (!Model.Any())
                 {
@@ -135,7 +143,7 @@
                             }
                             else { <span>-</span> }
                         </td>
-                        <td class="text-end small text-muted">@AppTime.ToLocal(l.AttemptedAt).ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td class="text-end small text-muted">@Ui.TarihSaatSaniye(l.AttemptedAt)</td>
                     </tr>
                 }
             </tbody>

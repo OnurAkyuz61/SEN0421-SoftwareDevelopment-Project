@@ -20,7 +20,7 @@ else
                     }
                     @if (c.IsInternal) { <span class="tag tag-amber"><i class="bi bi-eye-slash"></i> İç not</span> }
                     @if (c.WorkMinutes is > 0) { <span class="tag tag-gray"><i class="bi bi-clock"></i> @c.WorkMinutes dk</span> }
-                    <span class="text-muted small ms-auto">@AppTime.ToLocal(c.CreatedAt).ToString("dd.MM.yyyy HH:mm")</span>
+                    <span class="text-muted small ms-auto">@Ui.TarihSaat(c.CreatedAt)</span>
                 </div>
                 <div style="white-space:pre-line">@c.Body</div>
                 @if (c.Attachments.Any())

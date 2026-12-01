@@ -3,11 +3,37 @@
    --------------------------------------------------------------------------
    Tüm sayfalar (yönetim paneli, kullanıcı portalı, giriş / OTP ekranları)
    bu dosyayı Bootstrap'ten SONRA yükler. Renk, yazı tipi, köşe ve gölge
-   değerleri yalnızca burada tanımlanır; diğer CSS dosyaları bu değişkenleri
-   kullanır. Rengi değiştirmek için sadece :root bloğunu düzenlemek yeterli.
+   değerleri yalnızca burada tanımlanır; diğer CSS dosyaları ve görünümler bu
+   değişkenleri kullanır. Görünüm dosyalarına sabit renk YAZILMAZ: yazılan
+   renk koyu temada olduğu gibi kalır ve okunamaz hale gelir.
 
    Bootstrap 5.1 bileşenleri (buton, form, dropdown, alert, badge, tablo)
    aşağıda tema renklerine çekilir.
+
+   ───── TEMA NASIL BELİRLENİR (SDS-352) ─────────────────────────────────
+   Üç kaynak, bu sırayla:
+     1. KULLANICI SEÇİMİ — üst bardaki tema düğmesi seçimi
+        localStorage["sd-theme"] = "light" | "dark" olarak saklar ve
+        <html data-theme="..."> yazar. En yüksek önceliktir.
+     2. SİSTEM TERCİHİ — seçim yapılmadıysa işletim sisteminin tercihi
+        (@media (prefers-color-scheme: dark)) uygulanır.
+     3. VARSAYILAN — ikisi de yoksa açık tema (:root paleti).
+   Seçimi <head> içindeki küçük betik okur (Views/Shared/_ThemeHead.cshtml):
+   sayfa çizilmeden önce çalışır, böylece koyu temada beyaz ekran parlaması
+   (FOUC) olmaz. Betik çalışmazsa (JavaScript kapalı) 2. ve 3. adım yine
+   geçerlidir; aşağıdaki @media bloğu bunu sağlar.
+
+   Koyu paletin DEĞERLERİ tek yerde durur (--dk-* değişkenleri). Aşağıdaki
+   iki eşleme bloğu (data-theme="dark" ve prefers-color-scheme) aynı
+   değerleri okur, yani bir rengi değiştirmek için tek satır düzenlenir.
+
+   ───── KONTRAST (SDS-300) ──────────────────────────────────────────────
+   Normal metin ≥ 4.5:1, büyük metin ve bileşen kenarı ≥ 3:1 olacak şekilde
+   ölçülerek seçildi. Ölçülen değerler oturum raporundadır. Önemli kurallar:
+     • Beyaz metin taşıyan accent dolgu --sd-accent-fill kullanır
+       (--sd-accent'in kendisi beyazla 3.74:1 kalıyordu, 4.5 gerekiyor).
+     • Bağlantı rengi --sd-link, dolgu rengi --sd-accent-fill: ikisi ayrı
+       değişken, çünkü koyu temada biri açılırken diğeri koyulaşır.
    ========================================================================== */
 
 :root {
@@ -15,27 +41,78 @@
     --sd-ink: #0f1c24;          /* koyu lacivert-antrasit: sidebar, başlıklar */
     --sd-ink-2: #182a33;        /* sidebar hover */
     --sd-ink-3: #22363f;        /* sidebar çizgileri */
-    --sd-accent: #0d9488;       /* turkuaz: ana vurgu */
+    --sd-accent: #0d9488;       /* turkuaz: ana vurgu (çizgi, ikon, dolgu) */
     --sd-accent-600: #0f766e;
     --sd-accent-700: #115e59;
     --sd-accent-soft: #e6f4f2;
     --sd-accent-ring: rgba(13, 148, 136, .22);
 
+    /* Metin taşıyan accent yüzeyler: beyaz yazı 4.5:1 tutsun diye 600 tonu */
+    --sd-accent-fill: var(--sd-accent-600);
+    --sd-accent-fill-hover: var(--sd-accent-700);
+    --sd-on-accent: #fff;
+
+    /* Bağlantı rengi dolgudan AYRI: koyu temada bağlantı açılır, dolgu koyulaşır */
+    --sd-link: var(--sd-accent-600);
+    --sd-link-hover: var(--sd-accent-700);
+
     /* Yüzeyler ve metin */
     --sd-bg: #f3f6f5;
     --sd-surface: #ffffff;
     --sd-surface-2: #f8faf9;
-    --sd-border: #e1e7e5;
-    --sd-border-strong: #cdd6d3;
+    --sd-border: #e1e7e5;          /* ayırıcı çizgi (dekoratif) */
+    --sd-border-strong: #87918d;   /* form / düğme kenarı — bileşen sınırı, 3:1 */
     --sd-text: #0f1c24;
     --sd-text-2: #33444c;
     --sd-muted: #5b6b73;
+    --sd-placeholder: #6b7680;     /* 4.64:1 (eski #9aa7ad 2.47:1 kalıyordu) */
+
+    /* Yarı saydam üst bar: koyu temada koyu olmalı */
+    --sd-topbar-bg: rgba(255, 255, 255, .86);
+    --sd-backdrop: rgba(15, 28, 36, .45);
+
+    /* Koyu zemin (sidebar, portal hero, giriş paneli) üzerindeki metin */
+    --sd-on-ink: #b7c4c9;
+    --sd-on-ink-strong: #ffffff;
+    --sd-on-ink-muted: #839aa2;     /* 5.46:1 (eski #6f858d 4.47:1 kalıyordu) */
+    --sd-on-ink-icon: #7f949c;
+    --sd-on-ink-accent: #5eead4;
 
     /* Durum renkleri */
     --sd-success: #15803d;  --sd-success-soft: #e8f6ec;
     --sd-warning: #b45309;  --sd-warning-soft: #fdf3e2;
     --sd-danger:  #c92a2a;  --sd-danger-soft:  #fdecec;
     --sd-info:    #0369a1;  --sd-info-soft:    #e7f3fb;
+
+    /* Uyarı kutuları: zemin / metin / kenar ayrı ayrı temaya bağlı */
+    --sd-alert-success-bg: var(--sd-success-soft); --sd-alert-success-fg: #14532d; --sd-alert-success-bd: #bfe3ca;
+    --sd-alert-danger-bg:  var(--sd-danger-soft);  --sd-alert-danger-fg:  #8b1d1d; --sd-alert-danger-bd:  #f3c4c4;
+    --sd-alert-warning-bg: var(--sd-warning-soft); --sd-alert-warning-fg: #7c3d06; --sd-alert-warning-bd: #f1d7a8;
+    --sd-alert-info-bg:    var(--sd-info-soft);    --sd-alert-info-fg:    #0c4a6e; --sd-alert-info-bd:    #bddcf0;
+
+    /* Etiketler (.tag): kenarlar bileşen sınırı sayıldığı için ≥3:1 */
+    --sd-tag-red-bg:   var(--sd-danger-soft);  --sd-tag-red-fg:   #a61b1b; --sd-tag-red-bd:   #cf7a7a;
+    --sd-tag-amber-bg: var(--sd-warning-soft); --sd-tag-amber-fg: #92400e; --sd-tag-amber-bd: #b78a36;
+    --sd-tag-green-bg: var(--sd-success-soft); --sd-tag-green-fg: #166534; --sd-tag-green-bd: #58a072;
+    --sd-tag-blue-bg:  var(--sd-info-soft);    --sd-tag-blue-fg:  #075985; --sd-tag-blue-bd:  #5699c0;
+    --sd-tag-gray-bg:  #f0f3f2;                --sd-tag-gray-fg:  #46555c; --sd-tag-gray-bd:  #8b948f;
+
+    /* Satır vurguları (SLA ihlali, okunmamış bildirim, iç not) */
+    --sd-row-breach: #fef2f2;
+    --sd-row-breach-bar: #ef4444;
+    --sd-row-unread: #f0f8f7;
+    --sd-note-internal: #fffbf2;
+    --sd-note-internal-bar: #f59e0b;
+
+    /* Gösterge kartı vurguları */
+    --sd-warn-bar: #f59e0b;  --sd-warn-icon: #d97706;
+    --sd-bad-bar: #ef4444;   --sd-bad-icon: #dc2626;
+
+    /* Grafik (Chart.js) — eksen, ızgara ve seri renkleri temaya bağlı */
+    --sd-chart-axis: #6b7079;
+    --sd-chart-grid: #eceef1;
+    --sd-chart-1: #2a78d6;
+    --sd-chart-2: #eb6834;
 
     /* Ölçüler */
     --sd-radius-sm: 7px;
@@ -47,6 +124,65 @@
 
     --sd-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --sd-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+    /* ───── KOYU TEMA DEĞERLERİ ─────────────────────────────────────────
+       Tek kaynak: aşağıdaki iki eşleme bloğu da bunları okur. */
+    --dk-ink: #0a1216;
+    --dk-ink-2: #142128;
+    --dk-ink-3: #22363f;
+    --dk-accent: #2dd4bf;
+    --dk-accent-600: #14b8a6;
+    --dk-accent-700: #5eead4;
+    --dk-accent-soft: rgba(45, 212, 191, .14);
+    --dk-accent-ring: rgba(45, 212, 191, .3);
+    --dk-accent-fill: #2dd4bf;
+    --dk-accent-fill-hover: #5eead4;
+    --dk-on-accent: #08201d;          /* parlak turkuaz üstünde KOYU metin: 9.14:1 */
+    --dk-link: #5eead4;
+    --dk-link-hover: #99f6e4;
+
+    --dk-bg: #0e1619;
+    --dk-surface: #16222a;
+    --dk-surface-2: #1d2b33;
+    --dk-border: #2a3b44;
+    --dk-border-strong: #5d7682;      /* 3.38:1 */
+    --dk-text: #e7eef1;
+    --dk-text-2: #c6d2d8;
+    --dk-muted: #9bacb4;
+    --dk-placeholder: #89969c;
+
+    --dk-topbar-bg: rgba(14, 22, 25, .88);
+    --dk-backdrop: rgba(0, 0, 0, .6);
+
+    --dk-success: #4ade80; --dk-success-soft: rgba(21, 128, 61, .22);
+    --dk-warning: #fbbf24; --dk-warning-soft: rgba(180, 83, 9, .26);
+    --dk-danger:  #f87171; --dk-danger-soft:  rgba(201, 42, 42, .24);
+    --dk-info:    #38bdf8; --dk-info-soft:    rgba(3, 105, 161, .26);
+
+    --dk-alert-success-fg: #bbf7d0; --dk-alert-success-bd: #2f7d51;
+    --dk-alert-danger-fg:  #fecaca; --dk-alert-danger-bd:  #9c4848;
+    --dk-alert-warning-fg: #fde68a; --dk-alert-warning-bd: #8b6529;
+    --dk-alert-info-fg:    #bae6fd; --dk-alert-info-bd:    #356f93;
+
+    --dk-tag-red-fg:   #fca5a5; --dk-tag-red-bd:   #b05c5c;
+    --dk-tag-amber-fg: #fcd34d; --dk-tag-amber-bd: #9a7030;
+    --dk-tag-green-fg: #86efac; --dk-tag-green-bd: #3f8a5e;
+    --dk-tag-blue-fg:  #93c5fd; --dk-tag-blue-bd:  #3d7ea8;
+    --dk-tag-gray-bg:  rgba(155, 172, 180, .16);
+    --dk-tag-gray-fg:  #c6d2d8; --dk-tag-gray-bd:  #64737a;
+
+    --dk-row-breach: rgba(201, 42, 42, .18);
+    --dk-row-unread: rgba(45, 212, 191, .10);
+    --dk-note-internal: rgba(180, 83, 9, .16);
+
+    --dk-chart-axis: #9bacb4;
+    --dk-chart-grid: #2a3b44;
+    --dk-chart-1: #60a5fa;
+    --dk-chart-2: #fb923c;
+
+    --dk-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --dk-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -12px rgba(0, 0, 0, .6);
+    --dk-shadow-lg: 0 24px 48px -24px rgba(0, 0, 0, .8);
 
     /* Eski değişken adları — mevcut view'lar ve site.css bozulmasın diye */
     --bg: var(--sd-bg);
@@ -63,6 +199,145 @@
     --bs-primary-rgb: 13, 148, 136;
     --bs-body-font-family: var(--sd-font);
     --bs-font-sans-serif: var(--sd-font);
+
+    color-scheme: light;
+}
+
+/* ───── Koyu tema eşlemesi: KULLANICI SEÇİMİ ───────────────────────────── */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --sd-ink: var(--dk-ink);
+    --sd-ink-2: var(--dk-ink-2);
+    --sd-ink-3: var(--dk-ink-3);
+    --sd-accent: var(--dk-accent);
+    --sd-accent-600: var(--dk-accent-600);
+    --sd-accent-700: var(--dk-accent-700);
+    --sd-accent-soft: var(--dk-accent-soft);
+    --sd-accent-ring: var(--dk-accent-ring);
+    --sd-accent-fill: var(--dk-accent-fill);
+    --sd-accent-fill-hover: var(--dk-accent-fill-hover);
+    --sd-on-accent: var(--dk-on-accent);
+    --sd-link: var(--dk-link);
+    --sd-link-hover: var(--dk-link-hover);
+
+    --sd-bg: var(--dk-bg);
+    --sd-surface: var(--dk-surface);
+    --sd-surface-2: var(--dk-surface-2);
+    --sd-border: var(--dk-border);
+    --sd-border-strong: var(--dk-border-strong);
+    --sd-text: var(--dk-text);
+    --sd-text-2: var(--dk-text-2);
+    --sd-muted: var(--dk-muted);
+    --sd-placeholder: var(--dk-placeholder);
+    --sd-topbar-bg: var(--dk-topbar-bg);
+    --sd-backdrop: var(--dk-backdrop);
+
+    --sd-on-ink: var(--dk-text-2);
+    --sd-on-ink-strong: #fff;
+    --sd-on-ink-muted: var(--dk-muted);
+    --sd-on-ink-icon: var(--dk-muted);
+    --sd-on-ink-accent: var(--dk-accent);
+
+    --sd-success: var(--dk-success); --sd-success-soft: var(--dk-success-soft);
+    --sd-warning: var(--dk-warning); --sd-warning-soft: var(--dk-warning-soft);
+    --sd-danger:  var(--dk-danger);  --sd-danger-soft:  var(--dk-danger-soft);
+    --sd-info:    var(--dk-info);    --sd-info-soft:    var(--dk-info-soft);
+
+    --sd-alert-success-fg: var(--dk-alert-success-fg); --sd-alert-success-bd: var(--dk-alert-success-bd);
+    --sd-alert-danger-fg:  var(--dk-alert-danger-fg);  --sd-alert-danger-bd:  var(--dk-alert-danger-bd);
+    --sd-alert-warning-fg: var(--dk-alert-warning-fg); --sd-alert-warning-bd: var(--dk-alert-warning-bd);
+    --sd-alert-info-fg:    var(--dk-alert-info-fg);    --sd-alert-info-bd:    var(--dk-alert-info-bd);
+
+    --sd-tag-red-fg:   var(--dk-tag-red-fg);   --sd-tag-red-bd:   var(--dk-tag-red-bd);
+    --sd-tag-amber-fg: var(--dk-tag-amber-fg); --sd-tag-amber-bd: var(--dk-tag-amber-bd);
+    --sd-tag-green-fg: var(--dk-tag-green-fg); --sd-tag-green-bd: var(--dk-tag-green-bd);
+    --sd-tag-blue-fg:  var(--dk-tag-blue-fg);  --sd-tag-blue-bd:  var(--dk-tag-blue-bd);
+    --sd-tag-gray-bg:  var(--dk-tag-gray-bg);  --sd-tag-gray-fg:  var(--dk-tag-gray-fg); --sd-tag-gray-bd: var(--dk-tag-gray-bd);
+
+    --sd-row-breach: var(--dk-row-breach);
+    --sd-row-unread: var(--dk-row-unread);
+    --sd-note-internal: var(--dk-note-internal);
+
+    --sd-chart-axis: var(--dk-chart-axis);
+    --sd-chart-grid: var(--dk-chart-grid);
+    --sd-chart-1: var(--dk-chart-1);
+    --sd-chart-2: var(--dk-chart-2);
+
+    --sd-shadow-sm: var(--dk-shadow-sm);
+    --sd-shadow: var(--dk-shadow);
+    --sd-shadow-lg: var(--dk-shadow-lg);
+}
+
+/* ───── Koyu tema eşlemesi: SİSTEM TERCİHİ ─────────────────────────────
+   Kullanıcı açık temayı SEÇMEDİYSE sistem tercihi uygulanır. Yukarıdaki
+   blokla aynı listedir; değerler --dk-* değişkenlerinden geldiği için
+   renk değişikliği tek yerde yapılır. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        --sd-ink: var(--dk-ink);
+        --sd-ink-2: var(--dk-ink-2);
+        --sd-ink-3: var(--dk-ink-3);
+        --sd-accent: var(--dk-accent);
+        --sd-accent-600: var(--dk-accent-600);
+        --sd-accent-700: var(--dk-accent-700);
+        --sd-accent-soft: var(--dk-accent-soft);
+        --sd-accent-ring: var(--dk-accent-ring);
+        --sd-accent-fill: var(--dk-accent-fill);
+        --sd-accent-fill-hover: var(--dk-accent-fill-hover);
+        --sd-on-accent: var(--dk-on-accent);
+        --sd-link: var(--dk-link);
+        --sd-link-hover: var(--dk-link-hover);
+
+        --sd-bg: var(--dk-bg);
+        --sd-surface: var(--dk-surface);
+        --sd-surface-2: var(--dk-surface-2);
+        --sd-border: var(--dk-border);
+        --sd-border-strong: var(--dk-border-strong);
+        --sd-text: var(--dk-text);
+        --sd-text-2: var(--dk-text-2);
+        --sd-muted: var(--dk-muted);
+        --sd-placeholder: var(--dk-placeholder);
+        --sd-topbar-bg: var(--dk-topbar-bg);
+        --sd-backdrop: var(--dk-backdrop);
+
+        --sd-on-ink: var(--dk-text-2);
+        --sd-on-ink-strong: #fff;
+        --sd-on-ink-muted: var(--dk-muted);
+        --sd-on-ink-icon: var(--dk-muted);
+        --sd-on-ink-accent: var(--dk-accent);
+
+        --sd-success: var(--dk-success); --sd-success-soft: var(--dk-success-soft);
+        --sd-warning: var(--dk-warning); --sd-warning-soft: var(--dk-warning-soft);
+        --sd-danger:  var(--dk-danger);  --sd-danger-soft:  var(--dk-danger-soft);
+        --sd-info:    var(--dk-info);    --sd-info-soft:    var(--dk-info-soft);
+
+        --sd-alert-success-fg: var(--dk-alert-success-fg); --sd-alert-success-bd: var(--dk-alert-success-bd);
+        --sd-alert-danger-fg:  var(--dk-alert-danger-fg);  --sd-alert-danger-bd:  var(--dk-alert-danger-bd);
+        --sd-alert-warning-fg: var(--dk-alert-warning-fg); --sd-alert-warning-bd: var(--dk-alert-warning-bd);
+        --sd-alert-info-fg:    var(--dk-alert-info-fg);    --sd-alert-info-bd:    var(--dk-alert-info-bd);
+
+        --sd-tag-red-fg:   var(--dk-tag-red-fg);   --sd-tag-red-bd:   var(--dk-tag-red-bd);
+        --sd-tag-amber-fg: var(--dk-tag-amber-fg); --sd-tag-amber-bd: var(--dk-tag-amber-bd);
+        --sd-tag-green-fg: var(--dk-tag-green-fg); --sd-tag-green-bd: var(--dk-tag-green-bd);
+        --sd-tag-blue-fg:  var(--dk-tag-blue-fg);  --sd-tag-blue-bd:  var(--dk-tag-blue-bd);
+        --sd-tag-gray-bg:  var(--dk-tag-gray-bg);  --sd-tag-gray-fg:  var(--dk-tag-gray-fg); --sd-tag-gray-bd: var(--dk-tag-gray-bd);
+
+        --sd-row-breach: var(--dk-row-breach);
+        --sd-row-unread: var(--dk-row-unread);
+        --sd-note-internal: var(--dk-note-internal);
+
+        --sd-chart-axis: var(--dk-chart-axis);
+        --sd-chart-grid: var(--dk-chart-grid);
+        --sd-chart-1: var(--dk-chart-1);
+        --sd-chart-2: var(--dk-chart-2);
+
+        --sd-shadow-sm: var(--dk-shadow-sm);
+        --sd-shadow: var(--dk-shadow);
+        --sd-shadow-lg: var(--dk-shadow-lg);
+    }
 }
 
 /* ---------- Temel ---------- */
@@ -76,16 +351,34 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { letter-spacing: -.02em; color: var(--sd-text); }
-a { color: var(--sd-accent-600); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-a:hover { color: var(--sd-accent-700); }
+a { color: var(--sd-link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--sd-link-hover); }
 .text-muted { color: var(--sd-muted) !important; }
-.text-primary { color: var(--sd-accent-600) !important; }
-.bg-primary { background-color: var(--sd-accent) !important; }
+.text-primary { color: var(--sd-link) !important; }
+.bg-primary { background-color: var(--sd-accent-fill) !important; color: var(--sd-on-accent) !important; }
 .border-primary { border-color: var(--sd-accent) !important; }
-::selection { background: rgba(13, 148, 136, .18); }
+::selection { background: var(--sd-accent-soft); }
 code, kbd, pre, samp { font-family: var(--sd-mono); }
 
+/* Bootstrap'in sabit açık renk yardımcıları koyu temada beyaz kalıyordu */
+.bg-light { background-color: var(--sd-surface-2) !important; }
+.bg-white { background-color: var(--sd-surface) !important; }
+.text-dark { color: var(--sd-text) !important; }
+.border { border-color: var(--sd-border) !important; }
+hr { border-color: var(--sd-border); opacity: 1; }
+
+/* ---------- Odak göstergesi (SDS-300) ----------
+   Odak halkası HİÇBİR yerde kaldırılmaz. Düğmelerde yalnızca gölge
+   kullanmak yetmiyordu: yüksek kontrast kipinde ve koyu temada gölge
+   görünmüyor. Bu yüzden her iki temada görünen bir outline bırakılıyor. */
 :focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 2px; }
+.btn:focus-visible, .page-link:focus-visible, .dropdown-item:focus-visible,
+.form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible {
+    outline: 2px solid var(--sd-accent);
+    outline-offset: 2px;
+}
+/* Fare tıklamasında halka çizilmesin (klavye odağı :focus-visible'da kalır) */
+.btn:focus:not(:focus-visible) { outline: 0; }
 
 /* ---------- Butonlar ---------- */
 .btn {
@@ -95,52 +388,70 @@ code, kbd, pre, samp { font-family: var(--sd-mono); }
     transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s;
 }
 .btn:active { transform: translateY(1px); }
-.btn:focus, .btn:focus-visible { box-shadow: 0 0 0 3px var(--sd-accent-ring); outline: 0; }
+.btn:focus, .btn:focus-visible { box-shadow: 0 0 0 3px var(--sd-accent-ring); }
 .btn-sm { padding: .3rem .7rem; font-size: .82rem; }
 
-.btn-primary { color: #fff; background: var(--sd-accent); border-color: var(--sd-accent); }
-.btn-primary:hover, .btn-primary:focus { color: #fff; background: var(--sd-accent-600); border-color: var(--sd-accent-600); }
-.btn-primary:active, .btn-primary.active { background: var(--sd-accent-700) !important; border-color: var(--sd-accent-700) !important; }
-.btn-primary:disabled, .btn-primary.disabled { background: var(--sd-accent); border-color: var(--sd-accent); opacity: .55; }
+.btn-primary { color: var(--sd-on-accent); background: var(--sd-accent-fill); border-color: var(--sd-accent-fill); }
+.btn-primary:hover, .btn-primary:focus { color: var(--sd-on-accent); background: var(--sd-accent-fill-hover); border-color: var(--sd-accent-fill-hover); }
+.btn-primary:active, .btn-primary.active { color: var(--sd-on-accent); background: var(--sd-accent-fill-hover) !important; border-color: var(--sd-accent-fill-hover) !important; }
+.btn-primary:disabled, .btn-primary.disabled { background: var(--sd-accent-fill); border-color: var(--sd-accent-fill); opacity: .55; }
 
-.btn-outline-primary { color: var(--sd-accent-600); border-color: var(--sd-accent); }
-.btn-outline-primary:hover, .btn-outline-primary.active { color: #fff; background: var(--sd-accent); border-color: var(--sd-accent); }
+.btn-outline-primary { color: var(--sd-link); border-color: var(--sd-accent); background: transparent; }
+.btn-outline-primary:hover, .btn-outline-primary.active { color: var(--sd-on-accent); background: var(--sd-accent-fill); border-color: var(--sd-accent-fill); }
 
 .btn-outline-secondary { color: var(--sd-text-2); border-color: var(--sd-border-strong); background: var(--sd-surface); }
-.btn-outline-secondary:hover, .btn-outline-secondary.active { color: var(--sd-text); background: var(--sd-surface-2); border-color: #b9c4c0; }
+.btn-outline-secondary:hover, .btn-outline-secondary.active { color: var(--sd-text); background: var(--sd-surface-2); border-color: var(--sd-text-2); }
 
 .btn-light { background: var(--sd-surface); border-color: var(--sd-border); color: var(--sd-text-2); }
 .btn-light:hover { background: var(--sd-surface-2); border-color: var(--sd-border-strong); color: var(--sd-text); }
 
-.btn-success { background: var(--sd-success); border-color: var(--sd-success); }
-.btn-success:hover { background: #166534; border-color: #166534; }
-.btn-outline-success { color: var(--sd-success); border-color: #86c79b; }
-.btn-outline-success:hover { background: var(--sd-success); border-color: var(--sd-success); }
-.btn-outline-danger { color: var(--sd-danger); border-color: #eeb0b0; }
-.btn-outline-danger:hover { background: var(--sd-danger); border-color: var(--sd-danger); }
-.btn-link { color: var(--sd-accent-600); font-weight: 600; }
+.btn-success { background: var(--sd-success); border-color: var(--sd-success); color: #fff; }
+.btn-success:hover { background: var(--sd-success); border-color: var(--sd-success); filter: brightness(.92); }
+.btn-outline-success { color: var(--sd-success); border-color: var(--sd-tag-green-bd); background: transparent; }
+.btn-outline-success:hover { color: #fff; background: var(--sd-success); border-color: var(--sd-success); }
+.btn-outline-danger { color: var(--sd-danger); border-color: var(--sd-tag-red-bd); background: transparent; }
+.btn-outline-danger:hover { color: #fff; background: var(--sd-danger); border-color: var(--sd-danger); }
+.btn-link { color: var(--sd-link); font-weight: 600; }
+
+/* Koyu temada "success" / "danger" dolgular parlak tonlara döner: üstündeki
+   metin siyah olmalı (beyaz 4.5:1 tutmuyor) */
+[data-theme="dark"] .btn-success,
+[data-theme="dark"] .btn-outline-success:hover,
+[data-theme="dark"] .btn-outline-danger:hover { color: #0b1416; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-success,
+    :root:not([data-theme="light"]) .btn-outline-success:hover,
+    :root:not([data-theme="light"]) .btn-outline-danger:hover { color: #0b1416; }
+}
 
 /* ---------- Form ---------- */
 .form-label { font-weight: 600; font-size: .84rem; color: var(--sd-text-2); margin-bottom: .35rem; }
 .form-control, .form-select {
+    background-color: var(--sd-surface);
     border-color: var(--sd-border-strong);
     border-radius: var(--sd-radius-sm);
     color: var(--sd-text);
     transition: border-color .15s, box-shadow .15s;
 }
-.form-control::placeholder { color: #9aa7ad; }
+.form-control:disabled, .form-control[readonly], .form-select:disabled { background-color: var(--sd-surface-2); color: var(--sd-muted); }
+.form-control::placeholder { color: var(--sd-placeholder); opacity: 1; }
 .form-control:focus, .form-select:focus {
+    background-color: var(--sd-surface);
+    color: var(--sd-text);
     border-color: var(--sd-accent);
     box-shadow: 0 0 0 3px var(--sd-accent-ring);
 }
 .form-control.is-invalid, .input-validation-error { border-color: var(--sd-danger) !important; }
-.form-check-input:checked { background-color: var(--sd-accent); border-color: var(--sd-accent); }
+.form-check-input { background-color: var(--sd-surface); border-color: var(--sd-border-strong); }
+.form-check-input:checked { background-color: var(--sd-accent-fill); border-color: var(--sd-accent-fill); }
 .form-check-input:focus { border-color: var(--sd-accent); box-shadow: 0 0 0 3px var(--sd-accent-ring); }
+.input-group-text { background: var(--sd-surface-2); border-color: var(--sd-border-strong); color: var(--sd-text-2); }
 .form-text { color: var(--sd-muted); }
 .field-validation-error, .text-danger { color: var(--sd-danger) !important; font-size: .82rem; }
 
 /* ---------- Dropdown ---------- */
 .dropdown-menu {
+    background-color: var(--sd-surface);
     border: 1px solid var(--sd-border);
     border-radius: var(--sd-radius);
     box-shadow: var(--sd-shadow);
@@ -149,27 +460,56 @@ code, kbd, pre, samp { font-family: var(--sd-mono); }
 }
 .dropdown-item { border-radius: 6px; padding: .45rem .7rem; color: var(--sd-text-2); }
 .dropdown-item:hover, .dropdown-item:focus { background: var(--sd-surface-2); color: var(--sd-text); }
-.dropdown-item.active, .dropdown-item:active { background: var(--sd-accent-soft); color: var(--sd-accent-700); }
+.dropdown-item.active, .dropdown-item:active { background: var(--sd-accent-soft); color: var(--sd-link); }
 .dropdown-divider { border-color: var(--sd-border); margin: .35rem 0; }
 
 /* ---------- Uyarılar ---------- */
 .alert { border-radius: var(--sd-radius); border-width: 1px; font-size: .9rem; }
-.alert-success { background: var(--sd-success-soft); border-color: #bfe3ca; color: #14532d; }
-.alert-danger  { background: var(--sd-danger-soft);  border-color: #f3c4c4; color: #8b1d1d; }
-.alert-warning { background: var(--sd-warning-soft); border-color: #f1d7a8; color: #7c3d06; }
-.alert-info    { background: var(--sd-info-soft);    border-color: #bddcf0; color: #0c4a6e; }
+.alert-success { background: var(--sd-alert-success-bg); border-color: var(--sd-alert-success-bd); color: var(--sd-alert-success-fg); }
+.alert-danger  { background: var(--sd-alert-danger-bg);  border-color: var(--sd-alert-danger-bd);  color: var(--sd-alert-danger-fg); }
+.alert-warning { background: var(--sd-alert-warning-bg); border-color: var(--sd-alert-warning-bd); color: var(--sd-alert-warning-fg); }
+.alert-info    { background: var(--sd-alert-info-bg);    border-color: var(--sd-alert-info-bd);    color: var(--sd-alert-info-fg); }
+.alert-secondary { background: var(--sd-surface-2); border-color: var(--sd-border); color: var(--sd-text-2); }
+.alert a, .alert .alert-link { color: inherit; text-decoration: underline; }
+
+/* Bootstrap'in text-bg-* yardımcıları sabit renklidir: temaya çekiliyor */
+.badge.text-bg-warning { background: var(--sd-tag-amber-bg) !important; color: var(--sd-tag-amber-fg) !important; border: 1px solid var(--sd-tag-amber-bd); }
+.badge.text-bg-danger  { background: var(--sd-tag-red-bg) !important;   color: var(--sd-tag-red-fg) !important;   border: 1px solid var(--sd-tag-red-bd); }
+.badge.text-bg-success { background: var(--sd-tag-green-bg) !important; color: var(--sd-tag-green-fg) !important; border: 1px solid var(--sd-tag-green-bd); }
+.badge.text-bg-info    { background: var(--sd-tag-blue-bg) !important;  color: var(--sd-tag-blue-fg) !important;  border: 1px solid var(--sd-tag-blue-bd); }
+.badge.text-bg-secondary, .badge.bg-secondary { background: var(--sd-tag-gray-bg) !important; color: var(--sd-tag-gray-fg) !important; border: 1px solid var(--sd-tag-gray-bd); }
 
 /* ---------- Rozetler, tablolar, listeler ---------- */
 .badge { font-weight: 600; letter-spacing: .01em; }
-.table { --bs-table-hover-bg: var(--sd-surface-2); color: var(--sd-text); border-color: var(--sd-border); }
-.table-light, .table-light > th, .table-light > td { --bs-table-bg: var(--sd-surface-2); }
-.list-group-item { border-color: var(--sd-border); }
-.list-group-item.active { background: var(--sd-accent); border-color: var(--sd-accent); }
-.nav-tabs .nav-link.active { color: var(--sd-accent-700); }
-.page-link { color: var(--sd-accent-600); }
-.page-item.active .page-link { background: var(--sd-accent); border-color: var(--sd-accent); }
-.progress-bar { background-color: var(--sd-accent); }
-.modal-content { border: 0; border-radius: var(--sd-radius-lg); box-shadow: var(--sd-shadow-lg); }
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--sd-text);
+    --bs-table-hover-bg: var(--sd-surface-2);
+    --bs-table-hover-color: var(--sd-text);
+    --bs-table-striped-bg: var(--sd-surface-2);
+    --bs-table-striped-color: var(--sd-text);
+    color: var(--sd-text);
+    border-color: var(--sd-border);
+}
+.table-light, .table-light > th, .table-light > td { --bs-table-bg: var(--sd-surface-2); color: var(--sd-text); }
+.table caption { color: var(--sd-muted); }
+.list-group-item { background: var(--sd-surface); border-color: var(--sd-border); color: var(--sd-text); }
+.list-group-item.active { background: var(--sd-accent-fill); border-color: var(--sd-accent-fill); color: var(--sd-on-accent); }
+.nav-tabs { border-color: var(--sd-border); }
+.nav-tabs .nav-link { color: var(--sd-text-2); }
+.nav-tabs .nav-link.active { color: var(--sd-link); background: var(--sd-surface); border-color: var(--sd-border) var(--sd-border) var(--sd-surface); }
+.page-link { color: var(--sd-link); background: var(--sd-surface); border-color: var(--sd-border); }
+.page-item.active .page-link { background: var(--sd-accent-fill); border-color: var(--sd-accent-fill); color: var(--sd-on-accent); }
+.progress { background: var(--sd-surface-2); }
+.progress-bar { background-color: var(--sd-accent-fill); }
+.modal-content { background: var(--sd-surface); color: var(--sd-text); border: 0; border-radius: var(--sd-radius-lg); box-shadow: var(--sd-shadow-lg); }
+.modal-header, .modal-footer { border-color: var(--sd-border); }
+.btn-close { filter: none; }
+[data-theme="dark"] .btn-close { filter: invert(1) grayscale(1) brightness(1.8); }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-close { filter: invert(1) grayscale(1) brightness(1.8); }
+}
+.spinner-border, .spinner-grow { color: var(--sd-accent); }
 
 /* ---------- Ortak yardımcılar ---------- */
 .brand-mark {
@@ -179,14 +519,40 @@ code, kbd, pre, samp { font-family: var(--sd-mono); }
     color: #fff; font-size: 1rem;
     box-shadow: 0 6px 14px -6px rgba(13, 148, 136, .7), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
+/* Koyu temada rozet parlak turkuaza döner: üstündeki harf koyu olmalı */
+[data-theme="dark"] .brand-mark { color: #06201d; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .brand-mark { color: #06201d; }
+}
 .avatar {
     width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
     display: inline-grid; place-items: center;
-    background: var(--sd-accent-soft); color: var(--sd-accent-700);
+    background: var(--sd-accent-soft); color: var(--sd-link);
     font-weight: 700; font-size: .78rem; letter-spacing: .02em;
 }
 .avatar-sm { width: 28px; height: 28px; font-size: .7rem; }
-.kbd-hint { font-family: var(--sd-mono); font-size: .72rem; padding: .05rem .35rem; border: 1px solid var(--sd-border); border-radius: 4px; color: var(--sd-muted); }
+
+/* İkon düğmesi — üç layout'ta da kullanılıyor (üst bar, portal menüsü,
+   tema düğmesi). theme.css'te duruyor çünkü giriş ekranları site.css'i
+   yüklemiyor; orada tarayıcının gri varsayılan düğmesi çıkıyordu. */
+.btn-icon {
+    width: 36px; height: 36px; padding: 0;
+    display: inline-grid; place-items: center;
+    border: 1px solid transparent; border-radius: 9px;
+    background: transparent; color: var(--sd-text-2); font-size: 1.1rem;
+    transition: background-color .15s, color .15s, border-color .15s;
+}
+.btn-icon:hover { background: var(--sd-surface-2); border-color: var(--sd-border); color: var(--sd-text); }
+.kbd-hint { font-family: var(--sd-mono); font-size: .72rem; padding: .05rem .35rem; border: 1px solid var(--sd-border-strong); border-radius: 4px; color: var(--sd-muted); }
+
+/* Tema değiştirme düğmesi: seçili olmayan ikon gizlenir */
+[data-theme-toggle] .theme-icon-dark { display: none; }
+[data-theme="dark"] [data-theme-toggle] .theme-icon-dark { display: inline; }
+[data-theme="dark"] [data-theme-toggle] .theme-icon-light { display: none; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) [data-theme-toggle] .theme-icon-dark { display: inline; }
+    :root:not([data-theme="light"]) [data-theme-toggle] .theme-icon-light { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

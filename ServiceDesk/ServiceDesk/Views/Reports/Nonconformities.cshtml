@@ -31,16 +31,16 @@
     <div class="panel-body">
         <div class="row g-2 align-items-end">
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Başlangıç</label>
-                <input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-from" class="form-label small text-muted mb-1">Başlangıç</label>
+                <input id="f-from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Bitiş</label>
-                <input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-to" class="form-label small text-muted mb-1">Bitiş</label>
+                <input id="f-to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Kaynak</label>
-                <select name="source" class="form-select form-select-sm">
+                <label for="f-source" class="form-label small text-muted mb-1">Kaynak</label>
+                <select id="f-source" name="source" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var s in Enum.GetValues<NonconformitySource>())
                     {
@@ -49,8 +49,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Durum</label>
-                <select name="status" class="form-select form-select-sm">
+                <label for="f-status" class="form-label small text-muted mb-1">Durum</label>
+                <select id="f-status" name="status" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var s in Enum.GetValues<NonconformityStatus>())
                     {
@@ -65,7 +65,7 @@
                     <label class="form-check-label small" for="ovr">Yalnızca termini geçen</label>
                 </div>
             </div>
-            <div class="col-md-1"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i></button></div>
+            <div class="col-md-1"><button class="btn btn-sm btn-primary w-100" aria-label="Raporu filtrele" title="Filtrele"><i class="bi bi-funnel" aria-hidden="true"></i></button></div>
         </div>
     </div>
 </form>
@@ -99,15 +99,16 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
+            <caption class="visually-hidden">Uygunsuzlukların kaynak bazında dağılımı</caption>
             <thead>
                 <tr>
-                    <th>Kaynak</th><th style="width:22%">Dağılım</th>
-                    <th class="text-end">Toplam</th>
-                    <th class="text-end">Açık</th><th class="text-end">İşlemde</th><th class="text-end">Kapalı</th>
-                    <th class="text-end">Ort. kapanış</th>
-                    <th class="text-end">Zamanında / geciken</th>
-                    <th class="text-end">Termin uyumu</th>
-                    <th class="text-end">Termini geçen</th>
+                    <th scope="col">Kaynak</th><th scope="col" style="width:22%">Dağılım</th>
+                    <th scope="col" class="text-end">Toplam</th>
+                    <th scope="col" class="text-end">Açık</th><th scope="col" class="text-end">İşlemde</th><th scope="col" class="text-end">Kapalı</th>
+                    <th scope="col" class="text-end">Ort. kapanış</th>
+                    <th scope="col" class="text-end">Zamanında / geciken</th>
+                    <th scope="col" class="text-end">Termin uyumu</th>
+                    <th scope="col" class="text-end">Termini geçen</th>
                 </tr>
             </thead>
             <tbody>
@@ -165,10 +166,11 @@
     <div class="panel-head">Kayıtlar <span class="text-muted small fw-normal">@pager.TotalCount kayıt</span></div>
     <div class="table-responsive">
         <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Uygunsuzluk kayıtları</caption>
             <thead>
                 <tr>
-                    <th>Tespit</th><th>Kaynak</th><th>Uygunsuzluk</th><th>Sorumlu</th>
-                    <th>Termin</th><th>Durum</th><th>Kapanış</th><th>Doğrulama</th><th>Kanıt</th>
+                    <th scope="col">Tespit</th><th scope="col">Kaynak</th><th scope="col">Uygunsuzluk</th><th scope="col">Sorumlu</th>
+                    <th scope="col">Termin</th><th scope="col">Durum</th><th scope="col">Kapanış</th><th scope="col">Doğrulama</th><th scope="col">Kanıt</th>
                 </tr>
             </thead>
             <tbody>
@@ -180,7 +182,7 @@
                 {
                     var gecikti = NonconformityReportPolicy.IsOverdue(r, now);
                     <tr>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(r.DetectedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="small text-muted text-nowrap">@Ui.Tarih(r.DetectedAt)</td>
                         <td class="small">@Ui.NonconformitySourceText(r.Source)</td>
                         <td>
                             <a asp-controller="Nonconformities" asp-action="Index" class="text-decoration-none">#@r.Id</a>
@@ -193,14 +195,14 @@
                         </td>
                         <td class="small">@(r.Responsible ?? "-")</td>
                         <td class="small text-nowrap">
-                            @(AppTime.ToLocal(r.DueAt)?.ToString("dd.MM.yyyy") ?? "-")
+                            @(Ui.Tarih(r.DueAt))
                             @if (gecikti) { <span class="tag tag-red">geçti</span> }
                         </td>
                         <td><span class="tag @Ui.NonconformityStatusTag(r.Status)">@Ui.NonconformityStatusText(r.Status)</span></td>
                         <td class="small text-nowrap">
                             @if (r.ClosedAt != null)
                             {
-                                @AppTime.ToLocal(r.ClosedAt)?.ToString("dd.MM.yyyy")
+                                @Ui.Tarih(r.ClosedAt)
                                 <div class="text-muted">@Gun(r.ClosureDays)</div>
                             }
                             else { <span class="text-muted">-</span> }

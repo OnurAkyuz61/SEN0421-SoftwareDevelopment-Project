@@ -155,7 +155,7 @@ public static class NonconformityClosure
 
         sb.Append("Bu makale #").Append(n.Id)
           .Append(" numaralı uygunsuzluk kaydından oluşturuldu (tespit: ")
-          .Append(AppTime.ToLocal(n.DetectedAt).ToString("dd.MM.yyyy")).AppendLine(").");
+          .Append(Ui.Tarih(n.DetectedAt)).AppendLine(").");
         sb.AppendLine();
 
         sb.AppendLine("Belirti / uygunsuzluk").AppendLine(n.Description.Trim()).AppendLine();

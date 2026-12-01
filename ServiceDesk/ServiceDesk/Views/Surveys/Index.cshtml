@@ -42,7 +42,7 @@
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="small text-muted" style="width:12px">@s</span>
                         <div class="flex-grow-1 bg-light rounded" style="height:8px">
-                            <div class="rounded" style="height:8px;width:@oran.ToString("0.#")%;background:var(--accent, #0d6efd)"></div>
+                            <div class="rounded" style="height:8px;width:@oran.ToString("0.#")%;background:var(--sd-accent-fill)"></div>
                         </div>
                         <span class="small text-muted" style="width:28px">@adet</span>
                     </div>
@@ -59,7 +59,15 @@
             @foreach (var q in byQuestion)
             {
                 <tr>
-                    <td>@q.Text</td>
+                    <td>
+                        @q.Text
+                        @* Pasifleştirilen soru artık sorulmuyor ama eski
+                           cevapları raporda duruyor: ayrımı etiket söylüyor *@
+                        @if (!q.IsActive)
+                        {
+                            <span class="tag tag-gray ms-1" title="Soru pasifleştirildi; yeni anketlerde sorulmuyor, geçmiş cevapları raporda duruyor">pasif soru</span>
+                        }
+                    </td>
                     <td style="width:120px" class="text-end">
                         <span class="tag @(q.Average >= 4 ? "tag-green" : q.Average >= 3 ? "tag-amber" : "tag-red")">
                             @q.Average.ToString("0.00") / 5
@@ -81,11 +89,21 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>Talep</th><th>Dolduran</th><th>Puanlar</th><th>Yorum</th><th class="text-end">Tarih</th></tr></thead>
+            <caption class="visually-hidden">Anket değerlendirmeleri</caption>
+            <thead><tr><th scope="col">Talep</th><th scope="col">Dolduran</th><th scope="col">Puanlar</th><th scope="col">Yorum</th><th scope="col" class="text-end">Tarih</th></tr></thead>
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="5" class="text-center text-muted py-5">Henüz değerlendirme yok</td></tr>
+                    @* Anket listesinde süzgeç yok: tek durum "hiç yanıt yok".
+                       Yöneticiyi aktif şablon kontrolüne yönlendiriyoruz (SDS-303) *@
+                    <partial name="_EmptyState" model="@BosDurum.KayitYok(
+                        "Henüz değerlendirme yok.",
+                        "Talepler çözüldükçe kullanıcılara anket gönderilir; yanıtlar burada toplanır.",
+                        ikon: "bi-chat-square-heart",
+                        eylemMetni: Me.Role == UserRole.Admin ? "Anket şablonlarını aç" : null,
+                        eylemUrl: Me.Role == UserRole.Admin ? Url.Action("Templates") : null,
+                        eylemIkon: "bi-ui-checks",
+                        colSpan: 5)" />
                 }
                 @foreach (var r in Model)
                 {
@@ -105,7 +123,7 @@
                             </div>
                         </td>
                         <td class="small text-muted">@r.Comment</td>
-                        <td class="text-end small text-muted">@AppTime.ToLocal(r.CreatedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="text-end small text-muted">@Ui.Tarih(r.CreatedAt)</td>
                     </tr>
                 }
             </tbody>

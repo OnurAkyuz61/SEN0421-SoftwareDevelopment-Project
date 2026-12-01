@@ -3,11 +3,15 @@
    Mesajlar POST /Chatbot/Ask'e JSON olarak gider; davranış wwwroot/js/chatbot.js'te.
    Uç adresleri data-* özniteliklerinden okunur ki JS dosyasında adres yazılı olmasın. *@
 <button class="chat-fab" type="button" data-bs-toggle="collapse" data-bs-target="#chatPanel"
-        aria-controls="chatPanel" aria-expanded="false" title="Destek Asistanı">
-    <i class="bi bi-chat-dots"></i><span class="d-none d-sm-inline">Destek Asistanı</span>
+        aria-controls="chatPanel" aria-expanded="false" title="Destek Asistanı" data-chat-fab>
+    <i class="bi bi-chat-dots" aria-hidden="true"></i><span class="d-none d-sm-inline">Destek Asistanı</span>
+    <span class="visually-hidden">Destek Asistanı panelini aç</span>
 </button>
 
-<div class="collapse chat-panel" id="chatPanel" role="dialog" aria-label="Destek Asistanı"
+@* aria-modal="false": panel açıkken sayfanın geri kalanı kullanılabilir
+   kalıyor (modal değil). Odak yönetimi chatbot.js içinde: panel açılınca
+   odak mesaj alanına girer, Esc kapatır ve odak düğmeye döner (SDS-300). *@
+<div class="collapse chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-label="Destek Asistanı"
      data-ask-url="@Url.Action("Ask", "Chatbot")"
      data-feedback-url="@Url.Action("Feedback", "Chatbot")"
      data-suggest-url="@Url.Action("SuggestTicket", "Chatbot")"

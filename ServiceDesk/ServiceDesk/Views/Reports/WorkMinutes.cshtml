@@ -25,16 +25,16 @@
     <div class="panel-body">
         <div class="row g-2 align-items-end">
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Başlangıç</label>
-                <input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-from" class="form-label small text-muted mb-1">Başlangıç</label>
+                <input id="f-from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Bitiş</label>
-                <input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-to" class="form-label small text-muted mb-1">Bitiş</label>
+                <input id="f-to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Ekip</label>
-                <select name="teamId" class="form-select form-select-sm">
+                <label for="f-teamId" class="form-label small text-muted mb-1">Ekip</label>
+                <select id="f-teamId" name="teamId" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var t in teams)
                     {
@@ -43,8 +43,8 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Personel</label>
-                <select name="userId" class="form-select form-select-sm">
+                <label for="f-userId" class="form-label small text-muted mb-1">Personel</label>
+                <select id="f-userId" name="userId" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var u in staff)
                     {
@@ -81,14 +81,15 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
+            <caption class="visually-hidden">Personel bazında efor dökümü</caption>
             <thead>
                 <tr>
-                    <th>Personel</th>
-                    <th>Ekip</th>
-                    <th class="text-end">Kayıt</th>
-                    <th class="text-end">Talep</th>
-                    <th class="text-end">Toplam (dk)</th>
-                    <th class="text-end">Toplam (saat)</th>
+                    <th scope="col">Personel</th>
+                    <th scope="col">Ekip</th>
+                    <th scope="col" class="text-end">Kayıt</th>
+                    <th scope="col" class="text-end">Talep</th>
+                    <th scope="col" class="text-end">Toplam (dk)</th>
+                    <th scope="col" class="text-end">Toplam (saat)</th>
                 </tr>
             </thead>
             <tbody>

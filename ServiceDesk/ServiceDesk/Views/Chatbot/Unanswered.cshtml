@@ -23,8 +23,9 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
+            <caption class="visually-hidden">Cevapsız asistan soruları</caption>
             <thead>
-                <tr><th>Soru</th><th class="text-center">Sorulma</th><th>İlk</th><th>Son</th><th style="width:430px"></th></tr>
+                <tr><th scope="col">Soru</th><th scope="col" class="text-center">Sorulma</th><th scope="col">İlk</th><th scope="col">Son</th><th scope="col" style="width:430px"></th></tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
@@ -36,13 +37,13 @@
                     <tr>
                         <td>@q.Text</td>
                         <td class="text-center"><span class="tag @(q.AskCount >= 3 ? "tag-red" : "tag-gray")">@q.AskCount</span></td>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(q.FirstAskedAt).ToString("dd.MM.yyyy HH:mm")</td>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(q.LastAskedAt).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="small text-muted text-nowrap">@Ui.TarihSaat(q.FirstAskedAt)</td>
+                        <td class="small text-muted text-nowrap">@Ui.TarihSaat(q.LastAskedAt)</td>
                         <td>
                             @if (q.IsResolved)
                             {
                                 <span class="small text-muted">
-                                    @AppTime.ToLocal(q.ResolvedAt)?.ToString("dd.MM.yyyy")
+                                    @Ui.Tarih(q.ResolvedAt)
                                     @if (q.ArticleId != null)
                                     {
                                         <text>· </text><a asp-controller="Knowledge" asp-action="Details" asp-route-id="@q.ArticleId">makale</a>

@@ -52,13 +52,14 @@
     <div class="panel-head">Şablonlar <span class="text-muted small fw-normal">@Model.Count kayıt</span></div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
+            <caption class="visually-hidden">Anket şablonları</caption>
             <thead>
                 <tr>
-                    <th style="width:40%">Ad</th>
-                    <th style="width:14%">Soru</th>
-                    <th style="width:14%">Değerlendirme</th>
-                    <th style="width:12%">Durum</th>
-                    <th></th>
+                    <th scope="col" style="width:40%">Ad</th>
+                    <th scope="col" style="width:14%">Soru</th>
+                    <th scope="col" style="width:14%">Değerlendirme</th>
+                    <th scope="col" style="width:12%">Durum</th>
+                    <th scope="col"></th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +77,7 @@
                                 <div class="input-group input-group-sm">
                                     <input name="name" value="@t.Name" class="form-control form-control-sm"
                                            required maxlength="@SurveyTemplateRules.MaxNameLength" aria-label="Anket adı" />
-                                    <button class="btn btn-outline-primary" title="Adı kaydet"><i class="bi bi-check-lg"></i></button>
+                                    <button class="btn btn-outline-primary" title="Adı kaydet" aria-label="Şablon adını kaydet"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
                                 </div>
                             </td>
                         </form>
@@ -93,13 +94,13 @@
                             else { <span class="tag tag-gray">Pasif</span> }
                         </td>
                         <td class="text-end text-nowrap">
-                            <a asp-action="Questions" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary" title="Soruları yönet">
+                            <a asp-action="Questions" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary" title="Soruları yönet" aria-label="@t.Name şablonunun sorularını yönet">
                                 <i class="bi bi-list-ol"></i>
                             </a>
                             @if (t.IsActive)
                             {
                                 <form asp-action="Deactivate" asp-route-id="@t.Id" method="post" class="d-inline">
-                                    <button class="btn btn-sm btn-outline-secondary" title="Pasifleştir"><i class="bi bi-pause"></i></button>
+                                    <button class="btn btn-sm btn-outline-secondary" title="Pasifleştir" aria-label="@t.Name şablonunu pasifleştir"><i class="bi bi-pause" aria-hidden="true"></i></button>
                                 </form>
                             }
                             else
@@ -107,8 +108,9 @@
                                 <form asp-action="Activate" asp-route-id="@t.Id" method="post" class="d-inline">
                                     <button class="btn btn-sm btn-outline-secondary"
                                             title="@(aktif != null ? $"Önce \"{aktif.Name}\" şablonunu pasifleştirin" : aktifSoru == 0 ? "Önce en az bir soru ekleyin" : "Aktifleştir")"
+                                            aria-label="@t.Name şablonunu aktifleştir"
                                             @(aktif != null || aktifSoru == 0 ? "disabled" : null)>
-                                        <i class="bi bi-play"></i>
+                                        <i class="bi bi-play" aria-hidden="true"></i>
                                     </button>
                                 </form>
                             }

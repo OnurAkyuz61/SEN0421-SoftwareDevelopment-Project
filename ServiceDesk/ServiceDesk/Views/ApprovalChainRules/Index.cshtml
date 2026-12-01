@@ -18,7 +18,8 @@
 
 <div class="panel">
     <table class="table mb-0">
-        <thead><tr><th>Kural</th><th>Kategori</th><th>En az öncelik</th><th>Risk</th><th>Adım</th><th>Durum</th><th></th></tr></thead>
+        <caption class="visually-hidden">Onay zinciri kuralları</caption>
+        <thead><tr><th scope="col">Kural</th><th scope="col">Kategori</th><th scope="col">En az öncelik</th><th scope="col">Risk</th><th scope="col">Adım</th><th scope="col">Durum</th><th scope="col"></th></tr></thead>
         <tbody>
             @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Kural yok; risk bazlı varsayılan uygulanıyor.</td></tr> }
             @foreach (var r in Model)

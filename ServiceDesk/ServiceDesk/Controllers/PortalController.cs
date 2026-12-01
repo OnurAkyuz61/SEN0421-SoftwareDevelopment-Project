@@ -67,19 +67,48 @@ public class PortalController : Controller
         return BackToTicket(id, returnTo);
     }
 
-    public async Task<IActionResult> Index()
+    // Liste SAYFALANIR. Eskiden kullanıcının bütün talepleri tek seferde
+    // çekiliyordu; çok talep açmış bir kullanıcıda (yük denemesinde 1000
+    // talep) sayfa yüzlerce milisaniye sürüyordu. Üstteki üç sayaç yine
+    // TÜM taleplere göre hesaplanır — ama bellekte değil, tek SQL sorgusuyla.
+    public async Task<IActionResult> Index(int page = 1)
     {
         var me = _current.User!;
 
-        var list = await _db.Tickets
-            .AsNoTracking()
+        var benim = _db.Tickets.AsNoTracking().Where(t => t.RequesterId == me.Id);
+
+        // Toplam / açık sayıları tek sorguda (koşullu toplam). Açık talep
+        // tanımı TicketWorkflow.IsOpen ile aynı: New, InProgress,
+        // WaitingForCustomer.
+        var sayim = await benim
+            .GroupBy(_ => 1)
+            .Select(g => new PortalSayim
+            {
+                Toplam = g.Count(),
+                Acik = g.Sum(t => t.Status == TicketStatus.New
+                                  || t.Status == TicketStatus.InProgress
+                                  || t.Status == TicketStatus.WaitingForCustomer ? 1 : 0)
+            })
+            .FirstOrDefaultAsync() ?? new PortalSayim();
+
+        ViewBag.Toplam = sayim.Toplam;
+        ViewBag.Acik = sayim.Acik;
+
+        var (list, pager) = await benim
             .Include(t => t.Category)!.ThenInclude(c => c!.Parent)
             .Include(t => t.Survey)
-            .Where(t => t.RequesterId == me.Id)
             .OrderByDescending(t => t.CreatedAt)
-            .ToListAsync();
+            .ToPageAsync(page);
 
+        ViewBag.Pager = pager;
         return View(list);
+    }
+
+    // Üstteki sayaçlar için tek sorgu sonucu
+    private sealed class PortalSayim
+    {
+        public int Toplam { get; set; }
+        public int Acik { get; set; }
     }
 
     // fromChatbot=true: Destek Asistanı'nın konuşmadan çıkardığı taslak
@@ -101,16 +130,26 @@ public class PortalController : Controller
         return View(ticket);
     }
 
+    // Yeni talep formunun kategori ve hizmet listeleri.
+    //
+    // Listeye yalnızca GERÇEKTEN talep açılabilen kayıtlar girer; aksi halde
+    // kullanıcı listeden seçiyor, gönderiyor ve sunucudan "bu kategori pasif"
+    // hatası alıyordu (CatalogRules.TicketCategoryError). İki durum atlanmıştı:
+    //   • üstü pasifleştirilmiş alt kategori (kendisi aktif görünür)
+    //   • kategorisi pasifleştirilmiş hizmet öğesi (kendisi aktif görünür)
+    // Kayıtlar silinmediği için eski taleplerde bu adlar okunmaya devam eder.
     private async Task LoadCategoriesAsync()
     {
         var list = await _db.Categories.AsNoTracking()
             .Include(c => c.Parent)
-            .Where(c => c.IsActive)
+            .Where(c => c.IsActive && (c.Parent == null || c.Parent.IsActive))
             .ToListAsync();
         ViewBag.Categories = CatalogRules.OrderByHierarchy(list, c => c.Id, c => c.ParentId,
             c => c.SortOrder, c => c.Name);
+
+        var secilebilirKategoriler = list.Select(c => c.Id).ToList();
         ViewBag.ServiceItems = await _db.ServiceItems.AsNoTracking()
-            .Where(s => s.IsActive)
+            .Where(s => s.IsActive && secilebilirKategoriler.Contains(s.CategoryId))
             .OrderBy(s => s.SortOrder).ThenBy(s => s.Name)
             .ToListAsync();
     }
@@ -151,6 +190,24 @@ public class PortalController : Controller
             .FirstOrDefaultAsync(c => c.Id == ticket.CategoryId);
         if (CatalogRules.TicketCategoryError(category) is { } katHata)
             ModelState.AddModelError(nameof(Ticket.CategoryId), katHata);
+
+        // Katalogdaki varsayılan öncelik: hizmet öğesi > kategori.
+        //
+        // Ekrandaki JavaScript öncelik alanını kategori seçilince zaten
+        // dolduruyor, ama kural YALNIZCA orada kalınca formun öncelik alanını
+        // hiç taşımayan istekler (JavaScript kapalı tarayıcı, mobil / API
+        // istemcisi, elle kurulmuş POST) varsayılanı almıyor, modelin kendi
+        // varsayılanı olan "Orta" ile açılıyordu. Hizmet öğesinin
+        // DefaultType'ı sunucuda uygulandığı hâlde DefaultPriority'si hiç
+        // uygulanmıyordu; kural tek yerde olsun diye buraya alındı.
+        //
+        // Alan formda GELDİYSE kullanıcının seçimi geçerlidir: varsayılan
+        // yalnızca bir öneridir, kullanıcı değiştirebilir (bkz. Category.DefaultPriority).
+        if (!Request.Form.ContainsKey(nameof(Ticket.Priority))
+            && (hizmet?.DefaultPriority ?? category?.DefaultPriority) is { } varsayilanOncelik)
+        {
+            ticket.Priority = varsayilanOncelik;
+        }
 
         // Ekip: hizmet öğesi > kategori varsayılanı
         var hedefEkipId = hizmet?.DefaultTeamId ?? category?.DefaultTeamId;

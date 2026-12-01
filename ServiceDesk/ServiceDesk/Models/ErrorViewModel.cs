@@ -68,7 +68,10 @@ public class ErrorViewModel
             StatusCode = 413,
             Title = "Gönderilen dosyalar çok büyük",
             Message = "Yüklenen dosyalar izin verilen toplam boyutu aşıyor.",
-            Hint = "En fazla 5 dosya ve dosya başına 10 MB yükleyebilirsiniz.",
+            // Sınır her ekranda farklı (talep eki 10 MB / 5 dosya, kullanıcı
+            // CSV'si 2 MB): burada sabit sayı yazmak yanlış bilgi veriyordu.
+            Hint = "İzin verilen sınır yükleme ekranında yazılı; daha küçük bir dosyayla "
+                 + "ya da dosyaları birkaç parçada göndererek yeniden deneyin.",
             Icon = "bi-file-earmark-x",
             RequestId = requestId
         },

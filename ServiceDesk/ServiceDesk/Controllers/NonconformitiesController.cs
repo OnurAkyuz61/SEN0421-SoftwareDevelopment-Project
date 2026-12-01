@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using ServiceDesk.Data;
@@ -35,7 +35,12 @@ public class NonconformitiesController : Controller
         _cfg = cfg.Value;
     }
 
-    public async Task<IActionResult> Index(NonconformityStatus? status)
+    // Liste SAYFALANIR. Eskiden bütün uygunsuzluklar tek seferde çekiliyordu;
+    // her kayıt beş ilişkiyle (talep, sorumlu, doğrulayan, makale, kanıt
+    // dosyaları + yükleyen) birlikte geldiği için 200 kayıtta sayfa en yavaş
+    // ekran durumuna düşmüştü. Üstteki "açık kayıt" sayacı yine TÜM kayıtlara
+    // göre hesaplanır.
+    public async Task<IActionResult> Index(NonconformityStatus? status, int page = 1)
     {
         var q = _db.Nonconformities
             .AsNoTracking()
@@ -57,10 +62,13 @@ public class NonconformitiesController : Controller
             .Where(u => u.Role != UserRole.User && u.IsActive)
             .OrderBy(u => u.FirstName).ToListAsync();
 
-        return View(await q
+        var (list, pager) = await q
             .OrderBy(n => n.Status)
             .ThenBy(n => n.DueAt)
-            .ToListAsync());
+            .ToPageAsync(page);
+
+        ViewBag.Pager = pager;
+        return View(list);
     }
 
     // Kök neden, düzeltici faaliyet, sorumlu, etkinlik doğrulaması ve kanıt dosyası

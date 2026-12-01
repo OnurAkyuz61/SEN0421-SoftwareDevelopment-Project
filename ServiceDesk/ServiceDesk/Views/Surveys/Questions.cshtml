@@ -36,13 +36,14 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
+            <caption class="visually-hidden">Anket şablonunun soruları</caption>
             <thead>
                 <tr>
-                    <th style="width:48px">Sıra</th>
-                    <th>Soru</th>
-                    <th style="width:14%">Verilen puan</th>
-                    <th style="width:10%">Durum</th>
-                    <th style="width:140px"></th>
+                    <th scope="col" style="width:48px">Sıra</th>
+                    <th scope="col">Soru</th>
+                    <th scope="col" style="width:14%">Verilen puan</th>
+                    <th scope="col" style="width:10%">Durum</th>
+                    <th scope="col" style="width:140px"></th>
                 </tr>
             </thead>
             <tbody>
@@ -63,18 +64,22 @@
                         </td>
                         <td class="text-end text-nowrap">
                             <form asp-action="MoveQuestion" asp-route-id="@q.Id" asp-route-delta="-1" method="post" class="d-inline">
-                                <button class="btn btn-sm btn-outline-secondary" title="Yukarı taşı" @(i == 0 ? "disabled" : null)>
-                                    <i class="bi bi-arrow-up"></i>
+                                <button class="btn btn-sm btn-outline-secondary" title="Yukarı taşı"
+                                        aria-label="Soruyu bir sıra yukarı taşı" @(i == 0 ? "disabled" : null)>
+                                    <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                 </button>
                             </form>
                             <form asp-action="MoveQuestion" asp-route-id="@q.Id" asp-route-delta="1" method="post" class="d-inline">
-                                <button class="btn btn-sm btn-outline-secondary" title="Aşağı taşı" @(i == Model.Count - 1 ? "disabled" : null)>
-                                    <i class="bi bi-arrow-down"></i>
+                                <button class="btn btn-sm btn-outline-secondary" title="Aşağı taşı"
+                                        aria-label="Soruyu bir sıra aşağı taşı" @(i == Model.Count - 1 ? "disabled" : null)>
+                                    <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                 </button>
                             </form>
                             <form asp-action="ToggleQuestion" asp-route-id="@q.Id" method="post" class="d-inline">
-                                <button class="btn btn-sm btn-outline-secondary" title="@(q.IsActive ? "Pasifleştir" : "Yeniden ankete al")">
-                                    <i class="bi bi-@(q.IsActive ? "pause" : "play")"></i>
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        title="@(q.IsActive ? "Pasifleştir" : "Yeniden ankete al")"
+                                        aria-label="Soruyu @(q.IsActive ? "pasifleştir" : "yeniden ankete al")">
+                                    <i class="bi bi-@(q.IsActive ? "pause" : "play")" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </td>

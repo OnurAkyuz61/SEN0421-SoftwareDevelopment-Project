@@ -1,4 +1,4 @@
-@{
+﻿@{
     ViewData["Title"] = "CSV ile kullanıcı aktar";
 }
 
@@ -7,7 +7,8 @@
 <div class="mt-2 mb-3">
     <h4 class="fw-bold mb-1">CSV ile toplu içe aktarma</h4>
     <div class="text-muted">
-        Noktalı virgülle ayrılmış UTF-8 CSV. En fazla @UserCsvImport.MaxRows satır.
+        UTF-8 CSV; sütun ayırıcı noktalı virgül, virgül veya sekme olabilir
+        (başlık satırından tanınır). En fazla @UserCsvImport.MaxRows satır.
         Mevcut e-postalar atlanır. Şifre boşsa geçici şifre üretilir; kullanıcı ilk girişte değiştirmek zorundadır.
     </div>
 </div>

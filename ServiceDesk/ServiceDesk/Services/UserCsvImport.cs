@@ -1,3 +1,4 @@
+﻿using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
 using ServiceDesk.Models;
@@ -6,8 +7,14 @@ namespace ServiceDesk.Services;
 
 // Kullanıcı CSV içe aktarma kuralları (saf; birim testi yazılabiliyor).
 //
-// Ayırıcı: noktalı virgül (Türkçe Excel ile uyumlu, rapor CSV'leriyle aynı).
+// Ayırıcı: BAŞLIK SATIRINDAN tanınır. Türkçe Excel noktalı virgül,
+// İngilizce Excel / Google Sheets virgül, bazı araçlar sekme yazar; üçü de
+// kabul edilir (bkz. DetectSeparator). Şablon ve rapor CSV'leri noktalı
+// virgül üretmeyi sürdürür (Separator).
 // Başlık satırı zorunlu. En fazla MaxRows veri satırı.
+//
+// Satır numarası DOSYADAKİ gerçek satır numarasıdır: arada boş satır olsa
+// bile hata raporundaki numara kullanıcının Excel'de gördüğü satırı gösterir.
 //
 // Sütunlar (sıra esnek, başlık adına göre):
 //   Email*, FirstName*/Ad*, LastName*/Soyad*, Phone/Telefon,
@@ -16,6 +23,11 @@ public static class UserCsvImport
 {
     public const int MaxRows = 500;
     public const char Separator = ';';
+
+    // Başlıkta aranan ayırıcılar (sırası önemsiz; en çok sütun tanıyan kazanır)
+    public static readonly char[] Separators = { ';', ',', '	' };
+
+    private static readonly EmailAddressAttribute EmailFormat = new();
 
     public static readonly string[] TemplateHeaders =
     {
@@ -60,7 +72,8 @@ public static class UserCsvImport
             return new ParseResult(rows, errors);
         }
 
-        var headerCells = SplitCsvLine(lines[0]);
+        var separator = DetectSeparator(lines[0]);
+        var headerCells = SplitCsvLine(lines[0], separator);
         var map = MapHeaders(headerCells);
         if (!map.ContainsKey("email") || !map.ContainsKey("firstname") || !map.ContainsKey("lastname"))
         {
@@ -68,17 +81,23 @@ public static class UserCsvImport
             return new ParseResult(rows, errors);
         }
 
-        var dataLines = lines.Skip(1).Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+        // Boş satırlar atlanır ama numaralandırmayı kaydırmaz: hata raporundaki
+        // numara dosyadaki (Excel'deki) satır numarasıdır.
+        var dataLines = lines
+            .Select((text, index) => (Line: index + 1, Text: text))
+            .Skip(1)
+            .Where(l => !string.IsNullOrWhiteSpace(l.Text))
+            .ToList();
+
         if (dataLines.Count > MaxRows)
         {
             errors.Add((0, $"En fazla {MaxRows} satır aktarılabilir (dosyada {dataLines.Count} veri satırı var)."));
             return new ParseResult(rows, errors);
         }
 
-        for (var i = 0; i < dataLines.Count; i++)
+        foreach (var (lineNo, lineText) in dataLines)
         {
-            var lineNo = i + 2; // 1 = başlık
-            var cells = SplitCsvLine(dataLines[i]);
+            var cells = SplitCsvLine(lineText, separator);
             var email = Cell(cells, map, "email")?.Trim().ToLowerInvariant() ?? "";
             var first = CatalogRules.NormalizeName(Cell(cells, map, "firstname"));
             var last = CatalogRules.NormalizeName(Cell(cells, map, "lastname"));
@@ -95,7 +114,7 @@ public static class UserCsvImport
                 errors.Add((lineNo, "E-posta boş."));
                 continue;
             }
-            if (!email.Contains('@') || email.Length > 150)
+            if (!IsEmail(email))
             {
                 errors.Add((lineNo, "Geçersiz e-posta."));
                 continue;
@@ -145,6 +164,36 @@ public static class UserCsvImport
         }
 
         return new ParseResult(rows, errors.OrderBy(e => e.Line).ToList());
+    }
+
+    // E-posta biçimi: "@" içermesi yetmiyordu — "@", "a@" ve "a@@b" gibi
+    // değerler geçip hesaba yazılabiliyordu. Kural artık formdakiyle aynı
+    // ([EmailAddress]) ve boşluk içeren adres de reddedilir.
+    public static bool IsEmail(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        if (value.Length > 150) return false;
+        if (value.Any(char.IsWhiteSpace)) return false;
+        return EmailFormat.IsValid(value);
+    }
+
+    // Başlık satırında hangi ayırıcı en çok TANINAN sütun üretiyorsa o seçilir.
+    // Böylece virgülle kaydedilmiş dosya "başlık eksik" hatası vermez; içinde
+    // virgül geçen tek sütunlu bir başlık da yanlışlıkla bölünmez.
+    public static char DetectSeparator(string headerLine)
+    {
+        var best = Separator;
+        var bestScore = -1;
+        foreach (var candidate in Separators)
+        {
+            var score = MapHeaders(SplitCsvLine(headerLine, candidate)).Count;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+        return best;
     }
 
     public static bool TryParseRole(string? raw, out UserRole role)
@@ -202,7 +251,9 @@ public static class UserCsvImport
         return list;
     }
 
-    public static List<string> SplitCsvLine(string line)
+    public static List<string> SplitCsvLine(string line) => SplitCsvLine(line, Separator);
+
+    public static List<string> SplitCsvLine(string line, char separator)
     {
         var cells = new List<string>();
         var sb = new StringBuilder();
@@ -221,7 +272,7 @@ public static class UserCsvImport
                 else sb.Append(c);
             }
             else if (c == '"') inQuotes = true;
-            else if (c == Separator)
+            else if (c == separator)
             {
                 cells.Add(sb.ToString());
                 sb.Clear();

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace ServiceDesk.Services;
 
@@ -53,6 +53,8 @@ public static class WorkMinutesReportPolicy
             distinctTickets,
             rows.Sum(r => r.TotalMinutes));
 
+    // CSV ve ekran aynı biçimi kullanır: Türkçe ondalık ayırıcı (virgül).
+    // Nokta ile yazılsa Türkçe Excel hücreyi metin olarak açardı.
     public static string FormatHours(int minutes) =>
-        (minutes / 60.0).ToString("0.0", CultureInfo.InvariantCulture);
+        TicketListCsv.Number(minutes / 60.0);
 }

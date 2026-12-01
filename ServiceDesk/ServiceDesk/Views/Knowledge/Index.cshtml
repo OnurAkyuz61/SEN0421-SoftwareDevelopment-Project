@@ -30,9 +30,12 @@
     }
 </div>
 
-<form method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <input name="q" value="@ViewBag.Q" class="form-control" style="max-width:320px" placeholder="Makalelerde ara..." />
-    <select name="categoryId" class="form-select" style="max-width:220px">
+@* Süzgeç etiketleri görsel olarak gizli; placeholder etiket yerine geçmez *@
+<form method="get" class="d-flex flex-wrap gap-2 mb-3" aria-label="Bilgi bankası süzgeci">
+    <label for="f-q" class="visually-hidden">Makalelerde ara</label>
+    <input id="f-q" name="q" value="@ViewBag.Q" class="form-control" style="max-width:320px" placeholder="Makalelerde ara..." />
+    <label for="f-categoryId" class="visually-hidden">Kategori</label>
+    <select id="f-categoryId" name="categoryId" class="form-select" style="max-width:220px">
         <option value="">Tüm kategoriler</option>
         @foreach (var c in kategoriler)
         {
@@ -41,7 +44,8 @@
     </select>
     @if (Me.IsStaff)
     {
-        <select name="status" class="form-select" style="max-width:200px">
+        <label for="f-status" class="visually-hidden">Yayın durumu</label>
+        <select id="f-status" name="status" class="form-select" style="max-width:200px">
             <option value="">Tüm durumlar</option>
             @foreach (var d in Enum.GetValues<KnowledgeArticleStatus>())
             {
@@ -52,10 +56,24 @@
     <button class="btn btn-light border"><i class="bi bi-search"></i> Ara</button>
 </form>
 
+@* BOŞ DURUM (SDS-303): metin eskiden her durumda "bu aramaya uyan makale
+   yok" diyordu — hiç makale yokken de arama yapılmış gibi görünüyordu *@
+@{
+    var kbFiltreVar = !string.IsNullOrWhiteSpace(ViewBag.Q as string)
+                      || seciliKategori != null || seciliDurum != null;
+}
 @if (!Model.Any())
 {
-    <div class="panel"><div class="panel-body text-center text-muted py-5">
-        <i class="bi bi-journal-text fs-4 d-block mb-2"></i> Bu aramaya uyan makale yok
+    <div class="panel"><div class="panel-body">
+        <partial name="_EmptyState" model="@(kbFiltreVar
+            ? BosDurum.FiltreBos("makale", Url.Action("Index"))
+            : BosDurum.KayitYok("Bilgi bankası henüz boş.",
+                Me.IsStaff
+                    ? "Sık sorulan bir çözümü makaleye dönüştürün; kullanıcılar talep açmadan önce burada arar."
+                    : "Çözüm makaleleri eklendikçe burada görünür. Şimdilik talep açarak destek isteyebilirsiniz.",
+                ikon: "bi-journal-text",
+                eylemMetni: Me.IsStaff ? "Yeni makale yaz" : null,
+                eylemUrl: Me.IsStaff ? Url.Action("Edit") : null))" />
     </div></div>
 }
 else

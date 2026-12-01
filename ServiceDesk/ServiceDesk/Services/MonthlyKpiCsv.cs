@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using ServiceDesk.Models;
 
@@ -43,7 +43,7 @@ public static class MonthlyKpiCsv
         return new Row(
             startLocal.ToString("MMMM yyyy"),
             startLocal.ToString("dd.MM.yyyy"),
-            AppTime.ToLocal(k.PeriodEnd).ToString("dd.MM.yyyy"),
+            Ui.Tarih(k.PeriodEnd),
             k.Department?.Name ?? "Kurum geneli",
             N(k.TotalTickets),
             N(k.ResolvedTickets),
@@ -78,7 +78,8 @@ public static class MonthlyKpiCsv
         return sb.ToString();
     }
 
-    private static string N(int v) => v.ToString(CultureInfo.InvariantCulture);
-    private static string D(decimal v, string format = "0.0") =>
-        v.ToString(format, CultureInfo.InvariantCulture);
+    private static string N(int v) => TicketListCsv.Number(v);
+
+    // Ondalık Türkçe Excel'in beklediği virgülle yazılır (TicketListCsv.ExcelCulture)
+    private static string D(decimal v, string format = "0.0") => TicketListCsv.Number(v, format);
 }

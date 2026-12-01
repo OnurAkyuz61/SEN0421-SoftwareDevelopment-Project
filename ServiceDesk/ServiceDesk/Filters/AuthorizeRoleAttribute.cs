@@ -76,6 +76,8 @@ public class AuthorizeRoleAttribute : Attribute, IAuthorizationFilter
             tempData["Err"] = "Bu sayfaya erişim yetkiniz yok.";
         }
 
+        Persist(tempData);
+
         // Yeni role göre doğru ana sayfa (User→Portal, personel→Dashboard)
         return user.Role == UserRole.User
             ? new RedirectToActionResult("Index", "Portal", null)
@@ -88,7 +90,17 @@ public class AuthorizeRoleAttribute : Attribute, IAuthorizationFilter
             .GetRequiredService<ITempDataDictionaryFactory>()
             .GetTempData(context.HttpContext);
         tempData["Ok"] = RoleRefreshMessage(newRole);
+        Persist(tempData);
     }
+
+    // TempData'yı ELLE yazar.
+    //
+    // MVC'nin TempData'yı kaydeden süzgeci (SaveTempDataFilter) bir kaynak /
+    // sonuç süzgecidir; YETKİ süzgeci isteği kısa devre yaptığında o hiç
+    // çalışmaz. Bu yüzden burada yazılan mesaj kaydedilmiyor, kullanıcı
+    // yetkisiz sayfadan kendi ana sayfasına sessizce atılıyordu ("tıkladım,
+    // hiçbir şey olmadı"). Save() mesajı hemen sağlayıcıya yazar.
+    protected static void Persist(ITempDataDictionary tempData) => tempData.Save();
 
     protected static string RoleRefreshMessage(UserRole role) =>
         $"Rolünüz {Ui.RoleText(role)} olarak güncellendi; oturum yetkileriniz yenilendi.";

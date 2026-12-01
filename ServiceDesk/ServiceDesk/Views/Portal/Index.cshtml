@@ -1,7 +1,11 @@
-@model List<Ticket>
+﻿@model List<Ticket>
 @{
     ViewData["Title"] = "Taleplerim";
-    var open = Model.Count(t => TicketWorkflow.IsOpen(t.Status));
+    // Sayaçlar TÜM talepler üzerinden sunucuda hesaplanır; bu sayfada
+    // yalnızca ilgili sayfanın satırları var (PortalController.Index)
+    var toplam = (int)ViewBag.Toplam;
+    var open = (int)ViewBag.Acik;
+    var pager = (PagerInfo)ViewBag.Pager;
     var openTicket = Context.Request.Query["open"].ToString();
     var showSurvey = Context.Request.Query["survey"] == "1";
 }
@@ -15,9 +19,9 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-4"><div class="stat"><div class="label">Toplam</div><div class="value">@Model.Count</div></div></div>
+    <div class="col-4"><div class="stat"><div class="label">Toplam</div><div class="value">@toplam</div></div></div>
     <div class="col-4"><div class="stat"><div class="label">Açık</div><div class="value">@open</div></div></div>
-    <div class="col-4"><div class="stat"><div class="label">Çözülen</div><div class="value">@(Model.Count - open)</div></div></div>
+    <div class="col-4"><div class="stat"><div class="label">Çözülen</div><div class="value">@(toplam - open)</div></div></div>
 </div>
 
 <div class="panel">
@@ -26,13 +30,19 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>No</th><th>Konu</th><th>Kategori</th><th>Durum</th><th>Tarih</th></tr></thead>
+            <caption class="visually-hidden">Taleplerim</caption>
+            <thead><tr><th scope="col">No</th><th scope="col">Konu</th><th scope="col">Kategori</th><th scope="col">Durum</th><th scope="col">Tarih</th></tr></thead>
             <tbody>
+                @* BOŞ DURUM (SDS-303): hiç talebi olmayan kullanıcı ile
+                   sayfası boş kalan kullanıcı aynı metni görmemeli *@
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="5" class="text-center text-muted py-5">
-                        Henüz talep yok. <a asp-action="Create">İlk talebinizi oluşturun</a>
-                    </td></tr>
+                    <partial name="_EmptyState" model="@(toplam == 0
+                        ? BosDurum.KayitYok("Henüz talebiniz yok.",
+                            "Bir arıza ya da isteğiniz olduğunda talep açın; durumunu buradan izlersiniz.",
+                            ikon: "bi-inbox",
+                            eylemMetni: "Yeni talep oluştur", eylemUrl: Url.Action("Create"), colSpan: 5)
+                        : BosDurum.FiltreBos("talep", Url.Action("Index"), colSpan: 5))" />
                 }
                 @foreach (var t in Model)
                 {
@@ -47,12 +57,13 @@
                         </td>
                         <td>@Ui.CategoryText(t.Category)</td>
                         <td><span class="tag @Ui.StatusTag(t.Status)">@Ui.StatusText(t.Status)</span></td>
-                        <td class="text-muted">@AppTime.ToLocal(t.CreatedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="text-muted">@Ui.Tarih(t.CreatedAt)</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+    <partial name="_Pager" model="pager" />
 </div>
 
 @* Talep detay popup *@
@@ -62,7 +73,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="ticketModalTitle">Talep detayı</h5>
                 <div class="d-flex align-items-center gap-2 ms-auto me-2">
-                    <a href="#" id="ticketFullLink" class="btn btn-sm btn-light border d-none d-sm-inline-flex" title="Tam sayfa">
+                    <a href="#" id="ticketFullLink" class="btn btn-sm btn-light border d-none d-sm-inline-flex" title="Tam sayfa" aria-label="Talebi tam sayfa aç">
                         <i class="bi bi-box-arrow-up-right"></i>
                     </a>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>

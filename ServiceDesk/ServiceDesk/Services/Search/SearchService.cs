@@ -44,8 +44,26 @@ public class SearchService
 
     private AppUser? Me => _current.User;
 
+    // Metinde skora girebilecek en az bir kelime var mı.
+    //
+    // Bu kontrol ŞART: "%%", "--", "..." gibi noktalama ya da yalnızca durak
+    // kelimeden oluşan ("ve ile bir") bir sorgu uzunluk eşiğini geçiyor ama
+    // SearchRanking kelime bulamadığı için skor kuramıyor; o durumda sorgu
+    // SÜZÜLMEDEN dönüyordu. Sonuç: kullanıcı anlamsız bir aramaya karşılık
+    // bütün talep ve makale listesini "arama sonucu" olarak alıyordu (yetki
+    // kapsamı yine uygulanıyordu, ama sonuçlar aramayla ilgisizdi ve
+    // sayfalanmadığı için en pahalı sorgu da buydu).
+    public static bool HasRankableWords(string? query) => SearchTerms.Words(query).Count > 0;
+
+    // Arama metni anlamlı mı: en az MinQueryLength karakter ve ya skorlanacak
+    // bir kelime ya da bir talep numarası taşıyor.
+    //
+    // Numara ayrı tutuluyor çünkü "#7" ya da "42" tek başına kelime sayılmaz
+    // (tek karakterli parçalar skora girmez) ama geçerli bir aramadır:
+    // kullanıcı o talebe gitmek ister.
     public static bool IsSearchable(string? query) =>
-        SearchTerms.Normalize(query).Length >= MinQueryLength;
+        SearchTerms.Normalize(query).Length >= MinQueryLength
+        && (HasRankableWords(query) || SearchTerms.ParseTicketReference(query) != null);
 
     // ───── Bilgi bankası ─────────────────────────────────────────────────
 
@@ -99,7 +117,9 @@ public class SearchService
     // Başlık yazılırken gösterilen ilk N makale önerisi
     public async Task<List<ArticleHit>> SuggestArticlesAsync(string? query, int take = DefaultSuggestions)
     {
-        if (!IsSearchable(query)) return new List<ArticleHit>();
+        // Önerinin dayanağı yalnızca kelimelerdir: talep numarası yazan kişi
+        // makale önerisi beklemiyor
+        if (!HasRankableWords(query)) return new List<ArticleHit>();
 
         return await PublishedArticles(query)
             .Take(Math.Clamp(take, 1, MaxSuggestions))
@@ -213,6 +233,14 @@ public class SearchService
             return new GlobalHits(normalized, null, new(), 0, new(), 0);
 
         var numberMatch = await FindByNumberAsync(query);
+
+        // Yalnızca numara yazıldı ("#42"): skorlanacak kelime yok, bu yüzden
+        // gruplar BOŞ döner. Aksi halde Tickets(query) / Articles(query)
+        // süzgeç kuramaz ve kullanıcı bütün listeyi "sonuç" olarak alırdı.
+        if (!HasRankableWords(query))
+            return new GlobalHits(normalized,
+                numberMatch == null ? null : ToHit(numberMatch),
+                new(), 0, new(), 0);
 
         var ticketQuery = Tickets(query);
         // Numara eşleşmesi zaten ayrı gösteriliyor: listede tekrar etmesin

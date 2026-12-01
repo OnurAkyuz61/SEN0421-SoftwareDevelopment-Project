@@ -27,7 +27,8 @@
 <div class="panel">
     <div class="table-responsive">
         <table class="table table-sm mb-0">
-            <thead><tr><th>Kanal</th><th>Alıcı</th><th>Konu</th><th>Deneme</th><th>Durum</th><th>Sonraki deneme</th><th></th></tr></thead>
+            <caption class="visually-hidden">E-posta ve SMS kuyruğu</caption>
+            <thead><tr><th scope="col">Kanal</th><th scope="col">Alıcı</th><th scope="col">Konu</th><th scope="col">Deneme</th><th scope="col">Durum</th><th scope="col">Sonraki deneme</th><th scope="col"></th></tr></thead>
             <tbody>
                 @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Kayıt yok</td></tr> }
                 @foreach (var n in Model)
@@ -37,7 +38,7 @@
                         <td>@(n.Recipient?.FullName ?? "-")</td>
                         <td>
                             <div>@n.Title</div>
-                            <div class="small text-muted">@NotificationService.TypeText(n.Type) · @AppTime.ToLocal(n.CreatedAt).ToString("dd.MM.yyyy HH:mm")</div>
+                            <div class="small text-muted">@NotificationService.TypeText(n.Type) · @Ui.TarihSaat(n.CreatedAt)</div>
                         </td>
                         <td>@n.AttemptCount</td>
                         <td>
@@ -47,7 +48,7 @@
                             else { <span class="tag tag-blue">bekliyor</span> }
                             @if (!string.IsNullOrEmpty(n.SendError)) { <div class="small text-danger">@n.SendError</div> }
                         </td>
-                        <td class="small text-muted">@(AppTime.ToLocal(n.NextAttemptAt)?.ToString("dd.MM HH:mm:ss") ?? "-")</td>
+                        <td class="small text-muted">@Ui.KisaSaniyeli(n.NextAttemptAt)</td>
                         <td class="text-end">
                             @if (!n.IsSent)
                             {

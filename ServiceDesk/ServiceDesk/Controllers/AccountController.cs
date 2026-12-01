@@ -481,11 +481,11 @@ public class AccountController : Controller
 
         var phone = PhoneRules.Normalize(vm.PhoneNumber);
         if (phone == null)
-            ModelState.AddModelError(nameof(vm.PhoneNumber), "Telefon girin");
+            ModelState.AddModelError(nameof(vm.PhoneNumber), Dogrulama.Telefon);
         else if (PhoneRules.Validate(phone) is { } phoneError)
             ModelState.AddModelError(nameof(vm.PhoneNumber), phoneError);
         else if (await _db.Users.AnyAsync(u => u.PhoneNumber == phone))
-            ModelState.AddModelError(nameof(vm.PhoneNumber), "Bu telefon numarası başka bir hesapta kayıtlı");
+            ModelState.AddModelError(nameof(vm.PhoneNumber), "Bu telefon numarası başka bir hesapta kayıtlı. Farklı bir numara girin.");
 
         if (await _db.Users.AnyAsync(u => u.Email == invite.Email))
         {

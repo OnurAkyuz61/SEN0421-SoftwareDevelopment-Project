@@ -23,12 +23,21 @@
          data-login-url="@Url.Action("Login", "Account", new { reason = "timeout" })">
         <div class="modal-dialog modal-dialog-centered" style="max-width:380px">
             <div class="modal-content text-center p-4">
-                <div class="session-ring"><i class="bi bi-hourglass-split"></i></div>
+                <div class="session-ring"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
                 <h2 class="h5 fw-bold mb-1" id="sessionModalTitle">Oturumunuz kapanmak üzere</h2>
-                <p class="text-muted small mb-3">Güvenliğiniz için uzun süre işlem yapılmayan oturumlar otomatik kapatılır.</p>
-                <div class="session-count mb-3" data-session-count>2:00</div>
+                @* Kullanıcı NE OLACAĞINI ve NE YAPACAĞINI okumalı: süre dolunca
+                   giriş ekranına dönülür ve ekrandaki doldurulmuş form kaybolur
+                   (SDS-303). Sayaç ekran okuyucuya da anlamlı gelsin diye
+                   etiketlendi. *@
+                <p class="text-muted small mb-3">
+                    Güvenliğiniz için uzun süre işlem yapılmayan oturumlar otomatik kapatılır.
+                    Süre dolarsa giriş ekranına dönersiniz ve <strong>ekrandaki doldurulmamış form kaybolur</strong>.
+                </p>
+                <div class="small text-muted" id="sessionCountLabel">Kalan süre</div>
+                <div class="session-count mb-3" data-session-count role="timer"
+                     aria-labelledby="sessionCountLabel">2:00</div>
                 <div class="d-grid gap-2">
-                    <button type="button" class="btn btn-primary" data-session-extend><i class="bi bi-arrow-repeat me-1"></i> Oturumu sürdür</button>
+                    <button type="button" class="btn btn-primary" data-session-extend><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Oturumu sürdür</button>
                     <form asp-controller="Account" asp-action="Logout" method="post" class="d-grid">
                         <button type="submit" class="btn btn-outline-secondary">Çıkış yap</button>
                     </form>

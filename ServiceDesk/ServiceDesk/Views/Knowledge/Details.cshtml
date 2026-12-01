@@ -40,7 +40,7 @@
         <div class="fw-semibold mb-1"><i class="bi bi-x-circle"></i> Makale reddedildi</div>
         <div style="white-space:pre-line">@Model.RejectionNote</div>
         <div class="small text-muted mt-1">
-            @(Model.ApprovedBy?.FullName ?? "-") · @AppTime.ToLocal(Model.ApprovedAt)?.ToString("dd.MM.yyyy HH:mm")
+            @(Model.ApprovedBy?.FullName ?? "-") · @Ui.TarihSaat(Model.ApprovedAt)
         </div>
     </div>
 }
@@ -108,7 +108,7 @@
                 <div class="small text-muted mb-3">
                     <i class="bi bi-send"></i>
                     @(Model.SubmittedBy?.FullName ?? "-") tarafından
-                    @AppTime.ToLocal(Model.SubmittedAt)?.ToString("dd.MM.yyyy HH:mm") tarihinde onaya gönderildi.
+                    @Ui.TarihSaat(Model.SubmittedAt) tarihinde onaya gönderildi.
                 </div>
             }
 
@@ -156,13 +156,14 @@
     <div class="panel mt-3">
         <div class="panel-head">Sürüm geçmişi (@surumler.Count)</div>
         <table class="table table-sm mb-0 align-middle">
+            <caption class="visually-hidden">Makalenin sürüm geçmişi</caption>
             <thead>
                 <tr>
-                    <th style="width:70px">Sürüm</th>
-                    <th>Başlık</th>
-                    <th style="width:160px">Kaydeden</th>
-                    <th style="width:140px">Tarih</th>
-                    <th style="width:200px"></th>
+                    <th scope="col" style="width:70px">Sürüm</th>
+                    <th scope="col">Başlık</th>
+                    <th scope="col" style="width:160px">Kaydeden</th>
+                    <th scope="col" style="width:140px">Tarih</th>
+                    <th scope="col" style="width:200px"></th>
                 </tr>
             </thead>
             <tbody>
@@ -177,7 +178,7 @@
                             @if (!string.IsNullOrWhiteSpace(r.Note)) { <div class="small text-muted">@r.Note</div> }
                         </td>
                         <td class="small">@(r.CreatedBy?.FullName ?? "-")</td>
-                        <td class="small text-muted">@AppTime.ToLocal(r.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="small text-muted">@Ui.TarihSaat(r.CreatedAt)</td>
                         <td class="text-end">
                             <a class="btn btn-light border btn-sm" asp-action="Revision"
                                asp-route-id="@Model.Id" asp-route-revisionId="@r.Id">
@@ -203,15 +204,15 @@
 }
 
 <div class="small text-muted mt-3">
-    @(Model.Author?.FullName ?? "-") · @AppTime.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy")
-    @if (Model.UpdatedAt != null) { <text> · güncellendi @AppTime.ToLocal(Model.UpdatedAt)?.ToString("dd.MM.yyyy")</text> }
+    @(Model.Author?.FullName ?? "-") · @Ui.Tarih(Model.CreatedAt)
+    @if (Model.UpdatedAt != null) { <text> · güncellendi @Ui.Tarih(Model.UpdatedAt)</text> }
     @if (Model.Status == KnowledgeArticleStatus.Published && Model.ApprovedAt != null)
     {
-        <text> · onaylayan @(Model.ApprovedBy?.FullName ?? "-"), @AppTime.ToLocal(Model.ApprovedAt)?.ToString("dd.MM.yyyy")</text>
+        <text> · onaylayan @(Model.ApprovedBy?.FullName ?? "-"), @Ui.Tarih(Model.ApprovedAt)</text>
     }
     · @Model.UsedCount talepte kullanıldı
     @if (Model.LastUsedAt != null)
     {
-        <text> (son: @AppTime.ToLocal(Model.LastUsedAt)?.ToString("dd.MM.yyyy"))</text>
+        <text> (son: @Ui.Tarih(Model.LastUsedAt))</text>
     }
 </div>

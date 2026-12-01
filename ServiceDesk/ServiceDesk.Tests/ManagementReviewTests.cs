@@ -1,4 +1,4 @@
-using ServiceDesk.Models;
+﻿using ServiceDesk.Models;
 using ServiceDesk.Services;
 
 namespace ServiceDesk.Tests;
@@ -276,12 +276,21 @@ public class ManagementReviewTests
 
         // KPI satırları önceki dönemi ve değişimi taşır
         var sla = rows.First(r => r.Section == "KPI" && r.Metric.StartsWith("SLA uyumu"));
-        Assert.Equal("90.0", sla.Value);
-        Assert.Equal("80.0", sla.Previous);
-        Assert.Equal("10.0", sla.Change);
+        Assert.Equal("90,0", sla.Value);
+        Assert.Equal("80,0", sla.Previous);
+        Assert.Equal("10,0", sla.Change);
 
-        // Sayılar kültürden bağımsız (nokta ondalık): Excel'de ; ayırıcıyla okunur
-        Assert.All(rows, r => Assert.DoesNotContain(",", r.Value));
+        // ONDALIK AYIRICI (SDS-265): dosya Türkçe Excel için üretiliyor.
+        // Türkçe yerel ayarda alan ayırıcı ";" ile ondalık ayırıcı ","
+        // birlikte gelir: ";" ile bölünen bir dosyada hücre "90.0" yazarsa
+        // Excel noktayı BİNLİK ayırıcı sanar, hücreyi sayı olarak okumaz ve
+        // metin bırakır. Bu yüzden ondalık virgülle yazılır.
+        //
+        // Virgülün kolonu bölme riski yok: ayırıcı ";". Gerçek kural, hiçbir
+        // değerin AYIRICIYI içermemesi (ya da tırnaklanması) — onu kontrol
+        // ediyoruz.
+        Assert.All(rows, r => Assert.DoesNotContain(";", r.Value));
+        Assert.Contains(rows, r => r.Value.Contains(","));
     }
 
     [Fact]

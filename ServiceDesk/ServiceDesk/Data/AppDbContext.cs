@@ -605,12 +605,30 @@ public class AppDbContext : DbContext
           .HasForeignKey(t => t.AssigneeId)
           .OnDelete(DeleteBehavior.Restrict);
 
-        // Listeleme ve SLA taramalarının üzerinden geçtiği kolonlar
+        // ───── Listeleme ve SLA taramalarının üzerinden geçtiği kolonlar ─────
+        //
+        // İndeksler tek tek kolona değil, liste ekranlarının GERÇEK
+        // "filtre + sıralama" ikilisine göre kuruldu (SDS-355). Her Ticket
+        // sorgusunun üstünde global soft-delete süzgeci (!IsDeleted) var; bu
+        // yüzden sıralama indekslerinin ilk kolonu IsDeleted.
         mb.Entity<Ticket>().HasIndex(t => t.AssigneeId);
-        mb.Entity<Ticket>().HasIndex(t => t.Status);
         mb.Entity<Ticket>().HasIndex(t => new { t.Status, t.SlaDueAt });   // süresi geçen açık talepler
         mb.Entity<Ticket>().HasIndex(t => t.ApprovalStatus);
-        mb.Entity<Ticket>().HasIndex(t => t.CreatedAt);
+
+        // /Tickets ve /Tickets/Archived: arşivlenmemiş talepler, en yeni üstte
+        mb.Entity<Ticket>().HasIndex(t => new { t.IsDeleted, t.CreatedAt });
+
+        // /Tickets?status=...: duruma göre süzüp tarihe göre sıralama
+        mb.Entity<Ticket>().HasIndex(t => new { t.Status, t.CreatedAt });
+
+        // /Portal: kullanıcının kendi talepleri, en yeni üstte. Tek kullanıcıya
+        // ait talep sayısı yüksek olabildiği için (yük denemesinde 1000) bu
+        // indeks olmadan sayfa tabloyu tarayıp sıralıyordu.
+        mb.Entity<Ticket>().HasIndex(t => new { t.RequesterId, t.CreatedAt });
+
+        // Tek kolonluk Status ve CreatedAt indeksleri KALDIRILDI: ikisi de
+        // yukarıdaki bileşiklerin ilk kolonu olduğu için aynı aramalara
+        // hizmet ediyorlar. Fazlası yalnızca yazma maliyeti olurdu.
 
         // Artık önceliğe birden fazla politika bağlanabilir (tür bazlı, sürümlü),
         // bu yüzden benzersiz değil

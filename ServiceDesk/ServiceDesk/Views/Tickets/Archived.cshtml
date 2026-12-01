@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Arşivlenmiş talepler";
     var pager = (PagerInfo)ViewBag.Pager;
+    // Arşivde arama yapıldıysa boş sonuç "arşiv boş" demek değildir (SDS-303)
+    var filtreVar = !string.IsNullOrWhiteSpace(ViewBag.Q as string);
 }
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -18,11 +20,11 @@
 <form method="get" class="panel panel-body mb-3">
     <div class="d-flex flex-wrap gap-2 align-items-end">
         <div class="flex-grow-1" style="min-width:220px">
-            <label class="form-label small text-muted mb-1">Ara</label>
-            <input name="q" value="@ViewBag.Q" class="form-control" placeholder="No, konu, talep eden, arşiv nedeni" />
+            <label for="f-q" class="form-label small text-muted mb-1">Ara</label>
+            <input id="f-q" name="q" value="@ViewBag.Q" class="form-control" placeholder="No, konu, talep eden, arşiv nedeni" />
         </div>
         <button class="btn btn-primary"><i class="bi bi-search"></i> Ara</button>
-        <a asp-action="Archived" class="btn btn-light border" title="Temizle"><i class="bi bi-x-lg"></i></a>
+        <a asp-action="Archived" class="btn btn-light border" title="Temizle" aria-label="Filtreleri temizle"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
     </div>
 </form>
 
@@ -35,17 +37,24 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
+            <caption class="visually-hidden">Arşivlenmiş talepler</caption>
             <thead>
                 <tr>
-                    <th>No</th><th>Konu</th><th>Durum</th>
-                    <th>Arşivleyen</th><th>Neden</th><th class="text-end">Tarih</th>
-                    @if (Me.Role == UserRole.Admin) { <th></th> }
+                    <th scope="col">No</th><th scope="col">Konu</th><th scope="col">Durum</th>
+                    <th scope="col">Arşivleyen</th><th scope="col">Neden</th><th scope="col" class="text-end">Tarih</th>
+                    @if (Me.Role == UserRole.Admin) { <th scope="col"></th> }
                 </tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-5">Arşivlenmiş talep bulunamadı</td></tr>
+                    <partial name="_EmptyState" model="@(filtreVar
+                        ? BosDurum.FiltreBos("arşivlenmiş talep", Url.Action("Archived"), colSpan: 7)
+                        : BosDurum.KayitYok("Arşivde talep yok.",
+                            "Arşivlenen talepler burada durur; listeden silinmez.",
+                            ikon: "bi-archive",
+                            eylemMetni: "Aktif taleplere dön", eylemUrl: Url.Action("Index"),
+                            eylemIkon: "bi-arrow-left", colSpan: 7))" />
                 }
                 @foreach (var t in Model)
                 {
@@ -59,7 +68,7 @@
                         <td class="small">@(t.DeletedBy?.FullName ?? "-")</td>
                         <td class="small text-muted" style="max-width:280px">@(t.DeleteReason ?? "-")</td>
                         <td class="text-end small text-muted text-nowrap">
-                            @(t.DeletedAt == null ? "-" : AppTime.ToLocal(t.DeletedAt.Value).ToString("dd.MM.yyyy HH:mm"))
+                            @(t.DeletedAt == null ? "-" : Ui.TarihSaat(t.DeletedAt.Value))
                         </td>
                         @if (Me.Role == UserRole.Admin)
                         {

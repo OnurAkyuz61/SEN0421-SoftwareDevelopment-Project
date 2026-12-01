@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using ServiceDesk.Services.Search;
 
+using ServiceDesk.Models;
 namespace ServiceDesk.Services.Chatbot;
 
 // Modele bağlam olarak verilen makale (RAG)
@@ -136,7 +137,7 @@ public static class ChatbotPrompt
     public static string SlaText(TicketLine t) =>
         !t.IsOpen ? "kapandı"
         : t.IsSlaBreached ? "süre aşıldı"
-        : "hedef " + AppTime.ToLocal(t.SlaDueAt).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
+        : "hedef " + Ui.TarihSaat(t.SlaDueAt);
 
     // "Talebim ne durumda?" türü sorular bilgi bankası yerine kullanıcının
     // kendi talepleriyle cevaplanır

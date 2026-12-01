@@ -16,7 +16,7 @@
             <div class="fw-semibold">@Ui.TicketNo(Model) · @Model.Title</div>
             <div class="small text-muted">
                 @Ui.CategoryText(Model.Category) · Ekip: @(Model.AssignedTeam?.Name ?? "-")
-                · SLA: @AppTime.ToLocal(Model.SlaDueAt).ToString("dd.MM.yyyy HH:mm")
+                · SLA: @Ui.TarihSaat(Model.SlaDueAt)
             </div>
         </div>
         <span class="tag @Ui.PriorityTag(Model.Priority)">@Ui.PriorityText(Model.Priority)</span>
@@ -31,8 +31,9 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
+            <caption class="visually-hidden">Atama yapılabilecek personel</caption>
             <thead>
-                <tr><th>Ad Soyad</th><th>Rol</th><th>Ekip</th><th>Açık talep</th><th></th></tr>
+                <tr><th scope="col">Ad Soyad</th><th scope="col">Rol</th><th scope="col">Ekip</th><th scope="col">Açık talep</th><th scope="col"></th></tr>
             </thead>
             <tbody>
                 @if (!staff.Any())

@@ -82,7 +82,9 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label fw-semibold">Ekler</label>
+                @* Yükleme alanının grup başlığı: kendi <label>'ı _UploadField içinde,
+                   bu yüzden burada label değil başlık kullanılıyor *@
+                <div class="form-label fw-semibold">Ekler</div>
                 <partial name="_UploadField" model="UploadKind.Ticket" />
             </div>
         </div>
@@ -137,6 +139,18 @@
                 if (svc && svc.value) return; // hizmet seçiliyken kategori elle değişmesin diye önceliği hizmetten bırak
                 applyCategoryDefault();
             });
+
+            // Form AÇILIRKEN de uygulanır: Destek Asistanı'nın doldurduğu
+            // taslakta (Create?fromChatbot=true) ya da doğrulama hatasından
+            // sonra yeniden gösterilen formda kategori hazır seçili gelir,
+            // "change" olayı hiç tetiklenmez ve varsayılan öncelik
+            // uygulanmazdı. Kullanıcının kendi seçtiği öncelik geri
+            // gelmişse (model dolu) ezilmemesi için yalnızca formun kendi
+            // varsayılanındayken uygulanır.
+            if (pri.value === '@(((int)Priority.Medium).ToString())') {
+                if (svc && svc.value) applyServiceItem();
+                else if (cat.value) applyCategoryDefault();
+            }
         })();
     </script>
 }

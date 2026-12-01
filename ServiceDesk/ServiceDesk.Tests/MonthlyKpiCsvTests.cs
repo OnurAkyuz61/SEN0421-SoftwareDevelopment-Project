@@ -1,4 +1,4 @@
-using ServiceDesk.Models;
+﻿using ServiceDesk.Models;
 using ServiceDesk.Services;
 
 namespace ServiceDesk.Tests;
@@ -33,8 +33,12 @@ public class MonthlyKpiCsvTests
         Assert.StartsWith("Dönem;Başlangıç;Bitiş;Birim", csv);
         Assert.Contains("Kurum geneli", csv);
         Assert.Contains("10", csv);
-        Assert.Contains("4.25", csv);
-        Assert.Contains("90.0", csv);
+        // Ondalık Türkçe Excel'in beklediği virgülle yazılır; alan ayırıcı ";"
+        // olduğu için virgül kolonu bölmez. Nokta ile yazılsa hücre metin
+        // olarak açılır ve toplama / grafik çalışmazdı.
+        Assert.Contains("4,25", csv);
+        Assert.Contains("90,0", csv);
+        Assert.DoesNotContain("4.25", csv);
     }
 
     [Fact]

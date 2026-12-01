@@ -12,12 +12,17 @@
     <a asp-controller="Users" asp-action="LoginAttempts" class="btn btn-sm btn-outline-secondary"><i class="bi bi-door-open"></i> Giriş denemeleri</a>
 </div>
 
-<form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <select name="action" class="form-select form-select-sm" style="max-width:240px">
+@* Süzgeç alanlarının etiketleri GÖRSEL olarak gizli (.visually-hidden):
+   ekranda yer kaplamıyor ama ekran okuyucu alanın ne olduğunu söylüyor.
+   Placeholder etiket yerine geçmez (SDS-300). *@
+<form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="Denetim kaydı süzgeci">
+    <label for="f-action" class="visually-hidden">Olay türü</label>
+    <select id="f-action" name="action" class="form-select form-select-sm" style="max-width:240px">
         <option value="">Tüm olaylar</option>
         @foreach (var a in Enum.GetValues<AuditAction>()) { <option value="@a" selected="@(action == a)">@Ui.AuditActionText(a)</option> }
     </select>
-    <input name="q" value="@ViewBag.Q" class="form-control form-control-sm" style="max-width:260px" placeholder="E-posta, IP, ayrıntı" />
+    <label for="f-q" class="visually-hidden">E-posta, IP veya ayrıntı içinde ara</label>
+    <input id="f-q" name="q" value="@ViewBag.Q" class="form-control form-control-sm" style="max-width:260px" placeholder="E-posta, IP, ayrıntı" />
     <div class="form-check mb-0">
         <input class="form-check-input" type="checkbox" name="criticalOnly" value="true" id="crit" checked="@criticalOnly" />
         <label class="form-check-label small" for="crit">Yalnızca kritik</label>
@@ -28,7 +33,8 @@
 <div class="panel">
     <div class="table-responsive">
         <table class="table table-sm mb-0">
-            <thead><tr><th>Zaman</th><th>Olay</th><th>Kullanıcı</th><th>Ayrıntı</th><th>IP</th></tr></thead>
+            <caption class="visually-hidden">Denetim kaydı olayları</caption>
+            <thead><tr><th scope="col">Zaman</th><th scope="col">Olay</th><th scope="col">Kullanıcı</th><th scope="col">Ayrıntı</th><th scope="col">IP</th></tr></thead>
             <tbody>
                 @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Kayıt yok</td></tr> }
                 @foreach (var a in Model)
@@ -36,7 +42,7 @@
                     var danger = a.Action is AuditAction.OtpFailed or AuditAction.OtpAttemptsExceeded or AuditAction.AccountLocked or AuditAction.OtpDeliveryFailed or AuditAction.RateLimited;
                     var critical = AdminCriticalAudit.IsCritical(a.Action);
                     <tr>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(a.CreatedAt).ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td class="small text-muted text-nowrap">@Ui.TarihSaatSaniye(a.CreatedAt)</td>
                         <td><span class="tag @(danger ? "tag-red" : critical ? "tag-amber" : "tag-gray")">@Ui.AuditActionText(a.Action)</span></td>
                         <td class="small">@(a.User?.FullName ?? a.Email ?? "-")</td>
                         <td class="small">
