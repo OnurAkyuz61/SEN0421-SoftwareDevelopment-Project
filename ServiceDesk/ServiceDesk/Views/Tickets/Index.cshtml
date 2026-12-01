@@ -4,6 +4,15 @@
     // CSV en fazla TicketListCsv.MaxRows satır indirir. Sayfalama zaten
     // toplam kaydı saydığı için ek sorgu olmadan uyarabiliyoruz.
     var csvKesilir = ((PagerInfo)ViewBag.Pager).TotalCount > TicketListCsv.MaxRows;
+
+    // BOŞ DURUM (SDS-303): "hiç talep yok" ile "filtreye uyan yok" ayrı
+    // metinler. Filtre uygulanmış mı: süzgeç alanlarından biri doluysa.
+    var filtreVar = !string.IsNullOrWhiteSpace(ViewBag.Q as string)
+                    || ViewBag.Status != null || ViewBag.Priority != null
+                    || ViewBag.Type != null || ViewBag.CategoryId != null
+                    || !string.IsNullOrWhiteSpace(ViewBag.From as string)
+                    || !string.IsNullOrWhiteSpace(ViewBag.To as string)
+                    || !string.IsNullOrWhiteSpace(ViewBag.Tag as string);
 }
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -105,7 +114,11 @@
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-5">Kayıt bulunamadı</td></tr>
+                    <partial name="_EmptyState" model="@(filtreVar
+                        ? BosDurum.FiltreBos("talep", Url.Action("Index"), colSpan: 7)
+                        : BosDurum.KayitYok("Henüz açılmış talep yok.",
+                            "Kullanıcılar portaldan talep açtıkça liste burada dolar.",
+                            ikon: "bi-inbox", colSpan: 7))" />
                 }
                 @foreach (var t in Model)
                 {
@@ -129,7 +142,7 @@
                         </td>
                         <td class="text-nowrap">
                             @if (t.IsSlaBreached) { <span class="tag tag-red"><i class="bi bi-exclamation-triangle"></i> İhlal@(t.IsEscalated ? " · Eskale" : "")</span> }
-                            else { <span class="small text-muted">@AppTime.ToLocal(t.SlaDueAt).ToString("dd.MM HH:mm")</span> }
+                            else { <span class="small text-muted">@Ui.KisaTarihSaat(t.SlaDueAt)</span> }
                         </td>
                     </tr>
                 }

@@ -228,7 +228,7 @@ public class DashboardController : Controller
         snaps = snaps.OrderBy(k => k.PeriodStart).ToList();
 
         var csv = MonthlyKpiCsv.Build(snaps.Select(MonthlyKpiCsv.From));
-        var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd");
+        var stamp = Ui.DosyaGunu(AppTime.UtcNow);
         var scope = departmentId == null ? "kurum" : $"birim-{departmentId}";
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"kpi-aylik-{scope}-{stamp}.csv");

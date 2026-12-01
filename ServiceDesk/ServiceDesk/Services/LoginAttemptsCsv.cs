@@ -22,7 +22,7 @@ public static class LoginAttemptsCsv
         string UserName);
 
     public static Row From(LoginAttempt a) => new(
-        AppTime.ToLocal(a.AttemptedAt).ToString("dd.MM.yyyy HH:mm:ss"),
+        Ui.TarihSaatSaniye(a.AttemptedAt),
         a.Email,
         Ui.LoginResultText(a.Result),
         a.IpAddress ?? "",

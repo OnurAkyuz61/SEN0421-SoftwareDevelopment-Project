@@ -5,18 +5,18 @@ namespace ServiceDesk.Models;
 
 public class ProfileVm
 {
-    [Required(ErrorMessage = "Adınızı girin")]
-    [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir")]
+    [Required(ErrorMessage = Dogrulama.Ad)]
+    [StringLength(50)]
     [Display(Name = "Ad")]
     public string FirstName { get; set; } = "";
 
-    [Required(ErrorMessage = "Soyadınızı girin")]
-    [StringLength(50, ErrorMessage = "Soyad en fazla 50 karakter olabilir")]
+    [Required(ErrorMessage = Dogrulama.Soyad)]
+    [StringLength(50)]
     [Display(Name = "Soyad")]
     public string LastName { get; set; } = "";
 
-    [StringLength(20, ErrorMessage = "Telefon en fazla 20 karakter olabilir")]
-    [Phone(ErrorMessage = "Geçerli bir telefon numarası girin")]
+    [StringLength(20)]
+    [Phone(ErrorMessage = Dogrulama.TelefonBicimi)]
     [Display(Name = "Telefon")]
     public string? PhoneNumber { get; set; }
 
@@ -27,18 +27,18 @@ public class ProfileVm
 
 public class ChangePasswordVm
 {
-    [Required(ErrorMessage = "Mevcut şifrenizi girin"), DataType(DataType.Password)]
+    [Required(ErrorMessage = Dogrulama.MevcutSifre), DataType(DataType.Password)]
     [Display(Name = "Mevcut şifre")]
     public string CurrentPassword { get; set; } = "";
 
-    [Required(ErrorMessage = "Yeni şifrenizi girin"), DataType(DataType.Password)]
+    [Required(ErrorMessage = Dogrulama.YeniSifre), DataType(DataType.Password)]
     [StringLength(PasswordRules.MaxLength)]
     [StrongPassword]
     [Display(Name = "Yeni şifre")]
     public string NewPassword { get; set; } = "";
 
-    [Required(ErrorMessage = "Şifreyi tekrar girin"), DataType(DataType.Password)]
-    [Compare(nameof(NewPassword), ErrorMessage = "Şifreler eşleşmiyor")]
+    [Required(ErrorMessage = Dogrulama.SifreTekrari), DataType(DataType.Password)]
+    [Compare(nameof(NewPassword), ErrorMessage = Dogrulama.SifrelerAyniOlmali)]
     [Display(Name = "Şifre tekrar")]
     public string ConfirmPassword { get; set; } = "";
 }

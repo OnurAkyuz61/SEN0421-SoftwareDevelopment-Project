@@ -44,11 +44,25 @@
         @if (pager.TotalCount > 0) { <span class="text-muted small fw-normal">· @pager.FromItem–@pager.ToItem gösteriliyor</span> }
     </div>
 
+    @* BOŞ DURUM (SDS-303): "okunmamış" süzgeci açıkken liste boşsa bu bir
+       FİLTRE sonucudur — kullanıcı tüm bildirimlere dönebilmeli *@
     @if (!Model.Any())
     {
-        <div class="panel-body text-center text-muted py-5">
-            <i class="bi bi-check-circle fs-4 d-block mb-2"></i>
-            @(unreadOnly ? "Okunmamış bildirim yok" : "Henüz bildirim yok")
+        <div class="panel-body">
+            <partial name="_EmptyState" model="@(unreadOnly
+                ? new BosDurum
+                  {
+                      Tur = BosDurumTuru.FiltreBos,
+                      Baslik = "Okunmamış bildiriminiz yok.",
+                      Aciklama = "Hepsini okumuşsunuz. Geçmiş bildirimler \"Tümü\" sekmesinde duruyor.",
+                      Ikon = "bi-check-circle",
+                      EylemMetni = "Tüm bildirimleri gör",
+                      EylemUrl = Url.Action("Index"),
+                      EylemIkon = "bi-list-ul"
+                  }
+                : BosDurum.KayitYok("Henüz bildiriminiz yok.",
+                    "Talepleriniz güncellendiğinde, onay beklediğinde ya da SLA süresi yaklaştığında burada görürsünüz.",
+                    ikon: "bi-bell-slash"))" />
         </div>
     }
 
@@ -71,7 +85,7 @@
                 </div>
 
                 <div class="text-end text-nowrap">
-                    <div class="small text-muted">@AppTime.ToLocal(n.CreatedAt).ToString("dd.MM.yyyy HH:mm")</div>
+                    <div class="small text-muted">@Ui.TarihSaat(n.CreatedAt)</div>
                     @if (n.ReadAt == null)
                     {
                         <form asp-action="MarkRead" method="post" class="mt-1">

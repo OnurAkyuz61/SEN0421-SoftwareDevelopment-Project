@@ -143,7 +143,7 @@
                             else { <span class="tag tag-gray">Pasif</span> }
                         </td>
                         <td class="small text-muted text-nowrap">
-                            @(u.LastLoginAt == null ? "—" : AppTime.ToLocal(u.LastLoginAt)?.ToString("dd.MM.yy HH:mm"))
+                            @Ui.TarihSaat(u.LastLoginAt)
                         </td>
                         @if (yonetici)
                         {
@@ -233,7 +233,7 @@
                             <span class="tag @Ui.LoginResultTag(l.Result)">@Ui.LoginResultText(l.Result)</span>
                         </td>
                         <td class="small text-muted">@(l.IpAddress ?? "-")</td>
-                        <td class="text-end small text-muted">@AppTime.ToLocal(l.AttemptedAt).ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td class="text-end small text-muted">@Ui.TarihSaatSaniye(l.AttemptedAt)</td>
                     </tr>
                 }
             </tbody>

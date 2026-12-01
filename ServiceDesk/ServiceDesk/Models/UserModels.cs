@@ -13,25 +13,25 @@ public class UserFormVm
     // 0 = yeni kayıt
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Ad girin")]
-    [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir")]
+    [Required(ErrorMessage = Dogrulama.Ad)]
+    [StringLength(50)]
     [Display(Name = "Ad")]
     public string FirstName { get; set; } = "";
 
-    [Required(ErrorMessage = "Soyad girin")]
-    [StringLength(50, ErrorMessage = "Soyad en fazla 50 karakter olabilir")]
+    [Required(ErrorMessage = Dogrulama.Soyad)]
+    [StringLength(50)]
     [Display(Name = "Soyad")]
     public string LastName { get; set; } = "";
 
-    [Required(ErrorMessage = "E-posta girin")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin")]
-    [StringLength(150, ErrorMessage = "E-posta en fazla 150 karakter olabilir")]
+    [Required(ErrorMessage = Dogrulama.Eposta)]
+    [EmailAddress(ErrorMessage = Dogrulama.EpostaBicimi)]
+    [StringLength(150)]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = "";
 
     // Telefon opsiyonel ama OTP bu numaraya gider: boşsa kullanıcı giriş yapamaz
-    [StringLength(20, ErrorMessage = "Telefon en fazla 20 karakter olabilir")]
-    [Phone(ErrorMessage = "Geçerli bir telefon numarası girin")]
+    [StringLength(20)]
+    [Phone(ErrorMessage = Dogrulama.TelefonBicimi)]
     [Display(Name = "Telefon")]
     public string? PhoneNumber { get; set; }
 
@@ -57,7 +57,7 @@ public class UserFormVm
     public string? Password { get; set; }
 
     [DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "Şifreler eşleşmiyor")]
+    [Compare(nameof(Password), ErrorMessage = Dogrulama.SifrelerAyniOlmali)]
     [Display(Name = "Şifre tekrar")]
     public string? ConfirmPassword { get; set; }
 
@@ -87,18 +87,18 @@ public class UserFormVm
 // Yönetici: e-posta ile davet formu (hesap henüz oluşmaz)
 public class UserInviteVm
 {
-    [Required(ErrorMessage = "Ad girin")]
+    [Required(ErrorMessage = Dogrulama.Ad)]
     [StringLength(50)]
     [Display(Name = "Ad")]
     public string FirstName { get; set; } = "";
 
-    [Required(ErrorMessage = "Soyad girin")]
+    [Required(ErrorMessage = Dogrulama.Soyad)]
     [StringLength(50)]
     [Display(Name = "Soyad")]
     public string LastName { get; set; } = "";
 
-    [Required(ErrorMessage = "E-posta girin")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin")]
+    [Required(ErrorMessage = Dogrulama.Eposta)]
+    [EmailAddress(ErrorMessage = Dogrulama.EpostaBicimi)]
     [StringLength(150)]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = "";
@@ -140,19 +140,19 @@ public class AcceptInviteVm
     public string LastName { get; set; } = "";
     public string RoleText { get; set; } = "";
 
-    [Required(ErrorMessage = "Telefon girin")]
+    [Required(ErrorMessage = Dogrulama.Telefon)]
     [StringLength(20)]
     [Display(Name = "Telefon")]
     public string PhoneNumber { get; set; } = "";
 
-    [Required(ErrorMessage = "Şifrenizi girin"), DataType(DataType.Password)]
+    [Required(ErrorMessage = Dogrulama.Sifre), DataType(DataType.Password)]
     [StringLength(PasswordRules.MaxLength)]
     [StrongPassword]
     [Display(Name = "Şifre")]
     public string Password { get; set; } = "";
 
-    [Required(ErrorMessage = "Şifreyi tekrar girin"), DataType(DataType.Password)]
-    [Compare(nameof(Password), ErrorMessage = "Şifreler eşleşmiyor")]
+    [Required(ErrorMessage = Dogrulama.SifreTekrari), DataType(DataType.Password)]
+    [Compare(nameof(Password), ErrorMessage = Dogrulama.SifrelerAyniOlmali)]
     [Display(Name = "Şifre tekrar")]
     public string ConfirmPassword { get; set; } = "";
 }

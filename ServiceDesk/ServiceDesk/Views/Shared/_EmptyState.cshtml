@@ -1,0 +1,27 @@
+@model BosDurum
+@* ORTAK BOŞ DURUM BLOĞU (SDS-303)
+
+   Üç durumu ayırır ve her birine farklı metin verir:
+     • KayitYok  — hiç kayıt yok, kullanıcı ilk kaydı oluşturmaya yönlendirilir
+     • FiltreBos — kayıt var ama filtreye uyan yok, filtre temizleme bağlantısı
+     • Hata      — veri getirilemedi, yeniden deneme yolu
+
+   Tabloda kullanılırken ColSpan verilir; blok <tr><td colspan="N"> olarak
+   çizilir ve tablo gövdesine doğru yerleşir. Panel içinde ColSpan = 0.
+
+   Metinler burada değil BosDurum'un fabrika metotlarında durur: aynı cümle
+   iki ekranda farklı yazılmasın. *@
+@if (Model.ColSpan > 0)
+{
+    <tr>
+        <td colspan="@Model.ColSpan" class="text-center text-muted py-5">
+            <partial name="_EmptyStateBody" model="Model" />
+        </td>
+    </tr>
+}
+else
+{
+    <div class="text-center text-muted py-5">
+        <partial name="_EmptyStateBody" model="Model" />
+    </div>
+}

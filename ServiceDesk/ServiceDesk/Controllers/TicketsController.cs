@@ -204,7 +204,7 @@ public class TicketsController : Controller
         if (kesildi) tickets = tickets.Take(TicketListCsv.MaxRows).ToList();
 
         var csv = TicketListCsv.Build(tickets.Select(TicketListCsv.FromTicket), kesildi);
-        var stamp = AppTime.ToLocal(AppTime.UtcNow).ToString("yyyyMMdd-HHmm");
+        var stamp = Ui.DosyaDamgasi(AppTime.UtcNow);
         return File(TicketListCsv.ToUtf8BomBytes(csv), "text/csv; charset=utf-8",
             $"talepler-{stamp}.csv");
     }

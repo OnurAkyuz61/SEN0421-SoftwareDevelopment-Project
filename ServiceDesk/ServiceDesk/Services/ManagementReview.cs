@@ -254,7 +254,7 @@ public static class ManagementReviewPolicy
         rows.Add(new CsvRow("Dönem", "Gün sayısı", N(r.Period.Days), N(r.PreviousPeriod.Days)));
         rows.Add(new CsvRow("Dönem", "KPI snapshot günü", N(r.Kpi.SnapshotDays), N(r.PreviousKpi.SnapshotDays)));
         rows.Add(new CsvRow("Dönem", "Rapor zamanı",
-            AppTime.ToLocal(r.GeneratedAt).ToString("dd.MM.yyyy HH:mm", inv)));
+            Ui.TarihSaat(r.GeneratedAt)));
 
         // ── KPI ──
         Kpi("Toplam talep", r.Kpi.TotalTickets, r.PreviousKpi.TotalTickets, true, "0");

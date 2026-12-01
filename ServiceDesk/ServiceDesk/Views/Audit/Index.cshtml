@@ -42,7 +42,7 @@
                     var danger = a.Action is AuditAction.OtpFailed or AuditAction.OtpAttemptsExceeded or AuditAction.AccountLocked or AuditAction.OtpDeliveryFailed or AuditAction.RateLimited;
                     var critical = AdminCriticalAudit.IsCritical(a.Action);
                     <tr>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(a.CreatedAt).ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td class="small text-muted text-nowrap">@Ui.TarihSaatSaniye(a.CreatedAt)</td>
                         <td><span class="tag @(danger ? "tag-red" : critical ? "tag-amber" : "tag-gray")">@Ui.AuditActionText(a.Action)</span></td>
                         <td class="small">@(a.User?.FullName ?? a.Email ?? "-")</td>
                         <td class="small">

@@ -56,10 +56,24 @@
     <button class="btn btn-light border"><i class="bi bi-search"></i> Ara</button>
 </form>
 
+@* BOŞ DURUM (SDS-303): metin eskiden her durumda "bu aramaya uyan makale
+   yok" diyordu — hiç makale yokken de arama yapılmış gibi görünüyordu *@
+@{
+    var kbFiltreVar = !string.IsNullOrWhiteSpace(ViewBag.Q as string)
+                      || seciliKategori != null || seciliDurum != null;
+}
 @if (!Model.Any())
 {
-    <div class="panel"><div class="panel-body text-center text-muted py-5">
-        <i class="bi bi-journal-text fs-4 d-block mb-2"></i> Bu aramaya uyan makale yok
+    <div class="panel"><div class="panel-body">
+        <partial name="_EmptyState" model="@(kbFiltreVar
+            ? BosDurum.FiltreBos("makale", Url.Action("Index"))
+            : BosDurum.KayitYok("Bilgi bankası henüz boş.",
+                Me.IsStaff
+                    ? "Sık sorulan bir çözümü makaleye dönüştürün; kullanıcılar talep açmadan önce burada arar."
+                    : "Çözüm makaleleri eklendikçe burada görünür. Şimdilik talep açarak destek isteyebilirsiniz.",
+                ikon: "bi-journal-text",
+                eylemMetni: Me.IsStaff ? "Yeni makale yaz" : null,
+                eylemUrl: Me.IsStaff ? Url.Action("Edit") : null))" />
     </div></div>
 }
 else

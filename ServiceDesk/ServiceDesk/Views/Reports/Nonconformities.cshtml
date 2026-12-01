@@ -182,7 +182,7 @@
                 {
                     var gecikti = NonconformityReportPolicy.IsOverdue(r, now);
                     <tr>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(r.DetectedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="small text-muted text-nowrap">@Ui.Tarih(r.DetectedAt)</td>
                         <td class="small">@Ui.NonconformitySourceText(r.Source)</td>
                         <td>
                             <a asp-controller="Nonconformities" asp-action="Index" class="text-decoration-none">#@r.Id</a>
@@ -195,14 +195,14 @@
                         </td>
                         <td class="small">@(r.Responsible ?? "-")</td>
                         <td class="small text-nowrap">
-                            @(AppTime.ToLocal(r.DueAt)?.ToString("dd.MM.yyyy") ?? "-")
+                            @(Ui.Tarih(r.DueAt))
                             @if (gecikti) { <span class="tag tag-red">geçti</span> }
                         </td>
                         <td><span class="tag @Ui.NonconformityStatusTag(r.Status)">@Ui.NonconformityStatusText(r.Status)</span></td>
                         <td class="small text-nowrap">
                             @if (r.ClosedAt != null)
                             {
-                                @AppTime.ToLocal(r.ClosedAt)?.ToString("dd.MM.yyyy")
+                                @Ui.Tarih(r.ClosedAt)
                                 <div class="text-muted">@Gun(r.ClosureDays)</div>
                             }
                             else { <span class="text-muted">-</span> }

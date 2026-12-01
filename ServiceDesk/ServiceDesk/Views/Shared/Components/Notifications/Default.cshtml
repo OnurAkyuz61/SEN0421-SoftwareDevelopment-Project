@@ -54,7 +54,7 @@
                         <span class="notif-body">
                             <span class="notif-title">@n.Title</span>
                             <span class="notif-msg">@n.Message</span>
-                            <span class="notif-time">@AppTime.ToLocal(n.CreatedAt).ToString("dd.MM HH:mm")</span>
+                            <span class="notif-time">@Ui.KisaTarihSaat(n.CreatedAt)</span>
                         </span>
                     </a>
                 }

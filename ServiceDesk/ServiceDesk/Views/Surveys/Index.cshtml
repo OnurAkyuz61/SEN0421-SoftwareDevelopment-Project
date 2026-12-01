@@ -94,7 +94,16 @@
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="5" class="text-center text-muted py-5">Henüz değerlendirme yok</td></tr>
+                    @* Anket listesinde süzgeç yok: tek durum "hiç yanıt yok".
+                       Yöneticiyi aktif şablon kontrolüne yönlendiriyoruz (SDS-303) *@
+                    <partial name="_EmptyState" model="@BosDurum.KayitYok(
+                        "Henüz değerlendirme yok.",
+                        "Talepler çözüldükçe kullanıcılara anket gönderilir; yanıtlar burada toplanır.",
+                        ikon: "bi-chat-square-heart",
+                        eylemMetni: Me.Role == UserRole.Admin ? "Anket şablonlarını aç" : null,
+                        eylemUrl: Me.Role == UserRole.Admin ? Url.Action("Templates") : null,
+                        eylemIkon: "bi-ui-checks",
+                        colSpan: 5)" />
                 }
                 @foreach (var r in Model)
                 {
@@ -114,7 +123,7 @@
                             </div>
                         </td>
                         <td class="small text-muted">@r.Comment</td>
-                        <td class="text-end small text-muted">@AppTime.ToLocal(r.CreatedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="text-end small text-muted">@Ui.Tarih(r.CreatedAt)</td>
                     </tr>
                 }
             </tbody>

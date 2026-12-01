@@ -38,7 +38,7 @@
                         <td>@(n.Recipient?.FullName ?? "-")</td>
                         <td>
                             <div>@n.Title</div>
-                            <div class="small text-muted">@NotificationService.TypeText(n.Type) · @AppTime.ToLocal(n.CreatedAt).ToString("dd.MM.yyyy HH:mm")</div>
+                            <div class="small text-muted">@NotificationService.TypeText(n.Type) · @Ui.TarihSaat(n.CreatedAt)</div>
                         </td>
                         <td>@n.AttemptCount</td>
                         <td>
@@ -48,7 +48,7 @@
                             else { <span class="tag tag-blue">bekliyor</span> }
                             @if (!string.IsNullOrEmpty(n.SendError)) { <div class="small text-danger">@n.SendError</div> }
                         </td>
-                        <td class="small text-muted">@(AppTime.ToLocal(n.NextAttemptAt)?.ToString("dd.MM HH:mm:ss") ?? "-")</td>
+                        <td class="small text-muted">@Ui.KisaSaniyeli(n.NextAttemptAt)</td>
                         <td class="text-end">
                             @if (!n.IsSent)
                             {

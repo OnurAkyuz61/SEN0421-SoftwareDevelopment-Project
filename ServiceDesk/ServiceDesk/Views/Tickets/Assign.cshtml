@@ -16,7 +16,7 @@
             <div class="fw-semibold">@Ui.TicketNo(Model) · @Model.Title</div>
             <div class="small text-muted">
                 @Ui.CategoryText(Model.Category) · Ekip: @(Model.AssignedTeam?.Name ?? "-")
-                · SLA: @AppTime.ToLocal(Model.SlaDueAt).ToString("dd.MM.yyyy HH:mm")
+                · SLA: @Ui.TarihSaat(Model.SlaDueAt)
             </div>
         </div>
         <span class="tag @Ui.PriorityTag(Model.Priority)">@Ui.PriorityText(Model.Priority)</span>

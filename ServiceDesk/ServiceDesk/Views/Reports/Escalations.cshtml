@@ -121,7 +121,7 @@
                 @foreach (var e in Model)
                 {
                     <tr>
-                        <td class="small text-muted text-nowrap">@AppTime.ToLocal(e.OccurredAt).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="small text-muted text-nowrap">@Ui.TarihSaat(e.OccurredAt)</td>
                         <td>
                             @if (e.Ticket != null) { <a asp-controller="Tickets" asp-action="Details" asp-route-id="@e.TicketId" class="text-decoration-none">@Ui.TicketNo(e.Ticket)</a> <div class="small text-muted">@e.Ticket.Title</div> }
                             else { <span class="text-muted">#@e.TicketId</span> }

@@ -218,7 +218,7 @@ public class ReportsController : Controller
         {
             sb.AppendLine(string.Join(';', new[]
             {
-                AppTime.ToLocal(e.OccurredAt).ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
+                Ui.TarihSaat(e.OccurredAt),
                 e.Ticket == null ? $"#{e.TicketId}" : Ui.TicketNo(e.Ticket),
                 e.Ticket?.Title ?? "",
                 e.Ticket?.AssignedTeam?.Name ?? "",

@@ -75,7 +75,7 @@
             <div class="small text-muted">@Model.PreviousPeriod.Days gün</div>
         </div>
         <div class="ms-auto small text-muted text-end">
-            Rapor: @AppTime.ToLocal(Model.GeneratedAt).ToString("dd.MM.yyyy HH:mm")<br />
+            Rapor: @Ui.TarihSaat(Model.GeneratedAt)<br />
             Yalnızca okuma · kayıt üretilmez
         </div>
     </div>

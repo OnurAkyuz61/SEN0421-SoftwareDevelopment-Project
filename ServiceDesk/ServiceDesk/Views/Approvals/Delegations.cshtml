@@ -54,7 +54,7 @@
                 <ul class="list-group list-group-flush small">
                     @foreach (var d in received)
                     {
-                        <li class="list-group-item">@d.Delegator?.FullName · @AppTime.ToLocal(d.StartsAt).ToString("dd.MM.yyyy HH:mm") – @AppTime.ToLocal(d.EndsAt).ToString("dd.MM.yyyy HH:mm")</li>
+                        <li class="list-group-item">@d.Delegator?.FullName · @Ui.TarihSaat(d.StartsAt) – @Ui.TarihSaat(d.EndsAt)</li>
                     }
                 </ul>
             </div>
@@ -74,7 +74,7 @@
                         var aktif = d.IsActiveAt(now);
                         <tr>
                             <td>@d.Delegate?.FullName<div class="small text-muted">@d.Reason</div></td>
-                            <td class="small">@AppTime.ToLocal(d.StartsAt).ToString("dd.MM.yyyy HH:mm") – @AppTime.ToLocal(d.EndsAt).ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="small">@Ui.TarihSaat(d.StartsAt) – @Ui.TarihSaat(d.EndsAt)</td>
                             <td>
                                 @if (d.RevokedAt != null) { <span class="tag tag-gray">kaldırıldı</span> }
                                 else if (aktif) { <span class="tag tag-green">aktif</span> }

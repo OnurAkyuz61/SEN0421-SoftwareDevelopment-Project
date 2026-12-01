@@ -1,8 +1,105 @@
-﻿namespace ServiceDesk.Models;
+﻿using System.Globalization;
+using ServiceDesk.Services;
+
+namespace ServiceDesk.Models;
 
 // Arayüzde etiket renkleri (site.css .tag-*) ve Türkçe metinler
 public static class Ui
 {
+    // ───── TARİH VE SAAT GÖSTERİMİ (SDS-350) ─────────────────────────────
+    //
+    // Veritabanındaki her tarih UTC'dir; ekranda, CSV'de ve e-postada
+    // TÜRKİYE SAATİYLE gösterilir. Çevrim tek yoldan yapılır
+    // (AppTime.ToLocal) ve BİÇİM de tek yerde durur: aşağıdaki sabitler.
+    //
+    // Eskiden her görünüm kendi biçimini yazıyordu; aynı ekranda
+    // "dd.MM.yyyy HH:mm" ile "dd.MM.yy HH:mm" yan yana çıkabiliyordu ve
+    // yeni bir ekran ToLocal'ı unutursa tarih 3 saat geride görünüyordu.
+    //
+    // Neden HtmlHelper / TagHelper değil: aynı biçimlendirme görünümlerin
+    // DIŞINDA da gerekiyor (CSV dışa aktarımı, e-posta gövdesi, denetim
+    // kaydı metni). Statik yardımcı üç yerde de aynı sonucu verir; görünüm
+    // tarafında "@Ui.TarihSaat(x)" yazımı da bir TagHelper kadar kısa.
+    //
+    // DİKKAT: bu yardımcılar YALNIZCA GÖSTERİM içindir. Karşılaştırma,
+    // SLA hesabı ve arka plan işleri UTC üzerinde çalışmaya devam eder
+    // (bkz. AppTime.UtcNow / SlaCalculator).
+
+    public const string TarihBicimi = "dd.MM.yyyy";
+    public const string TarihSaatBicimi = "dd.MM.yyyy HH:mm";
+    public const string KisaTarihSaatBicimi = "dd.MM HH:mm";
+    public const string SaniyeliBicimi = "dd.MM.yyyy HH:mm:ss";
+    public const string AyYilBicimi = "MMMM yyyy";
+
+    // Boş tarihlerde ekranda gösterilen yer tutucu
+    public const string BosTarih = "-";
+
+    // Türkçe ay adları ve sayı biçimi işletim sisteminin diline bağlı
+    // kalmasın: biçimlendirme her zaman tr-TR ile yapılır.
+    public static readonly CultureInfo Kultur = CultureInfo.GetCultureInfo("tr-TR");
+
+    private static string Bicimle(DateTime utc, string bicim) =>
+        AppTime.ToLocal(utc).ToString(bicim, Kultur);
+
+    /// <summary>UTC tarihi "gg.aa.yyyy ss:dd" olarak Türkiye saatiyle yazar.</summary>
+    public static string TarihSaat(DateTime utc) => Bicimle(utc, TarihSaatBicimi);
+
+    public static string TarihSaat(DateTime? utc, string bos = BosTarih) =>
+        utc == null ? bos : TarihSaat(utc.Value);
+
+    /// <summary>Yalnızca gün: "gg.aa.yyyy".</summary>
+    public static string Tarih(DateTime utc) => Bicimle(utc, TarihBicimi);
+
+    public static string Tarih(DateTime? utc, string bos = BosTarih) =>
+        utc == null ? bos : Tarih(utc.Value);
+
+    /// <summary>Dar sütunlar için yılsız gösterim: "gg.aa ss:dd".</summary>
+    public static string KisaTarihSaat(DateTime utc) => Bicimle(utc, KisaTarihSaatBicimi);
+
+    public static string KisaTarihSaat(DateTime? utc, string bos = BosTarih) =>
+        utc == null ? bos : KisaTarihSaat(utc.Value);
+
+    /// <summary>Denetim kaydı gibi saniyenin önemli olduğu yerler.</summary>
+    public static string TarihSaatSaniye(DateTime utc) => Bicimle(utc, SaniyeliBicimi);
+
+    public static string TarihSaatSaniye(DateTime? utc, string bos = BosTarih) =>
+        utc == null ? bos : TarihSaatSaniye(utc.Value);
+
+    /// <summary>Grafik ve dar listelerde yalnızca gün/ay: "01.12".</summary>
+    public static string GunAy(DateTime utc) => Bicimle(utc, "dd.MM");
+
+    /// <summary>Kuyruk gibi saniyenin önemli olduğu DAR sütunlar: "01.12 14:30:05".</summary>
+    public static string KisaSaniyeli(DateTime utc) => Bicimle(utc, "dd.MM HH:mm:ss");
+
+    public static string KisaSaniyeli(DateTime? utc, string bos = BosTarih) =>
+        utc == null ? bos : KisaSaniyeli(utc.Value);
+
+    /// <summary>Dönem başlığı: "Aralık 2026".</summary>
+    public static string AyYil(DateTime utc) => Bicimle(utc, AyYilBicimi);
+
+    /// <summary>
+    /// Tarayıcının datetime-local / date alanına yazılacak değer.
+    /// ISO biçimi zorunlu (tarayıcı başka biçimi okumaz) ama gösterilen
+    /// saat yine Türkiye saatidir.
+    /// </summary>
+    public static string FormAni(DateTime utc) =>
+        AppTime.ToLocal(utc).ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+
+    public static string FormGunu(DateTime utc) =>
+        AppTime.ToLocal(utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    // Boş tarihte alan BOŞ kalır ("-" yazılırsa tarayıcı değeri reddeder)
+    public static string FormAni(DateTime? utc) => utc == null ? "" : FormAni(utc.Value);
+
+    public static string FormGunu(DateTime? utc) => utc == null ? "" : FormGunu(utc.Value);
+
+    /// <summary>İndirilen dosya adındaki zaman damgası: "20261201-1430".</summary>
+    public static string DosyaDamgasi(DateTime utc) =>
+        AppTime.ToLocal(utc).ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
+
+    public static string DosyaGunu(DateTime utc) =>
+        AppTime.ToLocal(utc).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+
     public static string PriorityText(Priority p) => p switch
     {
         Priority.Critical => "Kritik", Priority.High => "Yüksek", Priority.Medium => "Orta", _ => "Düşük"

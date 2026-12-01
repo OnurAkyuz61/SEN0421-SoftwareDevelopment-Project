@@ -107,13 +107,13 @@
                             <td>
                                 <a asp-controller="Knowledge" asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
                                 <div class="small text-muted">
-                                    @AppTime.ToLocal(r.CreatedAt).ToString("dd.MM.yyyy") tarihinde oluşturuldu
+                                    @Ui.Tarih(r.CreatedAt) tarihinde oluşturuldu
                                 </div>
                             </td>
                             <td class="small">@(r.Category ?? "-")</td>
                             <td class="text-end fw-semibold">@r.UsedCount</td>
                             <td class="small text-muted">
-                                @(AppTime.ToLocal(r.LastUsedAt)?.ToString("dd.MM.yyyy")
+                                @(Ui.Tarih(r.LastUsedAt)
                                   ?? (r.UsedCount > 0 ? "bilinmiyor" : "-"))
                             </td>
                             <td class="small">
@@ -180,8 +180,8 @@
                         <tr>
                             <td>@q.Text</td>
                             <td class="text-end fw-semibold">@q.AskCount</td>
-                            <td class="small text-muted">@AppTime.ToLocal(q.FirstAskedAt).ToString("dd.MM.yyyy")</td>
-                            <td class="small text-muted">@AppTime.ToLocal(q.LastAskedAt).ToString("dd.MM.yyyy")</td>
+                            <td class="small text-muted">@Ui.Tarih(q.FirstAskedAt)</td>
+                            <td class="small text-muted">@Ui.Tarih(q.LastAskedAt)</td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-outline-primary" asp-controller="Knowledge" asp-action="Edit">
                                     <i class="bi bi-plus-lg"></i> Makale yaz

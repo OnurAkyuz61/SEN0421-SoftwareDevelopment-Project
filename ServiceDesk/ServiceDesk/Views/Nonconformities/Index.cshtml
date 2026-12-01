@@ -89,19 +89,19 @@
         <div class="panel-body">
             <p class="mb-3">@n.Description</p>
             <div class="small text-muted mb-3">
-                Tespit: @AppTime.ToLocal(n.DetectedAt).ToString("dd.MM.yyyy HH:mm")
-                @if (n.ClosedAt != null) { <text> · Kapanış: @AppTime.ToLocal(n.ClosedAt)?.ToString("dd.MM.yyyy HH:mm")</text> }
+                Tespit: @Ui.TarihSaat(n.DetectedAt)
+                @if (n.ClosedAt != null) { <text> · Kapanış: @Ui.TarihSaat(n.ClosedAt)</text> }
                 @if (n.ReminderSentAt != null)
                 {
                     @* Termin hatırlatması gitti mi: sorumlu "haberim yoktu"
                        diyemesin, denetimde de takip izi görünsün *@
-                    <text> · Hatırlatma: @AppTime.ToLocal(n.ReminderSentAt)?.ToString("dd.MM.yyyy HH:mm")</text>
+                    <text> · Hatırlatma: @Ui.TarihSaat(n.ReminderSentAt)</text>
                 }
                 @if (n.VerifiedAt != null)
                 {
                     <text>
                         · Etkinlik doğrulayan: @(n.VerifiedBy?.FullName ?? "—"),
-                        @AppTime.ToLocal(n.VerifiedAt)?.ToString("dd.MM.yyyy HH:mm")
+                        @Ui.TarihSaat(n.VerifiedAt)
                     </text>
                 }
             </div>
@@ -151,7 +151,7 @@
                     <div class="col-md-4">
                         <label for="f-dueAt" class="form-label small text-muted mb-1">Termin</label>
                         <input id="f-dueAt" type="datetime-local" name="dueAt" class="form-control form-control-sm"
-                               value="@(AppTime.ToLocal(n.DueAt)?.ToString("yyyy-MM-ddTHH:mm"))" />
+                               value="@(Ui.FormAni(n.DueAt))" />
                     </div>
                     <div class="col-md-4">
                         <label for="f-status" class="form-label small text-muted mb-1">Durum</label>

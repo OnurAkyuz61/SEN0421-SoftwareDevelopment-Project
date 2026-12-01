@@ -33,11 +33,16 @@
             <caption class="visually-hidden">Taleplerim</caption>
             <thead><tr><th scope="col">No</th><th scope="col">Konu</th><th scope="col">Kategori</th><th scope="col">Durum</th><th scope="col">Tarih</th></tr></thead>
             <tbody>
+                @* BOŞ DURUM (SDS-303): hiç talebi olmayan kullanıcı ile
+                   sayfası boş kalan kullanıcı aynı metni görmemeli *@
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="5" class="text-center text-muted py-5">
-                        Henüz talep yok. <a asp-action="Create">İlk talebinizi oluşturun</a>
-                    </td></tr>
+                    <partial name="_EmptyState" model="@(toplam == 0
+                        ? BosDurum.KayitYok("Henüz talebiniz yok.",
+                            "Bir arıza ya da isteğiniz olduğunda talep açın; durumunu buradan izlersiniz.",
+                            ikon: "bi-inbox",
+                            eylemMetni: "Yeni talep oluştur", eylemUrl: Url.Action("Create"), colSpan: 5)
+                        : BosDurum.FiltreBos("talep", Url.Action("Index"), colSpan: 5))" />
                 }
                 @foreach (var t in Model)
                 {
@@ -52,7 +57,7 @@
                         </td>
                         <td>@Ui.CategoryText(t.Category)</td>
                         <td><span class="tag @Ui.StatusTag(t.Status)">@Ui.StatusText(t.Status)</span></td>
-                        <td class="text-muted">@AppTime.ToLocal(t.CreatedAt).ToString("dd.MM.yyyy")</td>
+                        <td class="text-muted">@Ui.Tarih(t.CreatedAt)</td>
                     </tr>
                 }
             </tbody>

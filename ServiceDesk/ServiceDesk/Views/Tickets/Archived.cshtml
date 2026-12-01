@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Arşivlenmiş talepler";
     var pager = (PagerInfo)ViewBag.Pager;
+    // Arşivde arama yapıldıysa boş sonuç "arşiv boş" demek değildir (SDS-303)
+    var filtreVar = !string.IsNullOrWhiteSpace(ViewBag.Q as string);
 }
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -46,7 +48,13 @@
             <tbody>
                 @if (!Model.Any())
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-5">Arşivlenmiş talep bulunamadı</td></tr>
+                    <partial name="_EmptyState" model="@(filtreVar
+                        ? BosDurum.FiltreBos("arşivlenmiş talep", Url.Action("Archived"), colSpan: 7)
+                        : BosDurum.KayitYok("Arşivde talep yok.",
+                            "Arşivlenen talepler burada durur; listeden silinmez.",
+                            ikon: "bi-archive",
+                            eylemMetni: "Aktif taleplere dön", eylemUrl: Url.Action("Index"),
+                            eylemIkon: "bi-arrow-left", colSpan: 7))" />
                 }
                 @foreach (var t in Model)
                 {
@@ -60,7 +68,7 @@
                         <td class="small">@(t.DeletedBy?.FullName ?? "-")</td>
                         <td class="small text-muted" style="max-width:280px">@(t.DeleteReason ?? "-")</td>
                         <td class="text-end small text-muted text-nowrap">
-                            @(t.DeletedAt == null ? "-" : AppTime.ToLocal(t.DeletedAt.Value).ToString("dd.MM.yyyy HH:mm"))
+                            @(t.DeletedAt == null ? "-" : Ui.TarihSaat(t.DeletedAt.Value))
                         </td>
                         @if (Me.Role == UserRole.Admin)
                         {

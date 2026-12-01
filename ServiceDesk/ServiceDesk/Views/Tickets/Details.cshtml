@@ -54,7 +54,7 @@ else
         <div>
             <strong>Bu talep arşivlenmiş.</strong> Kayıt silinmedi; salt okunur görüntüleniyor.
             <div class="small mt-1">
-                @(Model.DeletedAt == null ? "" : AppTime.ToLocal(Model.DeletedAt.Value).ToString("dd.MM.yyyy HH:mm"))
+                @(Model.DeletedAt == null ? "" : Ui.TarihSaat(Model.DeletedAt.Value))
                 · @(Model.DeletedBy?.FullName ?? "bilinmeyen")
                 @if (!string.IsNullOrWhiteSpace(Model.DeleteReason))
                 {
@@ -88,7 +88,7 @@ else
             <i class="bi bi-x-octagon mt-1"></i>
             <div class="flex-grow-1">
                 <strong>Kullanıcı iptal istedi</strong>
-                <span class="small text-muted">· @AppTime.ToLocal(Model.CancelRequestedAt.Value).ToString("dd.MM.yyyy HH:mm")</span>
+                <span class="small text-muted">· @Ui.TarihSaat(Model.CancelRequestedAt.Value)</span>
                 <div class="small mt-1">Neden: @Model.CancelReason</div>
             </div>
         </div>
@@ -197,9 +197,9 @@ else
                             <dt class="col-sm-3 text-muted">Risk</dt>
                             <dd class="col-sm-9">@(d == null ? "-" : Ui.RiskText(d.Risk))</dd>
                             <dt class="col-sm-3 text-muted">Başlangıç</dt>
-                            <dd class="col-sm-9">@(AppTime.ToLocal(d?.PlannedStart)?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+                            <dd class="col-sm-9">@(Ui.TarihSaat(d?.PlannedStart))</dd>
                             <dt class="col-sm-3 text-muted">Bitiş</dt>
-                            <dd class="col-sm-9">@(AppTime.ToLocal(d?.PlannedEnd)?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+                            <dd class="col-sm-9">@(Ui.TarihSaat(d?.PlannedEnd))</dd>
                             <dt class="col-sm-3 text-muted">Uygulama</dt>
                             <dd class="col-sm-9" style="white-space:pre-line">@(d?.ImplementationPlan ?? "-")</dd>
                             <dt class="col-sm-3 text-muted">Geri alma</dt>
@@ -237,12 +237,12 @@ else
                             <div class="col-md-4">
                                 <label for="f-plannedStart" class="form-label small text-muted mb-1">Planlanan başlangıç</label>
                                 <input id="f-plannedStart" type="datetime-local" name="plannedStart" class="form-control form-control-sm"
-                                       value="@(AppTime.ToLocal(d?.PlannedStart)?.ToString("yyyy-MM-ddTHH:mm"))" />
+                                       value="@(Ui.FormAni(d?.PlannedStart))" />
                             </div>
                             <div class="col-md-4">
                                 <label for="f-plannedEnd" class="form-label small text-muted mb-1">Planlanan bitiş</label>
                                 <input id="f-plannedEnd" type="datetime-local" name="plannedEnd" class="form-control form-control-sm"
-                                       value="@(AppTime.ToLocal(d?.PlannedEnd)?.ToString("yyyy-MM-ddTHH:mm"))" />
+                                       value="@(Ui.FormAni(d?.PlannedEnd))" />
                             </div>
                             <div class="col-md-6">
                                 <label for="f-implementationPlan" class="form-label small text-muted mb-1">Uygulama planı</label>
@@ -267,14 +267,14 @@ else
                             <div class="col-md-4">
                                 <label for="f-cabMeetingAt" class="form-label small text-muted mb-1">CAB toplantı tarihi</label>
                                 <input id="f-cabMeetingAt" type="datetime-local" name="cabMeetingAt" class="form-control form-control-sm"
-                                       value="@(AppTime.ToLocal(d?.CabMeetingAt)?.ToString("yyyy-MM-ddTHH:mm"))" />
+                                       value="@(Ui.FormAni(d?.CabMeetingAt))" />
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-2 mt-3">
                             <button class="btn btn-primary btn-sm">Planı kaydet</button>
                             @if (d?.UpdatedBy != null)
                             {
-                                <span class="small text-muted">son güncelleyen: @d.UpdatedBy.FullName · @AppTime.ToLocal(d.UpdatedAt).ToString("dd.MM.yyyy HH:mm")</span>
+                                <span class="small text-muted">son güncelleyen: @d.UpdatedBy.FullName · @Ui.TarihSaat(d.UpdatedAt)</span>
                             }
                         </div>
                     </form>
@@ -312,7 +312,7 @@ else
                                         @if (a.OnBehalfOf != null) { <div class="small text-primary">@a.OnBehalfOf.FullName adına (vekalet)</div> }
                                     </td>
                                     <td class="small text-muted">@a.Note</td>
-                                    <td class="text-end small text-muted">@AppTime.ToLocal(a.DecidedAt).ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="text-end small text-muted">@Ui.TarihSaat(a.DecidedAt)</td>
                                 </tr>
                             }
                         </tbody>
@@ -332,9 +332,9 @@ else
                     </div>
                     <div class="panel-body">
                         <div class="small text-muted mb-2">
-                            Başladı: @(AppTime.ToLocal(d.ImplementationStartedAt)?.ToString("dd.MM.yyyy HH:mm") ?? "-")
-                            · Uygulandı: @(AppTime.ToLocal(d.ImplementedAt)?.ToString("dd.MM.yyyy HH:mm") ?? "-")
-                            · Geri alındı: @(AppTime.ToLocal(d.RolledBackAt)?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                            Başladı: @(Ui.TarihSaat(d.ImplementationStartedAt))
+                            · Uygulandı: @(Ui.TarihSaat(d.ImplementedAt))
+                            · Geri alındı: @(Ui.TarihSaat(d.RolledBackAt))
                         </div>
                         @if (!string.IsNullOrEmpty(d.ImplementationNote)) { <div class="small mb-2" style="white-space:pre-line">@d.ImplementationNote</div> }
                         @if (!arsiv && hedefler.Any())
@@ -358,7 +358,7 @@ else
                         }
                         else if (!arsiv && impl == ImplementationStatus.NotStarted && d.PlannedStart != null)
                         {
-                            <div class="small text-muted">Uygulama planlanan pencere içinde başlatılabilir (@AppTime.ToLocal(d.PlannedStart)?.ToString("dd.MM.yyyy HH:mm") – @AppTime.ToLocal(d.PlannedEnd)?.ToString("dd.MM.yyyy HH:mm")).</div>
+                            <div class="small text-muted">Uygulama planlanan pencere içinde başlatılabilir (@Ui.TarihSaat(d.PlannedStart) – @Ui.TarihSaat(d.PlannedEnd)).</div>
                         }
                     </div>
                 </div>
@@ -385,7 +385,7 @@ else
                                 <td>@e.MinutesOverdue dk</td>
                                 <td>@(e.EscalatedTo?.FullName ?? "-")</td>
                                 <td class="small">@(e.PriorityAfter == null ? "-" : $"{Ui.PriorityText(e.PriorityBefore!.Value)} → {Ui.PriorityText(e.PriorityAfter.Value)}")</td>
-                                <td class="text-end small text-muted">@AppTime.ToLocal(e.OccurredAt).ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-end small text-muted">@Ui.TarihSaat(e.OccurredAt)</td>
                             </tr>
                         }
                     </tbody>
@@ -408,19 +408,19 @@ else
                 <tr><td class="text-muted">Durum / Öncelik</td><td>@Ui.StatusText(Model.Status) · @Ui.PriorityText(Model.Priority)</td></tr>
                 <tr><td class="text-muted">Tür / Kategori</td><td>@Ui.TypeText(Model.Type) · @Ui.CategoryText(Model.Category)@(Model.ServiceItem != null ? $" · {Model.ServiceItem.Name}" : "")</td></tr>
                 <tr><td class="text-muted">Ekip</td><td>@(Model.AssignedTeam?.Name ?? "-")</td></tr>
-                <tr><td class="text-muted">Açılış</td><td>@AppTime.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td></tr>
+                <tr><td class="text-muted">Açılış</td><td>@Ui.TarihSaat(Model.CreatedAt)</td></tr>
                 <tr>
                     <td class="text-muted">İlk yanıt</td>
                     <td>
                         @if (Model.FirstRespondedAt != null)
                         {
                             var gecikti = Model.FirstResponseDueAt != null && Model.FirstRespondedAt > Model.FirstResponseDueAt;
-                            <span class="@(gecikti ? "text-danger fw-semibold" : "")">@AppTime.ToLocal(Model.FirstRespondedAt)?.ToString("dd.MM.yyyy HH:mm")</span>
+                            <span class="@(gecikti ? "text-danger fw-semibold" : "")">@Ui.TarihSaat(Model.FirstRespondedAt)</span>
                             @if (gecikti) { <span class="tag tag-red ms-1">geç</span> }
                         }
                         else if (Model.FirstResponseDueAt != null)
                         {
-                            <span class="text-muted">hedef: @AppTime.ToLocal(Model.FirstResponseDueAt)?.ToString("dd.MM.yyyy HH:mm")</span>
+                            <span class="text-muted">hedef: @Ui.TarihSaat(Model.FirstResponseDueAt)</span>
                         }
                         else { <text>-</text> }
                     </td>
@@ -428,7 +428,7 @@ else
                 <tr>
                     <td class="text-muted">SLA bitiş</td>
                     <td class="@(Model.IsSlaBreached ? "text-danger fw-semibold" : "")">
-                        @AppTime.ToLocal(Model.SlaDueAt).ToString("dd.MM.yyyy HH:mm")
+                        @Ui.TarihSaat(Model.SlaDueAt)
                         @if (Model.SlaPolicy != null) { <span class="text-muted small">· @Model.SlaPolicy.Name</span> }
                     </td>
                 </tr>
@@ -437,12 +437,12 @@ else
                     <tr>
                         <td class="text-muted">SLA duraklaması</td>
                         <td>
-                            @if (Model.SlaPausedAt != null) { <span class="tag tag-gray">@AppTime.ToLocal(Model.SlaPausedAt.Value).ToString("dd.MM HH:mm")'den beri durdu</span> }
+                            @if (Model.SlaPausedAt != null) { <span class="tag tag-gray">@Ui.KisaTarihSaat(Model.SlaPausedAt.Value)'den beri durdu</span> }
                             @if (Model.SlaPausedMinutes > 0) { <span class="small text-muted ms-1">toplam @Model.SlaPausedMinutes dk mesai</span> }
                         </td>
                     </tr>
                 }
-                <tr><td class="text-muted">Çözülme</td><td>@(AppTime.ToLocal(Model.ResolvedAt)?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td></tr>
+                <tr><td class="text-muted">Çözülme</td><td>@(Ui.TarihSaat(Model.ResolvedAt))</td></tr>
                 @if (Model.ResolutionCode != null)
                 {
                     <tr><td class="text-muted">Çözüm kodu</td><td><span class="tag tag-green">@Ui.ResolutionText(Model.ResolutionCode)</span></td></tr>
@@ -459,7 +459,7 @@ else
                         @if (!Model.TagList.Any()) { <text>-</text> }
                     </td>
                 </tr>
-                <tr><td class="text-muted">Kapanış</td><td>@(AppTime.ToLocal(Model.ClosedAt)?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td></tr>
+                <tr><td class="text-muted">Kapanış</td><td>@(Ui.TarihSaat(Model.ClosedAt))</td></tr>
                 @if (Model.ReopenCount > 0)
                 {
                     <tr><td class="text-muted">Yeniden açılma</td><td><span class="tag tag-amber">@Model.ReopenCount kez</span></td></tr>
@@ -504,7 +504,7 @@ else
                 <div class="panel-head">Onay kararı</div>
                 <div class="panel-body small">
                     <span class="tag @Ui.ApprovalTag(Model.ApprovalStatus)">@Ui.ApprovalText(Model.ApprovalStatus)</span>
-                    <span class="text-muted ms-1">@AppTime.ToLocal(Model.ApprovalDecidedAt)?.ToString("dd.MM.yyyy HH:mm")</span>
+                    <span class="text-muted ms-1">@Ui.TarihSaat(Model.ApprovalDecidedAt)</span>
                     @if (!string.IsNullOrEmpty(Model.ApprovalNote)) { <div class="mt-2">@Model.ApprovalNote</div> }
                 </div>
             </div>

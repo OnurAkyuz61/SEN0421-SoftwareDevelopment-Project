@@ -119,5 +119,5 @@ public static class TicketListCsv
     }
 
     private static string FormatLocal(DateTime utc) =>
-        AppTime.ToLocal(utc).ToString("dd.MM.yyyy HH:mm");
+        Ui.TarihSaat(utc);
 }

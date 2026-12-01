@@ -17,6 +17,20 @@ using ServiceDesk.Services.Notifications;
 var seedOnly = args.Contains("--seed");
 var hostArgs = args.Where(a => a != "--seed").ToArray();
 
+// ───── KÜLTÜR: tr-TR (SDS-350 / SDS-302) ────────────────────────────────
+// Uygulama kültürü SABİTLENİR. Daha önce sunucunun / geliştirici
+// bilgisayarının işletim sistemi dili geçerliydi: aynı ekran bir makinede
+// "1.234,5" ve "Aralık", başka makinede "1,234.5" ve "December" basıyordu.
+// Model bağlama da aynı kültürü kullanır, yani sayı ve tarih girişleri
+// Türkçe biçimde (virgüllü ondalık) kabul edilir.
+//
+// DİKKAT: bu yalnızca BİÇİMLENDİRME ve GİRDİ ayrıştırmasıdır. Tarihler
+// veritabanında UTC saklanmaya devam eder; saat dilimi çevrimi
+// AppTime.ToLocal'ın işidir (Ui.TarihSaat vb.).
+var trTR = new System.Globalization.CultureInfo("tr-TR");
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = trTR;
+System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = trTR;
+
 var builder = WebApplication.CreateBuilder(hostArgs);
 
 builder.Services.AddControllersWithViews(opt =>
@@ -209,6 +223,15 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseHttpsRedirection();
+// Her isteğin kültürü de tr-TR: iş parçacığı havuzundan gelen istek
+// sunucunun kültürüne düşmesin (RequestLocalization sabit tek kültürle)
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(trTR),
+    SupportedCultures = new[] { trTR },
+    SupportedUICultures = new[] { trTR }
+});
+
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();

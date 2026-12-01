@@ -43,7 +43,7 @@ public static class MonthlyKpiCsv
         return new Row(
             startLocal.ToString("MMMM yyyy"),
             startLocal.ToString("dd.MM.yyyy"),
-            AppTime.ToLocal(k.PeriodEnd).ToString("dd.MM.yyyy"),
+            Ui.Tarih(k.PeriodEnd),
             k.Department?.Name ?? "Kurum geneli",
             N(k.TotalTickets),
             N(k.ResolvedTickets),

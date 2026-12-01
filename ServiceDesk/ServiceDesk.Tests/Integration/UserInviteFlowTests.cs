@@ -314,7 +314,7 @@ public class UserInviteFlowTests : IClassFixture<ServiceDeskFactory>
         var res = await HesapKurAsync(link, "05329001070", GuclüSifre, "Baska#Sifre2026");
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("Şifreler eşleşmiyor",
+        Assert.Contains(ServiceDesk.Models.Dogrulama.SifrelerAyniOlmali,
             WebUtility.HtmlDecode(await res.Content.ReadAsStringAsync()));
         Assert.Equal(0, _f.Query(db => db.Users.Count(u => u.Email == email)));
     }
@@ -342,7 +342,7 @@ public class UserInviteFlowTests : IClassFixture<ServiceDeskFactory>
         var res = await HesapKurAsync(link, "");
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("Telefon girin",
+        Assert.Contains(ServiceDesk.Models.Dogrulama.Telefon,
             WebUtility.HtmlDecode(await res.Content.ReadAsStringAsync()));
         Assert.Equal(0, _f.Query(db => db.Users.Count(u => u.Email == email)));
     }
