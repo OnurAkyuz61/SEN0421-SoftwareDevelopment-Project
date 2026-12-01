@@ -32,6 +32,7 @@
                 </nav>
 
                 <div class="ms-auto d-flex align-items-center gap-2">
+                    <partial name="_ThemeToggle" />
                     <a class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1 @(isNew ? "active" : "")" asp-controller="Portal" asp-action="Create">
                         <i class="bi bi-plus-lg"></i> Yeni Talep
                     </a>

@@ -14,6 +14,12 @@
     // Kaldırma formu portal popup'ı içinden gönderilirse liste aynı talebi
     // yeniden açar (ViewBag.InModal: Portal/_DetailsPartial)
     var returnTo = ViewBag.InModal as bool? == true ? "modal" : null;
+
+    // YAZDIRMA (SDS-353): iç nota eklenmiş dosyanın ADI da kâğıda çıkmamalı.
+    // Not gizleniyor ama eki talebin "Ekler" listesinde görünüyordu, yani
+    // çıktı iç not olduğunu ele veriyordu. Çağıran iç not id'lerini
+    // ViewData["InternalCommentIds"] ile bildirir (Tickets/Details).
+    var icNotIdleri = ViewData["InternalCommentIds"] as HashSet<int> ?? new HashSet<int>();
 }
 @if (!Model.Any())
 {
@@ -27,7 +33,8 @@ else
             var servable = AttachmentPolicy.IsServable(f);
             var deletable = Me.User != null && AttachmentPolicy.CanDelete(f, Me.User);
 
-            <div class="attach-item">
+            @* internal-only: yalnızca yazdırmada gizlenir, ekranda değişmez *@
+            <div class="attach-item@(f.CommentId != null && icNotIdleri.Contains(f.CommentId.Value) ? " internal-only" : "")">
                 @if (servable)
                 {
                     <a class="attach" asp-controller="Attachments" asp-action="Get" asp-route-id="@f.Id" target="_blank" title="@f.FileName">
@@ -64,6 +71,7 @@ else
                     <form asp-controller="Attachments" asp-action="Delete" asp-route-id="@f.Id" method="post" class="attach-del">
                         <input type="hidden" name="returnTo" value="@returnTo" />
                         <button class="btn btn-sm btn-light border text-danger" title="Dosyayı kaldır"
+                                aria-label="@f.FileName dosyasını kaldır"
                                 onclick="return confirm('&quot;@f.FileName&quot; kaldırılsın mı? Dosya listelerden çıkar.');">
                             <i class="bi bi-trash"></i>
                         </button>

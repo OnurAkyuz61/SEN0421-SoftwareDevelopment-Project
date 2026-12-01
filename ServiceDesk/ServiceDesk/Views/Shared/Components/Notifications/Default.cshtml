@@ -6,12 +6,23 @@
 
 <div class="dropdown" data-bell data-unread-url="@Url.Action("UnreadCount", "Notifications")" data-poll="@Model.PollSeconds">
     <button class="btn btn-light position-relative bell" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-            aria-expanded="false" title="Bildirimler" aria-label="Bildirimler@(count > 0 ? $", {count} okunmamış" : "")">
-        <i class="bi bi-bell@(count > 0 ? "-fill" : "")" data-bell-icon></i>
-        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger @(count > 0 ? "" : "d-none")" data-bell-badge>
+            aria-expanded="false" title="Bildirimler" aria-label="Bildirimler@(count > 0 ? $", {count} okunmamış" : "")"
+            data-bell-button>
+        <i class="bi bi-bell@(count > 0 ? "-fill" : "")" data-bell-icon aria-hidden="true"></i>
+        @* Rozet "9+" gibi kısaltma gösterdiği için ekran okuyucudan gizli;
+           gerçek sayı aşağıdaki canlı bölgede (aria-live) duyurulur *@
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger @(count > 0 ? "" : "d-none")"
+              data-bell-badge aria-hidden="true">
             @badge
         </span>
     </button>
+
+    @* CANLI BÖLGE (SDS-300): sayaç sunucuyu yoklayarak değişiyor; değişiklik
+       görsel olarak rozette görünüyordu ama ekran okuyucuya hiç bildirilmiyordu.
+       aria-live="polite": kullanıcının işini kesmeden, sırası gelince okunur. *@
+    <span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-bell-live>
+        @(count > 0 ? $"{count} okunmamış bildirim" : "Okunmamış bildirim yok")
+    </span>
     <div class="dropdown-menu dropdown-menu-end shadow notif-menu">
         <div class="notif-menu-head">
             <span class="fw-semibold">Bildirimler</span>
@@ -69,6 +80,10 @@
         var badge = root.querySelector('[data-bell-badge]');
         var icon = root.querySelector('[data-bell-icon]');
 
+        var live = root.querySelector('[data-bell-live]');
+        var button = root.querySelector('[data-bell-button]');
+        var sonDuyurulan = null;
+
         function apply(n) {
             badge.textContent = n > 9 ? '9+' : String(n);
             badge.classList.toggle('d-none', n === 0);
@@ -76,6 +91,14 @@
             document.querySelectorAll('[data-unread-count]').forEach(function (el) {
                 el.textContent = n > 0 ? '(' + n + ')' : '';
             });
+
+            // Erişilebilirlik: sayaç değiştiyse canlı bölge ve düğme etiketi
+            // birlikte güncellenir. Aynı sayı tekrar duyurulmaz.
+            if (n !== sonDuyurulan) {
+                sonDuyurulan = n;
+                if (live) { live.textContent = n > 0 ? n + ' okunmamış bildirim' : 'Okunmamış bildirim yok'; }
+                if (button) { button.setAttribute('aria-label', n > 0 ? 'Bildirimler, ' + n + ' okunmamış' : 'Bildirimler'); }
+            }
         }
 
         function tick() {

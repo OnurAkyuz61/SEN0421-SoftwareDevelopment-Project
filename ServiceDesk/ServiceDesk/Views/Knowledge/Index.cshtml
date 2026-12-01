@@ -30,9 +30,12 @@
     }
 </div>
 
-<form method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <input name="q" value="@ViewBag.Q" class="form-control" style="max-width:320px" placeholder="Makalelerde ara..." />
-    <select name="categoryId" class="form-select" style="max-width:220px">
+@* Süzgeç etiketleri görsel olarak gizli; placeholder etiket yerine geçmez *@
+<form method="get" class="d-flex flex-wrap gap-2 mb-3" aria-label="Bilgi bankası süzgeci">
+    <label for="f-q" class="visually-hidden">Makalelerde ara</label>
+    <input id="f-q" name="q" value="@ViewBag.Q" class="form-control" style="max-width:320px" placeholder="Makalelerde ara..." />
+    <label for="f-categoryId" class="visually-hidden">Kategori</label>
+    <select id="f-categoryId" name="categoryId" class="form-select" style="max-width:220px">
         <option value="">Tüm kategoriler</option>
         @foreach (var c in kategoriler)
         {
@@ -41,7 +44,8 @@
     </select>
     @if (Me.IsStaff)
     {
-        <select name="status" class="form-select" style="max-width:200px">
+        <label for="f-status" class="visually-hidden">Yayın durumu</label>
+        <select id="f-status" name="status" class="form-select" style="max-width:200px">
             <option value="">Tüm durumlar</option>
             @foreach (var d in Enum.GetValues<KnowledgeArticleStatus>())
             {

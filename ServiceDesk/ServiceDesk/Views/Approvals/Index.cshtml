@@ -37,33 +37,33 @@
     <div class="panel-body">
         <div class="row g-2 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Ara</label>
-                <input name="q" value="@f.Q" class="form-control form-control-sm" placeholder="Başlık, no, talep eden" />
+                <label for="f-q" class="form-label small text-muted mb-1">Ara</label>
+                <input id="f-q" name="q" value="@f.Q" class="form-control form-control-sm" placeholder="Başlık, no, talep eden" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Risk</label>
-                <select name="risk" class="form-select form-select-sm">
+                <label for="f-risk" class="form-label small text-muted mb-1">Risk</label>
+                <select id="f-risk" name="risk" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var r in Enum.GetValues<RiskLevel>()) { <option value="@r" selected="@(f.Risk == r)">@Ui.RiskText(r)</option> }
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Öncelik</label>
-                <select name="priority" class="form-select form-select-sm">
+                <label for="f-priority" class="form-label small text-muted mb-1">Öncelik</label>
+                <select id="f-priority" name="priority" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var p in Enum.GetValues<Priority>()) { <option value="@p" selected="@(f.Priority == p)">@Ui.PriorityText(p)</option> }
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Kategori</label>
-                <select name="categoryId" class="form-select form-select-sm">
+                <label for="f-categoryId" class="form-label small text-muted mb-1">Kategori</label>
+                <select id="f-categoryId" name="categoryId" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var c in categories) { <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@Ui.CategoryOptionLabel(c)</option> }
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Sıralama</label>
-                <select name="sort" class="form-select form-select-sm">
+                <label for="f-sort" class="form-label small text-muted mb-1">Sıralama</label>
+                <select id="f-sort" name="sort" class="form-select form-select-sm">
                     <option value="" selected="@(f.Sort == null)">En eski önce</option>
                     <option value="newest" selected="@(f.Sort == "newest")">En yeni önce</option>
                     <option value="planned" selected="@(f.Sort == "planned")">Planlanan başlangıç</option>
@@ -71,12 +71,12 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Açılış (başlangıç)</label>
-                <input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-from" class="form-label small text-muted mb-1">Açılış (başlangıç)</label>
+                <input id="f-from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Açılış (bitiş)</label>
-                <input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-to" class="form-label small text-muted mb-1">Açılış (bitiş)</label>
+                <input id="f-to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-5 d-flex gap-3 pb-1">
                 <div class="form-check">
@@ -100,7 +100,19 @@
     <div class="panel-head">Onay bekleyen değişiklik talepleri <span class="tag tag-amber">@pager.TotalCount</span></div>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>No</th><th>Talep</th><th>Öncelik</th><th style="width:360px">Karar</th></tr></thead>
+            <caption class="visually-hidden">Onay bekleyen talepler</caption>
+            @* aria-sort: listenin O ANDAKİ sıralaması. Sıralama sütun
+               başlığına tıklayarak değil yukarıdaki "Sıralama" süzgeciyle
+               seçiliyor; ekran okuyucu yine de hangi sütuna göre sıralı
+               olduğunu söylemeli (SDS-300). *@
+            <thead>
+                <tr>
+                    <th scope="col" aria-sort="@(f.Sort == null ? "ascending" : f.Sort == "newest" ? "descending" : "none")">No</th>
+                    <th scope="col">Talep</th>
+                    <th scope="col" aria-sort="@(f.Sort == "priority" ? "descending" : "none")">Öncelik</th>
+                    <th scope="col" style="width:360px">Karar</th>
+                </tr>
+            </thead>
             <tbody>
                 @if (!Model.Any()) { <tr><td colspan="4" class="text-center text-muted py-5">Kritere uyan onay bekleyen talep yok</td></tr> }
                 @foreach (var t in Model)
@@ -181,7 +193,8 @@
     <div class="panel-head">Son kararlar</div>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>No</th><th>Talep</th><th>Karar</th><th>Not</th><th>Tarih</th></tr></thead>
+            <caption class="visually-hidden">Karara bağlanmış onaylar</caption>
+            <thead><tr><th scope="col">No</th><th scope="col">Talep</th><th scope="col">Karar</th><th scope="col">Not</th><th scope="col">Tarih</th></tr></thead>
             <tbody>
                 @if (!history.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Henüz karar verilmedi</td></tr> }
                 @foreach (var t in history)

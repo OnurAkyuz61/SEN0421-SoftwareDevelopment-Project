@@ -31,8 +31,9 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
+            <caption class="visually-hidden">Atama yapılabilecek personel</caption>
             <thead>
-                <tr><th>Ad Soyad</th><th>Rol</th><th>Ekip</th><th>Açık talep</th><th></th></tr>
+                <tr><th scope="col">Ad Soyad</th><th scope="col">Rol</th><th scope="col">Ekip</th><th scope="col">Açık talep</th><th scope="col"></th></tr>
             </thead>
             <tbody>
                 @if (!staff.Any())

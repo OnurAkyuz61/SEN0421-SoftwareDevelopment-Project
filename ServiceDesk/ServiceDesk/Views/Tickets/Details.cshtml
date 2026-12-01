@@ -31,8 +31,13 @@ else
     <a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Talepler</a>
 }
 
-<div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-3">
+@* print-title: yazdırma çıktısının başlığı; hemen ardından gelen
+   bölümden sayfa kırılması yapılmaz (SDS-353) *@
+<div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-3 print-title">
     <h4 class="fw-bold mb-0 me-auto">@Ui.TicketNo(Model) · @Model.Title</h4>
+    <button type="button" class="btn btn-sm btn-light border no-print" onclick="window.print()">
+        <i class="bi bi-printer" aria-hidden="true"></i> Yazdır
+    </button>
     <span class="tag @Ui.PriorityTag(Model.Priority)">@Ui.PriorityText(Model.Priority)</span>
     <span class="tag @Ui.StatusTag(Model.Status)">@Ui.StatusText(Model.Status)</span>
     @if (Model.ApprovalStatus != ApprovalStatus.NotRequired) { <span class="tag @Ui.ApprovalTag(Model.ApprovalStatus)">@Ui.ApprovalText(Model.ApprovalStatus)</span> }
@@ -59,7 +64,7 @@ else
         </div>
         @if (Me.Role == UserRole.Admin)
         {
-            <form asp-action="Restore" asp-route-id="@Model.Id" method="post" class="ms-auto"
+            <form asp-action="Restore" asp-route-id="@Model.Id" method="post" class="ms-auto no-print"
                   onsubmit="return confirm('Talep arşivden geri yüklensin mi?');">
                 <button class="btn btn-sm btn-outline-success text-nowrap"><i class="bi bi-arrow-counterclockwise"></i> Geri yükle</button>
             </form>
@@ -87,7 +92,7 @@ else
                 <div class="small mt-1">Neden: @Model.CancelReason</div>
             </div>
         </div>
-        <form asp-action="DecideCancel" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 mt-2">
+        <form asp-action="DecideCancel" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 mt-2 no-print">
             <input type="hidden" name="rowVersion" value="@TicketConcurrency.Encode(Model.RowVersion)" />
             <input name="note" maxlength="500" class="form-control form-control-sm" style="max-width:420px"
                    placeholder="Not (redde zorunlu)" />
@@ -104,15 +109,20 @@ else
             <div class="panel-head">Açıklama</div>
             <div class="panel-body" style="white-space:pre-line">@Model.Description</div>
         </div>
+        @* İç nota eklenmiş dosyalar yazdırmada gizlensin diye not id'leri
+           ek listesine bildirilir (SDS-353) *@
+        @{ ViewData["InternalCommentIds"] = Model.Comments.Where(c => c.IsInternal).Select(c => c.Id).ToHashSet(); }
         <div class="panel mb-3">
-            <div class="panel-head">Ekler <span class="text-muted small fw-normal">@Model.Attachments.Count dosya</span></div>
+            <div class="panel-head">Ekler <span class="text-muted small fw-normal no-print">@Model.Attachments.Count dosya</span></div>
             <div class="panel-body"><partial name="_AttachmentList" model="Model.Attachments" /></div>
         </div>
 
         <div class="panel mb-3">
             <div class="panel-head">
                 Yazışma
-                <span class="text-muted small fw-normal">@Model.Comments.Count mesaj</span>
+                @* Sayı yazdırmada gizli: iç notlar basılmadığı için kâğıttaki
+                   mesaj adedi ile sayaç uyuşmuyordu (SDS-353) *@
+                <span class="text-muted small fw-normal no-print">@Model.Comments.Count mesaj</span>
             </div>
             <div class="panel-body">
                 <partial name="_CommentThread" model="Model.Comments" />
@@ -138,7 +148,8 @@ else
                 }
                 else
                 {
-                    <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="mt-3 pt-3 border-top">
+                    @* İç not yazma formu da kâğıda çıkmaz *@
+                    <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="mt-3 pt-3 border-top no-print">
                         <textarea name="body" class="form-control mb-2" rows="3" required maxlength="4000"
                                   placeholder="Kullanıcıya yanıt yazın veya ekibe iç not bırakın..."></textarea>
                         <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
@@ -201,12 +212,12 @@ else
                     }
                     else
                     {
-                    <form asp-action="UpdateChangeDetail" asp-route-id="@Model.Id" method="post">
+                    <form asp-action="UpdateChangeDetail" asp-route-id="@Model.Id" method="post" class="no-print">
                         <input type="hidden" name="rowVersion" value="@TicketConcurrency.Encode(Model.RowVersion)" />
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Risk</label>
-                                <select name="risk" class="form-select form-select-sm" disabled="@riskKilitli">
+                                <label for="f-risk" class="form-label small text-muted mb-1">Risk</label>
+                                <select id="f-risk" name="risk" class="form-select form-select-sm" disabled="@riskKilitli">
                                     @foreach (var r in Enum.GetValues<RiskLevel>())
                                     {
                                         <option value="@r" selected="@(d != null && d.Risk == r)">@Ui.RiskText(r)</option>
@@ -224,38 +235,38 @@ else
                                 }
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Planlanan başlangıç</label>
-                                <input type="datetime-local" name="plannedStart" class="form-control form-control-sm"
+                                <label for="f-plannedStart" class="form-label small text-muted mb-1">Planlanan başlangıç</label>
+                                <input id="f-plannedStart" type="datetime-local" name="plannedStart" class="form-control form-control-sm"
                                        value="@(AppTime.ToLocal(d?.PlannedStart)?.ToString("yyyy-MM-ddTHH:mm"))" />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">Planlanan bitiş</label>
-                                <input type="datetime-local" name="plannedEnd" class="form-control form-control-sm"
+                                <label for="f-plannedEnd" class="form-label small text-muted mb-1">Planlanan bitiş</label>
+                                <input id="f-plannedEnd" type="datetime-local" name="plannedEnd" class="form-control form-control-sm"
                                        value="@(AppTime.ToLocal(d?.PlannedEnd)?.ToString("yyyy-MM-ddTHH:mm"))" />
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small text-muted mb-1">Uygulama planı</label>
-                                <textarea name="implementationPlan" rows="3" class="form-control form-control-sm">@d?.ImplementationPlan</textarea>
+                                <label for="f-implementationPlan" class="form-label small text-muted mb-1">Uygulama planı</label>
+                                <textarea id="f-implementationPlan" name="implementationPlan" rows="3" class="form-control form-control-sm">@d?.ImplementationPlan</textarea>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small text-muted mb-1">Geri alma planı</label>
-                                <textarea name="rollbackPlan" rows="3" class="form-control form-control-sm">@d?.RollbackPlan</textarea>
+                                <label for="f-rollbackPlan" class="form-label small text-muted mb-1">Geri alma planı</label>
+                                <textarea id="f-rollbackPlan" name="rollbackPlan" rows="3" class="form-control form-control-sm">@d?.RollbackPlan</textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label small text-muted mb-1">Etki analizi</label>
-                                <textarea name="impactAnalysis" rows="2" class="form-control form-control-sm">@d?.ImpactAnalysis</textarea>
+                                <label for="f-impactAnalysis" class="form-label small text-muted mb-1">Etki analizi</label>
+                                <textarea id="f-impactAnalysis" name="impactAnalysis" rows="2" class="form-control form-control-sm">@d?.ImpactAnalysis</textarea>
                             </div>
                             <div class="col-md-8">
-                                <label class="form-label small text-muted mb-1">
+                                <label for="f-cabMeetingUrl" class="form-label small text-muted mb-1">
                                     CAB toplantı kaydı (bağlantı)
                                     @if (d?.Risk == RiskLevel.High && onayBaglami.Settings.RequireCabForHighRisk) { <span class="text-danger">· yüksek riskte nihai onay için zorunlu</span> }
                                 </label>
-                                <input type="url" name="cabMeetingUrl" maxlength="500" class="form-control form-control-sm"
+                                <input id="f-cabMeetingUrl" type="url" name="cabMeetingUrl" maxlength="500" class="form-control form-control-sm"
                                        placeholder="https://… (toplantı tutanağı / kayıt)" value="@d?.CabMeetingUrl" />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label small text-muted mb-1">CAB toplantı tarihi</label>
-                                <input type="datetime-local" name="cabMeetingAt" class="form-control form-control-sm"
+                                <label for="f-cabMeetingAt" class="form-label small text-muted mb-1">CAB toplantı tarihi</label>
+                                <input id="f-cabMeetingAt" type="datetime-local" name="cabMeetingAt" class="form-control form-control-sm"
                                        value="@(AppTime.ToLocal(d?.CabMeetingAt)?.ToString("yyyy-MM-ddTHH:mm"))" />
                             </div>
                         </div>
@@ -287,7 +298,8 @@ else
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead><tr><th>Tur</th><th>Adım</th><th>Karar</th><th>Veren</th><th>Not</th><th class="text-end">Zaman</th></tr></thead>
+                        <caption class="visually-hidden">Onay adımları</caption>
+                        <thead><tr><th scope="col">Tur</th><th scope="col">Adım</th><th scope="col">Karar</th><th scope="col">Veren</th><th scope="col">Not</th><th scope="col" class="text-end">Zaman</th></tr></thead>
                         <tbody>
                             @foreach (var a in Model.Approvals.OrderBy(a => a.Round).ThenBy(a => a.Step).ThenBy(a => a.DecidedAt))
                             {
@@ -327,7 +339,7 @@ else
                         @if (!string.IsNullOrEmpty(d.ImplementationNote)) { <div class="small mb-2" style="white-space:pre-line">@d.ImplementationNote</div> }
                         @if (!arsiv && hedefler.Any())
                         {
-                            <form asp-action="UpdateImplementation" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 align-items-start">
+                            <form asp-action="UpdateImplementation" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2 align-items-start no-print">
                                 <input type="hidden" name="rowVersion" value="@TicketConcurrency.Encode(Model.RowVersion)" />
                                 <input name="note" maxlength="1000" class="form-control form-control-sm" style="max-width:360px"
                                        placeholder="Not (başarısız / geri alma için zorunlu)" />
@@ -355,10 +367,11 @@ else
 
         @if (Model.Escalations.Any())
         {
-            <div class="panel mb-3" style="border-color:#f0c2bc">
+            <div class="panel mb-3" style="border-color:var(--sd-tag-red-bd)">
                 <div class="panel-head">Eskalasyon <span class="text-muted small fw-normal">@Model.Escalations.Count kayıt</span></div>
                 <table class="table table-sm mb-0">
-                    <thead><tr><th>Seviye</th><th>Tür</th><th>Gecikme</th><th>İlgilenen</th><th>Öncelik</th><th class="text-end">Zaman</th></tr></thead>
+                    <caption class="visually-hidden">Eskalasyon geçmişi</caption>
+                    <thead><tr><th scope="col">Seviye</th><th scope="col">Tür</th><th scope="col">Gecikme</th><th scope="col">İlgilenen</th><th scope="col">Öncelik</th><th scope="col" class="text-end">Zaman</th></tr></thead>
                     <tbody>
                         @foreach (var e in Model.Escalations)
                         {
@@ -389,6 +402,10 @@ else
             <div class="panel-head">Bilgiler</div>
             <table class="table table-sm mb-0">
                 <tr><td class="text-muted" style="width:35%">Talep eden</td><td>@Model.RequesterName</td></tr>
+                @* Atanan kişi yazdırma çıktısında da bulunmalı; sağdaki
+                   "Atama" paneli kâğıda basılmıyor (SDS-353) *@
+                <tr><td class="text-muted">Atanan</td><td>@(Model.Assignee?.FullName ?? "Atanmadı")</td></tr>
+                <tr><td class="text-muted">Durum / Öncelik</td><td>@Ui.StatusText(Model.Status) · @Ui.PriorityText(Model.Priority)</td></tr>
                 <tr><td class="text-muted">Tür / Kategori</td><td>@Ui.TypeText(Model.Type) · @Ui.CategoryText(Model.Category)@(Model.ServiceItem != null ? $" · {Model.ServiceItem.Name}" : "")</td></tr>
                 <tr><td class="text-muted">Ekip</td><td>@(Model.AssignedTeam?.Name ?? "-")</td></tr>
                 <tr><td class="text-muted">Açılış</td><td>@AppTime.ToLocal(Model.CreatedAt).ToString("dd.MM.yyyy HH:mm")</td></tr>
@@ -462,7 +479,11 @@ else
         </div>
     </div>
 
-    <div class="col-lg-4">
+    @* Sağ kolonun tamamı İŞLEM panelleri (atama, onay, durum değiştirme,
+       çözüm kodu, takipçiler): yazdırmada gizlenir. Kâğıtta görünmesi
+       gereken durum / öncelik / atanan bilgisi soldaki "Bilgiler"
+       tablosunda duruyor (SDS-353). *@
+    <div class="col-lg-4 no-print">
         @* Atanan / onay özeti her zaman görünür *@
         <div class="panel mb-3">
             <div class="panel-head">Atama</div>
@@ -506,7 +527,7 @@ else
             var onayVerebilir = ApprovalPolicy.CanDecide(Model, Me.User!, approve: true, onayBaglami);
             var reddedebilir = ApprovalPolicy.CanDecide(Model, Me.User!, approve: false, onayBaglami);
 
-            <div class="panel mb-3" style="border-color:#f3dcae">
+            <div class="panel mb-3" style="border-color:var(--sd-tag-amber-bd)">
                 <div class="panel-head">Onay gerekiyor</div>
                 <div class="panel-body">
                     <p class="small text-muted">Bu değişiklik talebi onaylanmadan işleme alınamaz.</p>
@@ -581,7 +602,7 @@ else
 
         @if (TicketWorkflow.IsOpen(Model.Status))
         {
-            <div class="panel mb-3" style="border-color:#f0c2bc">
+            <div class="panel mb-3" style="border-color:var(--sd-tag-red-bd)">
                 <div class="panel-head">Manuel eskalasyon <span class="text-muted small fw-normal">şu an seviye @Model.EscalationLevel</span></div>
                 <div class="panel-body">
                     <form asp-action="Escalate" asp-route-id="@Model.Id" method="post">
@@ -646,7 +667,7 @@ else
                     <form asp-action="RemoveFollower" asp-route-id="@Model.Id" method="post" class="d-flex align-items-center gap-2 mb-1">
                         <input type="hidden" name="userId" value="@f.UserId" />
                         <span class="small flex-grow-1"><i class="bi bi-person"></i> @(f.User?.FullName ?? $"#{f.UserId}")</span>
-                        <button class="btn btn-sm btn-link text-danger p-0" title="Çıkar"><i class="bi bi-x-lg"></i></button>
+                        <button class="btn btn-sm btn-link text-danger p-0" title="Çıkar" aria-label="@(f.User?.FullName ?? "Takipçi") kişisini takipçiden çıkar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                     </form>
                 }
                 <form asp-action="AddFollower" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mt-2">
@@ -696,8 +717,8 @@ else
                 {
                     @* Çözüldü / Kapat için zorunlu; sunucu tarafı TicketWorkflow.ValidateResolution *@
                     <div class="border rounded p-2 bg-light">
-                        <label class="form-label small text-muted mb-1">Çözüm kodu (kapanışta zorunlu)</label>
-                        <select name="resolutionCode" class="form-select form-select-sm mb-2">
+                        <label for="f-resolutionCode" class="form-label small text-muted mb-1">Çözüm kodu (kapanışta zorunlu)</label>
+                        <select id="f-resolutionCode" name="resolutionCode" class="form-select form-select-sm mb-2">
                             <option value="">Seçiniz</option>
                             @foreach (var c in Enum.GetValues<ResolutionCode>().Where(c => c is not (ResolutionCode.Duplicate or ResolutionCode.Cancelled)))
                             {

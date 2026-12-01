@@ -18,11 +18,11 @@
 <form method="get" class="panel panel-body mb-3">
     <div class="d-flex flex-wrap gap-2 align-items-end">
         <div class="flex-grow-1" style="min-width:220px">
-            <label class="form-label small text-muted mb-1">Ara</label>
-            <input name="q" value="@ViewBag.Q" class="form-control" placeholder="No, konu, talep eden, arşiv nedeni" />
+            <label for="f-q" class="form-label small text-muted mb-1">Ara</label>
+            <input id="f-q" name="q" value="@ViewBag.Q" class="form-control" placeholder="No, konu, talep eden, arşiv nedeni" />
         </div>
         <button class="btn btn-primary"><i class="bi bi-search"></i> Ara</button>
-        <a asp-action="Archived" class="btn btn-light border" title="Temizle"><i class="bi bi-x-lg"></i></a>
+        <a asp-action="Archived" class="btn btn-light border" title="Temizle" aria-label="Filtreleri temizle"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
     </div>
 </form>
 
@@ -35,11 +35,12 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
+            <caption class="visually-hidden">Arşivlenmiş talepler</caption>
             <thead>
                 <tr>
-                    <th>No</th><th>Konu</th><th>Durum</th>
-                    <th>Arşivleyen</th><th>Neden</th><th class="text-end">Tarih</th>
-                    @if (Me.Role == UserRole.Admin) { <th></th> }
+                    <th scope="col">No</th><th scope="col">Konu</th><th scope="col">Durum</th>
+                    <th scope="col">Arşivleyen</th><th scope="col">Neden</th><th scope="col" class="text-end">Tarih</th>
+                    @if (Me.Role == UserRole.Admin) { <th scope="col"></th> }
                 </tr>
             </thead>
             <tbody>

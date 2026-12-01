@@ -20,28 +20,28 @@
     <div class="panel-body">
         <div class="row g-2 align-items-end">
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Başlangıç</label>
-                <input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-from" class="form-label small text-muted mb-1">Başlangıç</label>
+                <input id="f-from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Bitiş</label>
-                <input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                <label for="f-to" class="form-label small text-muted mb-1">Bitiş</label>
+                <input id="f-to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Seviye</label>
-                <input type="number" min="1" name="level" value="@f.Level" class="form-control form-control-sm" placeholder="Tümü" />
+                <label for="f-level" class="form-label small text-muted mb-1">Seviye</label>
+                <input id="f-level" type="number" min="1" name="level" value="@f.Level" class="form-control form-control-sm" placeholder="Tümü" />
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Tür</label>
-                <select name="manual" class="form-select form-select-sm">
+                <label for="f-manual" class="form-label small text-muted mb-1">Tür</label>
+                <select id="f-manual" name="manual" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     <option value="true" selected="@(f.Manual == true)">Manuel</option>
                     <option value="false" selected="@(f.Manual == false)">Otomatik</option>
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Ekip</label>
-                <select name="teamId" class="form-select form-select-sm">
+                <label for="f-teamId" class="form-label small text-muted mb-1">Ekip</label>
+                <select id="f-teamId" name="teamId" class="form-select form-select-sm">
                     <option value="">Tümü</option>
                     @foreach (var t in teams) { <option value="@t.Id" selected="@(f.TeamId == t.Id)">@t.Name</option> }
                 </select>
@@ -114,7 +114,8 @@
     <div class="panel-head">Kayıtlar</div>
     <div class="table-responsive">
         <table class="table table-sm mb-0">
-            <thead><tr><th>Tarih</th><th>Talep</th><th>Seviye</th><th>Tür</th><th>Gecikme</th><th>İlgilenen</th><th>Öncelik</th><th>Not</th></tr></thead>
+            <caption class="visually-hidden">Eskalasyon kayıtları</caption>
+            <thead><tr><th scope="col">Tarih</th><th scope="col">Talep</th><th scope="col">Seviye</th><th scope="col">Tür</th><th scope="col">Gecikme</th><th scope="col">İlgilenen</th><th scope="col">Öncelik</th><th scope="col">Not</th></tr></thead>
             <tbody>
                 @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">Seçilen dönemde eskalasyon yok</td></tr> }
                 @foreach (var e in Model)

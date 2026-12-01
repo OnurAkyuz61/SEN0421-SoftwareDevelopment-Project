@@ -40,7 +40,8 @@
 <div class="panel">
     <div class="table-responsive">
         <table class="table table-sm mb-0">
-            <thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Kanal</th><th>Telefon</th><th>#</th><th>Durum</th><th>Sağlayıcı / mesaj no</th><th>IP</th></tr></thead>
+            <caption class="visually-hidden">OTP gönderim kayıtları</caption>
+            <thead><tr><th scope="col">Zaman</th><th scope="col">Kullanıcı</th><th scope="col">Kanal</th><th scope="col">Telefon</th><th scope="col">#</th><th scope="col">Durum</th><th scope="col">Sağlayıcı / mesaj no</th><th scope="col">IP</th></tr></thead>
             <tbody>
                 @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">Kayıt yok</td></tr> }
                 @foreach (var o in Model)

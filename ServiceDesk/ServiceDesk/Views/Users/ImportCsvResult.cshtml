@@ -26,7 +26,8 @@
         <div class="panel-head">Oluşturulan hesaplar</div>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
-                <thead><tr><th>Ad</th><th>E-posta</th><th>Geçici şifre</th></tr></thead>
+                <caption class="visually-hidden">Oluşturulan hesaplar ve geçici şifreleri</caption>
+                <thead><tr><th scope="col">Ad</th><th scope="col">E-posta</th><th scope="col">Geçici şifre</th></tr></thead>
                 <tbody>
                 @foreach (var u in Model.CreatedUsers)
                 {

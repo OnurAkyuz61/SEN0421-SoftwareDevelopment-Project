@@ -3,6 +3,10 @@
    Yazı tipi internetten gelir; bağlantı yoksa sistem fontuna düşer. *@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+@* Tarayıcı yerleşik bileşenleri (kaydırma çubuğu, tarih seçici, otomatik
+   doldurma) da temaya uysun: iki temayı birden bildiriyoruz, seçileni
+   theme.css'teki color-scheme belirler. *@
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0f1c24" />
 <link rel="icon" href="~/favicon.ico" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,3 +15,25 @@
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
 <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+
+@* TEMA SEÇİMİ (SDS-352)
+   Bu betik stil dosyalarından SONRA ama gövdeden ÖNCE, satır içi olarak
+   çalışır: kullanıcının seçimi sayfa çizilmeden uygulanır, koyu temada
+   beyaz ekran parlaması (FOUC) olmaz.
+
+   Öncelik: kullanıcı seçimi (localStorage) → sistem tercihi → açık tema.
+   Seçim yoksa data-theme HİÇ yazılmaz; o durumda theme.css'teki
+   prefers-color-scheme bloğu devreye girer, yani sistem temasını izler.
+   JavaScript kapalıysa da aynı blok çalışmaya devam eder.
+
+   Düğmenin kendisi layout'ta, davranışı wwwroot/js/site.js içinde. *@
+<script>
+    (function () {
+        try {
+            var secim = localStorage.getItem('sd-theme');
+            if (secim === 'light' || secim === 'dark') {
+                document.documentElement.setAttribute('data-theme', secim);
+            }
+        } catch (e) { /* gizli sekme / depolama kapalı: sistem tercihi geçerli */ }
+    })();
+</script>

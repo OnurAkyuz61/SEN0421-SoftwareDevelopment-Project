@@ -37,8 +37,8 @@
                             <span asp-validation-for="Profile.LastName" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">E-posta</label>
-                            <input class="form-control" value="@Model.Profile.Email" disabled />
+                            <label class="form-label" for="f-email">E-posta</label>
+                            <input id="f-email" class="form-control" value="@Model.Profile.Email" disabled />
                             <div class="form-text">E-posta adresi yalnızca yönetici tarafından değiştirilebilir.</div>
                         </div>
                         <div class="col-md-6">
@@ -48,8 +48,8 @@
                             <div class="form-text">OTP doğrulaması bu numaraya gönderilir; numara silinemez, yalnızca değiştirilebilir.</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Rol</label>
-                            <input class="form-control" value="@Model.Profile.RoleText" disabled />
+                            <label class="form-label" for="f-role">Rol</label>
+                            <input id="f-role" class="form-control" value="@Model.Profile.RoleText" disabled />
                         </div>
                     </div>
                     <div class="mt-4">
@@ -98,12 +98,13 @@
                 <form asp-action="Preferences" method="post">
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-3">
+                            <caption class="visually-hidden">Bildirim tercihleri</caption>
                             <thead>
                                 <tr>
-                                    <th>Bildirim türü</th>
-                                    <th class="text-center">Uygulama içi</th>
-                                    <th class="text-center">E-posta</th>
-                                    <th class="text-center">SMS</th>
+                                    <th scope="col">Bildirim türü</th>
+                                    <th scope="col" class="text-center">Uygulama içi</th>
+                                    <th scope="col" class="text-center">E-posta</th>
+                                    <th scope="col" class="text-center">SMS</th>
                                 </tr>
                             </thead>
                             <tbody>

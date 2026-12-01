@@ -23,8 +23,9 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
+            <caption class="visually-hidden">Cevapsız asistan soruları</caption>
             <thead>
-                <tr><th>Soru</th><th class="text-center">Sorulma</th><th>İlk</th><th>Son</th><th style="width:430px"></th></tr>
+                <tr><th scope="col">Soru</th><th scope="col" class="text-center">Sorulma</th><th scope="col">İlk</th><th scope="col">Son</th><th scope="col" style="width:430px"></th></tr>
             </thead>
             <tbody>
                 @if (!Model.Any())

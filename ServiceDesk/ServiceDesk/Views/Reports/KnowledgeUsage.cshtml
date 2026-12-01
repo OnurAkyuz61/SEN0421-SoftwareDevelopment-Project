@@ -44,7 +44,7 @@
                     <label class="form-check-label small" for="onlyIssues">Yalnızca işaretliler</label>
                 </div>
             </div>
-            <div class="col-md-1"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i></button></div>
+            <div class="col-md-1"><button class="btn btn-sm btn-primary w-100" aria-label="Raporu filtrele" title="Filtrele"><i class="bi bi-funnel" aria-hidden="true"></i></button></div>
         </div>
     </div>
 </form>
@@ -89,14 +89,15 @@
     {
         <div class="table-responsive">
             <table class="table table-sm mb-0 align-middle">
+                <caption class="visually-hidden">Makale kullanım raporu</caption>
                 <thead>
                     <tr>
-                        <th>Makale</th>
-                        <th style="width:150px">Kategori</th>
-                        <th style="width:90px" class="text-end">Kullanım</th>
-                        <th style="width:120px">Son kullanım</th>
-                        <th style="width:150px">Geri bildirim</th>
-                        <th style="width:230px">Gerekçe</th>
+                        <th scope="col">Makale</th>
+                        <th scope="col" style="width:150px">Kategori</th>
+                        <th scope="col" style="width:90px" class="text-end">Kullanım</th>
+                        <th scope="col" style="width:120px">Son kullanım</th>
+                        <th scope="col" style="width:150px">Geri bildirim</th>
+                        <th scope="col" style="width:230px">Gerekçe</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -163,13 +164,14 @@
     {
         <div class="table-responsive">
             <table class="table table-sm mb-0 align-middle">
+                <caption class="visually-hidden">Cevapsız sorular</caption>
                 <thead>
                     <tr>
-                        <th>Soru</th>
-                        <th style="width:90px" class="text-end">Kaç kez</th>
-                        <th style="width:130px">İlk soruldu</th>
-                        <th style="width:130px">Son soruldu</th>
-                        <th style="width:190px"></th>
+                        <th scope="col">Soru</th>
+                        <th scope="col" style="width:90px" class="text-end">Kaç kez</th>
+                        <th scope="col" style="width:130px">İlk soruldu</th>
+                        <th scope="col" style="width:130px">Son soruldu</th>
+                        <th scope="col" style="width:190px"></th>
                     </tr>
                 </thead>
                 <tbody>

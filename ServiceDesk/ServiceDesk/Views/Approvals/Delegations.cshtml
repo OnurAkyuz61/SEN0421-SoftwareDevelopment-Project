@@ -22,25 +22,25 @@
                 </p>
                 <form asp-action="Delegate" method="post">
                     <div class="mb-2">
-                        <label class="form-label small text-muted mb-1">Vekil</label>
-                        <select name="delegateId" class="form-select form-select-sm" required>
+                        <label for="f-delegateId" class="form-label small text-muted mb-1">Vekil</label>
+                        <select id="f-delegateId" name="delegateId" class="form-select form-select-sm" required>
                             <option value="">Seçin…</option>
                             @foreach (var u in staff) { <option value="@u.Id">@u.FullName (@Ui.RoleText(u.Role))</option> }
                         </select>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col">
-                            <label class="form-label small text-muted mb-1">Başlangıç</label>
-                            <input type="datetime-local" name="startsAt" class="form-control form-control-sm" value="@start.ToString("yyyy-MM-ddTHH:mm")" required />
+                            <label for="f-startsAt" class="form-label small text-muted mb-1">Başlangıç</label>
+                            <input id="f-startsAt" type="datetime-local" name="startsAt" class="form-control form-control-sm" value="@start.ToString("yyyy-MM-ddTHH:mm")" required />
                         </div>
                         <div class="col">
-                            <label class="form-label small text-muted mb-1">Bitiş</label>
-                            <input type="datetime-local" name="endsAt" class="form-control form-control-sm" value="@start.AddDays(7).ToString("yyyy-MM-ddTHH:mm")" required />
+                            <label for="f-endsAt" class="form-label small text-muted mb-1">Bitiş</label>
+                            <input id="f-endsAt" type="datetime-local" name="endsAt" class="form-control form-control-sm" value="@start.AddDays(7).ToString("yyyy-MM-ddTHH:mm")" required />
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small text-muted mb-1">Gerekçe</label>
-                        <input name="reason" maxlength="300" class="form-control form-control-sm" placeholder="Yıllık izin, eğitim…" />
+                        <label for="f-reason" class="form-label small text-muted mb-1">Gerekçe</label>
+                        <input id="f-reason" name="reason" maxlength="300" class="form-control form-control-sm" placeholder="Yıllık izin, eğitim…" />
                     </div>
                     <button class="btn btn-primary btn-sm"><i class="bi bi-person-badge"></i> Vekalet ver</button>
                 </form>
@@ -65,7 +65,8 @@
         <div class="panel">
             <div class="panel-head">Verdiğiniz vekaletler</div>
             <table class="table table-sm mb-0">
-                <thead><tr><th>Vekil</th><th>Dönem</th><th>Durum</th><th></th></tr></thead>
+                <caption class="visually-hidden">Onay vekâletleri</caption>
+                <thead><tr><th scope="col">Vekil</th><th scope="col">Dönem</th><th scope="col">Durum</th><th scope="col"></th></tr></thead>
                 <tbody>
                     @if (!Model.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">Henüz vekalet yok</td></tr> }
                     @foreach (var d in Model)

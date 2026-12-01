@@ -30,7 +30,8 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>No</th><th>Konu</th><th>Kategori</th><th>Durum</th><th>Tarih</th></tr></thead>
+            <caption class="visually-hidden">Taleplerim</caption>
+            <thead><tr><th scope="col">No</th><th scope="col">Konu</th><th scope="col">Kategori</th><th scope="col">Durum</th><th scope="col">Tarih</th></tr></thead>
             <tbody>
                 @if (!Model.Any())
                 {
@@ -67,7 +68,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="ticketModalTitle">Talep detayı</h5>
                 <div class="d-flex align-items-center gap-2 ms-auto me-2">
-                    <a href="#" id="ticketFullLink" class="btn btn-sm btn-light border d-none d-sm-inline-flex" title="Tam sayfa">
+                    <a href="#" id="ticketFullLink" class="btn btn-sm btn-light border d-none d-sm-inline-flex" title="Tam sayfa" aria-label="Talebi tam sayfa aç">
                         <i class="bi bi-box-arrow-up-right"></i>
                     </a>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>

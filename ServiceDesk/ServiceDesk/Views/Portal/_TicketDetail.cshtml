@@ -107,20 +107,20 @@
                             <form asp-controller="Portal" asp-action="Resubmit" asp-route-id="@Model.Id" method="post" class="mt-3 border rounded p-3 bg-light">
                                 <input type="hidden" name="returnTo" value="@(modal ? "modal" : "")" />
                                 <div class="fw-semibold small mb-2"><i class="bi bi-arrow-repeat"></i> Düzelt ve yeniden gönder</div>
-                                <label class="form-label small text-muted mb-1">Ne değişti? (zorunlu)</label>
-                                <textarea name="correctionNote" rows="2" class="form-control form-control-sm mb-2" minlength="10" maxlength="2000" required
+                                <label for="f-correctionNote" class="form-label small text-muted mb-1">Ne değişti? (zorunlu)</label>
+                                <textarea id="f-correctionNote" name="correctionNote" rows="2" class="form-control form-control-sm mb-2" minlength="10" maxlength="2000" required
                                           placeholder="Red gerekçesine göre yaptığınız düzeltme"></textarea>
-                                <label class="form-label small text-muted mb-1">Açıklama (isteğe bağlı güncelleme)</label>
-                                <textarea name="description" rows="3" class="form-control form-control-sm mb-2">@Model.Description</textarea>
+                                <label for="f-description" class="form-label small text-muted mb-1">Açıklama (isteğe bağlı güncelleme)</label>
+                                <textarea id="f-description" name="description" rows="3" class="form-control form-control-sm mb-2">@Model.Description</textarea>
                                 <div class="row g-2 mb-2">
                                     <div class="col">
-                                        <label class="form-label small text-muted mb-1">Yeni planlanan başlangıç</label>
-                                        <input type="datetime-local" name="plannedStart" class="form-control form-control-sm"
+                                        <label for="f-plannedStart" class="form-label small text-muted mb-1">Yeni planlanan başlangıç</label>
+                                        <input id="f-plannedStart" type="datetime-local" name="plannedStart" class="form-control form-control-sm"
                                                value="@(AppTime.ToLocal(Model.ChangeDetail?.PlannedStart)?.ToString("yyyy-MM-ddTHH:mm"))" />
                                     </div>
                                     <div class="col">
-                                        <label class="form-label small text-muted mb-1">Yeni planlanan bitiş</label>
-                                        <input type="datetime-local" name="plannedEnd" class="form-control form-control-sm"
+                                        <label for="f-plannedEnd" class="form-label small text-muted mb-1">Yeni planlanan bitiş</label>
+                                        <input id="f-plannedEnd" type="datetime-local" name="plannedEnd" class="form-control form-control-sm"
                                                value="@(AppTime.ToLocal(Model.ChangeDetail?.PlannedEnd)?.ToString("yyyy-MM-ddTHH:mm"))" />
                                     </div>
                                 </div>
@@ -292,8 +292,8 @@
                         @foreach (var q in questions!)
                         {
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold mb-1">@q.Text</label>
-                                <select name="q@(q.Id)" class="form-select form-select-sm" required>
+                                <label for="f-q@(q.Id)" class="form-label small fw-semibold mb-1">@q.Text</label>
+                                <select id="f-q@(q.Id)" name="q@(q.Id)" class="form-select form-select-sm" required>
                                     <option value="" selected>Seçiniz (zorunlu)</option>
                                     <option value="5">5 - Çok memnunum</option>
                                     <option value="4">4 - Memnunum</option>

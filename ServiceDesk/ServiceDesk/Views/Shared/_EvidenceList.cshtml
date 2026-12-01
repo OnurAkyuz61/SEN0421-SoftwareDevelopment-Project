@@ -65,6 +65,7 @@ else
                     <form asp-controller="Nonconformities" asp-action="RemoveEvidence" asp-route-id="@f.Id"
                           method="post" class="attach-del">
                         <button class="btn btn-sm btn-light border text-danger" title="Kanıt dosyasını kaldır"
+                                aria-label="@f.FileName kanıt dosyasını kaldır"
                                 onclick="return confirm('&quot;@f.FileName&quot; kaldırılsın mı? Kayıt kanıtsız kalırsa kapatılamaz.');">
                             <i class="bi bi-trash"></i>
                         </button>

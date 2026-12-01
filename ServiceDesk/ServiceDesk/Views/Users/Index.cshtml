@@ -94,11 +94,12 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Kullanıcı listesi</caption>
             <thead>
                 <tr>
-                    <th>Ad Soyad</th><th>E-posta</th><th>Telefon</th>
-                    <th>Birim / Ekip</th><th>Rol</th><th>Durum</th><th>Son giriş</th>
-                    @if (yonetici) { <th class="text-end">İşlem</th> }
+                    <th scope="col">Ad Soyad</th><th scope="col">E-posta</th><th scope="col">Telefon</th>
+                    <th scope="col">Birim / Ekip</th><th scope="col">Rol</th><th scope="col">Durum</th><th scope="col">Son giriş</th>
+                    @if (yonetici) { <th scope="col" class="text-end">İşlem</th> }
                 </tr>
             </thead>
             <tbody>
@@ -216,7 +217,8 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm mb-0">
-            <thead><tr><th>E-posta</th><th>Sonuç</th><th>IP</th><th class="text-end">Zaman</th></tr></thead>
+            <caption class="visually-hidden">Son giriş denemeleri</caption>
+            <thead><tr><th scope="col">E-posta</th><th scope="col">Sonuç</th><th scope="col">IP</th><th scope="col" class="text-end">Zaman</th></tr></thead>
             <tbody>
                 @{ var denemeler = (List<LoginAttempt>)ViewBag.LoginAttempts; }
                 @if (!denemeler.Any())

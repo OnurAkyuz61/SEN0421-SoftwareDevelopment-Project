@@ -139,8 +139,8 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">Sorumlu</label>
-                        <select name="responsibleId" class="form-select form-select-sm">
+                        <label for="f-responsibleId" class="form-label small text-muted mb-1">Sorumlu</label>
+                        <select id="f-responsibleId" name="responsibleId" class="form-select form-select-sm">
                             <option value="">-</option>
                             @foreach (var u in staff)
                             {
@@ -149,13 +149,13 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">Termin</label>
-                        <input type="datetime-local" name="dueAt" class="form-control form-control-sm"
+                        <label for="f-dueAt" class="form-label small text-muted mb-1">Termin</label>
+                        <input id="f-dueAt" type="datetime-local" name="dueAt" class="form-control form-control-sm"
                                value="@(AppTime.ToLocal(n.DueAt)?.ToString("yyyy-MM-ddTHH:mm"))" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small text-muted mb-1">Durum</label>
-                        <select name="status" class="form-select form-select-sm" data-nc-status>
+                        <label for="f-status" class="form-label small text-muted mb-1">Durum</label>
+                        <select id="f-status" name="status" class="form-select form-select-sm" data-nc-status>
                             @foreach (var s in Enum.GetValues<NonconformityStatus>())
                             {
                                 <option value="@s" selected="@(s == n.Status)">@Ui.NonconformityStatusText(s)</option>

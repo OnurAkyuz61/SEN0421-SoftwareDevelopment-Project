@@ -37,8 +37,16 @@
     string Gun(double? v) => v == null ? "—" : $"{v.Value.ToString("0.0")} gün";
 }
 
-@* Yazdırma düzeni: menü, üst bar ve süzgeç formu kâğıda çıkmaz; bölümler
-   sayfa ortasından bölünmez (site.css → @@media print). *@
+@* YAZDIRMA DÜZENİ (SDS-353)
+   Kurallar site.css → @@media print içinde; buradaki işaretler onları
+   sayfaya bağlar:
+     • .no-print  → kâğıda çıkmaz (süzgeç formu, CSV bağlantısı, Yazdır
+                    düğmesi, "ayrıntılı rapor" bağlantıları)
+     • .print-block → bölüm sayfa ortasından bölünmez
+     • .print-page  → bölüm YENİ SAYFADA başlar (md. 9.3 girdileri
+                      toplantıda tek tek ele alındığı için)
+   1. bölüm işaretlenmez: başlıkla birlikte ilk sayfada kalmalı, yoksa
+   çıktının ilk sayfası boş geliyordu. *@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
     <h4 class="fw-bold mb-0 me-auto">Yönetim gözden geçirme</h4>
     <a class="btn btn-sm btn-outline-secondary no-print"
@@ -92,6 +100,7 @@
 </form>
 
 @* ───── 1. Göstergeler (md. 9.1.1 / 9.3.2 c) ───────────────────────── *@
+@* 1. bölüm başlıkla birlikte ilk sayfada kalır: .print-page YOK *@
 <div class="panel mb-3 print-block">
     <div class="panel-head">
         1 · Göstergeler ve dönem karşılaştırması
@@ -117,12 +126,13 @@
         }
         <div class="table-responsive">
             <table class="table table-sm mb-0 align-middle">
+                <caption class="visually-hidden">Dönem göstergeleri ve önceki dönemle karşılaştırma</caption>
                 <thead>
                     <tr>
-                        <th>Gösterge</th>
-                        <th class="text-end">Dönem</th>
-                        <th class="text-end">Önceki dönem</th>
-                        <th class="text-end">Değişim</th>
+                        <th scope="col">Gösterge</th>
+                        <th scope="col" class="text-end">Dönem</th>
+                        <th scope="col" class="text-end">Önceki dönem</th>
+                        <th scope="col" class="text-end">Değişim</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -166,7 +176,7 @@
 </div>
 
 @* ───── 2. Uygunsuzluklar (md. 10.2) ──────────────────────────────── *@
-<div class="panel mb-3 print-block">
+<div class="panel mb-3 print-block print-page">
     <div class="panel-head">
         2 · Uygunsuzluk ve düzeltici faaliyetler
         <a class="small text-decoration-none ms-auto no-print"
@@ -174,16 +184,17 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm mb-0 align-middle">
+            <caption class="visually-hidden">Uygunsuzlukların kaynak bazında dağılımı</caption>
             <thead>
                 <tr>
-                    <th>Kaynak</th>
-                    <th class="text-end">Toplam</th>
-                    <th class="text-end">Açık / işlemde</th>
-                    <th class="text-end">Kapalı</th>
-                    <th class="text-end">Ort. kapanış</th>
-                    <th class="text-end">Termin uyumu</th>
-                    <th class="text-end">Termini geçen</th>
-                    <th class="text-end">Etkinlik doğrulama</th>
+                    <th scope="col">Kaynak</th>
+                    <th scope="col" class="text-end">Toplam</th>
+                    <th scope="col" class="text-end">Açık / işlemde</th>
+                    <th scope="col" class="text-end">Kapalı</th>
+                    <th scope="col" class="text-end">Ort. kapanış</th>
+                    <th scope="col" class="text-end">Termin uyumu</th>
+                    <th scope="col" class="text-end">Termini geçen</th>
+                    <th scope="col" class="text-end">Etkinlik doğrulama</th>
                 </tr>
             </thead>
             <tbody>
@@ -227,7 +238,7 @@
 </div>
 
 @* ───── 3. Memnuniyet (md. 9.1.2) ─────────────────────────────────── *@
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-3 print-page">
     <div class="col-lg-6">
         <div class="panel h-100 print-block">
             <div class="panel-head">3 · Anket sonuçları ve CSAT eğilimi</div>
@@ -259,7 +270,8 @@
                 else
                 {
                     <table class="table table-sm mb-0">
-                        <thead><tr><th>Ay</th><th class="text-end">Yanıt</th><th class="text-end">Ortalama</th><th class="text-end">Eşik altı</th></tr></thead>
+                        <caption class="visually-hidden">Aylık memnuniyet özeti</caption>
+                        <thead><tr><th scope="col">Ay</th><th scope="col" class="text-end">Yanıt</th><th scope="col" class="text-end">Ortalama</th><th scope="col" class="text-end">Eşik altı</th></tr></thead>
                         <tbody>
                             @foreach (var t in sv.Trend)
                             {
@@ -326,7 +338,7 @@
 </div>
 
 @* ───── 4. Bilgi bankası (md. 7.5 / 10.3) ─────────────────────────── *@
-<div class="panel mb-3 print-block">
+<div class="panel mb-3 print-block print-page">
     <div class="panel-head">
         4 · Bilgi bankası ve cevaplanamayan sorular
         <a class="small text-decoration-none ms-auto no-print" href="@Url.Action("KnowledgeUsage")">ayrıntılı rapor</a>
@@ -400,7 +412,7 @@
 </div>
 
 @* ───── 5. Depolama ve saklama (md. 7.5.3) ────────────────────────── *@
-<div class="panel mb-3 print-block">
+<div class="panel mb-3 print-block print-page">
     <div class="panel-head">5 · Depolama ve saklama (kaynakların yeterliliği)</div>
     <div class="panel-body">
         <div class="row g-3 mb-3">
@@ -465,7 +477,7 @@
 </div>
 
 @* ───── 6. Eskalasyon ve onay (md. 9.3.2 c) ───────────────────────── *@
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-3 print-page">
     <div class="col-lg-6">
         <div class="panel h-100 print-block">
             <div class="panel-head">

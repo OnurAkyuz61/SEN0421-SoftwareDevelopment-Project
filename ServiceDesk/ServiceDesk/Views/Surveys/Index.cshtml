@@ -42,7 +42,7 @@
                     <div class="d-flex align-items-center gap-2 mb-1">
                         <span class="small text-muted" style="width:12px">@s</span>
                         <div class="flex-grow-1 bg-light rounded" style="height:8px">
-                            <div class="rounded" style="height:8px;width:@oran.ToString("0.#")%;background:var(--accent, #0d6efd)"></div>
+                            <div class="rounded" style="height:8px;width:@oran.ToString("0.#")%;background:var(--sd-accent-fill)"></div>
                         </div>
                         <span class="small text-muted" style="width:28px">@adet</span>
                     </div>
@@ -89,7 +89,8 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>Talep</th><th>Dolduran</th><th>Puanlar</th><th>Yorum</th><th class="text-end">Tarih</th></tr></thead>
+            <caption class="visually-hidden">Anket değerlendirmeleri</caption>
+            <thead><tr><th scope="col">Talep</th><th scope="col">Dolduran</th><th scope="col">Puanlar</th><th scope="col">Yorum</th><th scope="col" class="text-end">Tarih</th></tr></thead>
             <tbody>
                 @if (!Model.Any())
                 {

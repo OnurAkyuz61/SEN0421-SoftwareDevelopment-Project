@@ -82,7 +82,9 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label fw-semibold">Ekler</label>
+                @* Yükleme alanının grup başlığı: kendi <label>'ı _UploadField içinde,
+                   bu yüzden burada label değil başlık kullanılıyor *@
+                <div class="form-label fw-semibold">Ekler</div>
                 <partial name="_UploadField" model="UploadKind.Ticket" />
             </div>
         </div>
