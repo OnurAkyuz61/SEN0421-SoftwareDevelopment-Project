@@ -4,6 +4,7 @@
     // CSV en fazla TicketListCsv.MaxRows satır indirir. Sayfalama zaten
     // toplam kaydı saydığı için ek sorgu olmadan uyarabiliyoruz.
     var csvKesilir = ((PagerInfo)ViewBag.Pager).TotalCount > TicketListCsv.MaxRows;
+    var assignStaff = (List<AppUser>)(ViewBag.AssignStaff ?? new List<AppUser>());
 
     // BOŞ DURUM (SDS-303): "hiç talep yok" ile "filtreye uyan yok" ayrı
     // metinler. Filtre uygulanmış mı: süzgeç alanlarından biri doluysa.
@@ -97,6 +98,29 @@
 @{
     var pager = (PagerInfo)ViewBag.Pager;
 }
+
+<div id="bulkAssignBar" class="panel panel-body mb-3" hidden
+     data-url="@Url.Action("BulkAssign")">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <strong class="me-1"><span id="bulkSelectedCount">0</span> seçili</strong>
+        <label class="visually-hidden" for="bulkAssignee">Personel</label>
+        <select id="bulkAssignee" class="form-select form-select-sm" style="max-width:220px">
+            <option value="">Personel seç…</option>
+            @foreach (var s in assignStaff)
+            {
+                <option value="@s.Id">@s.FullName</option>
+            }
+        </select>
+        <button type="button" id="bulkAssignBtn" class="btn btn-sm btn-primary">
+            <i class="bi bi-person-check"></i> Toplu ata
+        </button>
+        <button type="button" id="bulkUnassignBtn" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-person-x"></i> Atamayı kaldır
+        </button>
+        <span id="bulkAssignMsg" class="small text-muted" role="status"></span>
+    </div>
+</div>
+
 <!-- TABLO -->
 <div class="panel">
     <div class="panel-head">
@@ -109,20 +133,34 @@
         <table class="table table-hover">
             <caption class="visually-hidden">Talep listesi</caption>
             <thead>
-                <tr><th scope="col">No</th><th scope="col">Konu</th><th scope="col">Kategori</th><th scope="col">Öncelik</th><th scope="col">Durum</th><th scope="col">Atanan</th><th scope="col">SLA</th></tr>
+                <tr>
+                    <th scope="col" style="width:2.5rem">
+                        <input type="checkbox" id="bulkSelectAll" class="form-check-input"
+                               title="Sayfadakileri seç" aria-label="Sayfadaki atanabilir talepleri seç" />
+                    </th>
+                    <th scope="col">No</th><th scope="col">Konu</th><th scope="col">Kategori</th>
+                    <th scope="col">Öncelik</th><th scope="col">Durum</th><th scope="col">Atanan</th><th scope="col">SLA</th>
+                </tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
                 {
                     <partial name="_EmptyState" model="@(filtreVar
-                        ? BosDurum.FiltreBos("talep", Url.Action("Index"), colSpan: 7)
+                        ? BosDurum.FiltreBos("talep", Url.Action("Index"), colSpan: 8)
                         : BosDurum.KayitYok("Henüz açılmış talep yok.",
                             "Kullanıcılar portaldan talep açtıkça liste burada dolar.",
-                            ikon: "bi-inbox", colSpan: 7))" />
+                            ikon: "bi-inbox", colSpan: 8))" />
                 }
                 @foreach (var t in Model)
                 {
+                    var atanabilir = TicketWorkflow.IsOpen(t.Status);
                     <tr class="@(t.IsSlaBreached ? "sla-breach-row" : "")">
+                        <td>
+                            <input type="checkbox" class="form-check-input ticket-select"
+                                   value="@t.Id" disabled="@(!atanabilir)"
+                                   title="@(atanabilir ? "Seç" : "Kapalı talep atanamaz")"
+                                   aria-label="@Ui.TicketNo(t) seç" />
+                        </td>
                         <td class="text-muted small">@Ui.TicketNo(t)</td>
                         <td>
                             <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@t.Id">@t.Title</a>
@@ -151,3 +189,7 @@
     </div>
     <partial name="_Pager" model="pager" />
 </div>
+
+@section Scripts {
+    <script src="~/js/tickets-bulk-assign.js" asp-append-version="true"></script>
+}

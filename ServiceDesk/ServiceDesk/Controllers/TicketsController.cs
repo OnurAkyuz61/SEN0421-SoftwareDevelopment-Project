@@ -181,6 +181,12 @@ public class TicketsController : Controller
             .ToPageAsync(page);
 
         ViewBag.Pager = pager;
+        // Toplu atama çubuğu: aktif destek / yönetici
+        ViewBag.AssignStaff = await _db.Users.AsNoTracking()
+            .Where(u => u.IsActive && u.Role != UserRole.User)
+            .OrderBy(u => u.FirstName).ThenBy(u => u.LastName)
+            .ToListAsync();
+
         return View(list);
     }
 
