@@ -15,7 +15,8 @@
 | Kayıt saklama | Retention + OrphanScan | Tamam |
 | KVKK | Kullanıcı anonimleştirme | Tamam |
 | Kalite / güvenlik | QA haftası, CSP, UAT kapanışı | Tamam |
-| Teslim belgeleri | `docs/` Sprint 4 paketi + README güncellemesi | Tamam |
+| Teslim belgeleri | `docs/` Sprint 4 paketi + README güncellemesi (Türkçe ve İngilizce) | Tamam |
+| Arayüz dili | Türkçe / İngilizce düğmesi (TR / EN) | Tamam |
 
 ## 2. Önceki sprintlerden birikim
 

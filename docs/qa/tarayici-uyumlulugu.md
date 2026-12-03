@@ -64,6 +64,7 @@ Test sonuçları **Sheets → "Tarayıcı Matrisi"** sekmesinde doldurulur. Sat�
 | Bildirim zili (sayaç yoklaması) | | | | | |
 | Oturum zaman aşımı penceresi | | | | | |
 | Koyu / açık tema geçişi | | | | | |
+| TR / EN dil geçişi | | | | | |
 | Chatbot penceresi | | | | | |
 | Yazdır (talep detayı, yönetim gözden geçirme) | | | | | |
 | Hata sayfaları (404 / 403) | | | | | |

@@ -107,6 +107,12 @@
 
     function exactOrMonth(s) {
         if (Object.prototype.hasOwnProperty.call(exact, s)) { return exact[s]; }
+        // Türkçe sayı biçimi: "%36,8" → "36.8%", "9,2" → "9.2"
+        var num = /^(%?)(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?$/.exec(s);
+        if (num && (num[1] || num[3])) {
+            var n = num[2].replace(/\./g, ',') + (num[3] ? '.' + num[3] : '');
+            return num[1] ? n + '%' : n;
+        }
         if (MONTH_RE.test(s)) {
             return s.replace(new RegExp(Object.keys(MONTHS).join('|'), 'g'), function (w) { return MONTHS[w]; });
         }

@@ -41,7 +41,7 @@ dotnet list ServiceDesk\ServiceDesk.csproj package --vulnerable --include-transi
 dotnet list ServiceDesk.Tests\ServiceDesk.Tests.csproj package --vulnerable --include-transitive
 ```
 
-Çıktı `qa-sonuc-*.txt` dosyasının 4. bölümüne yazılır. **"has no vulnerable packages"** dışında bir sonuç çıkarsa önerilen yol, bütün EF Core paketlerini (ve `.config/dotnet-tools.json` içindeki `dotnet-ef`'i) **aynı** 8.0.x yamasına yükseltmek. Örneğin 8.0.10 → 8.0.34: aynı ana sürüm, kod değişikliği gerekmez. Sonra `qa-kontrol.bat` tekrar çalıştırılır.
+Çıktı `qa-sonuc-*.txt` dosyasının 4. bölümüne yazılır. **"has no vulnerable packages"** dışında bir sonuç çıkarsa önerilen yol, bütün EF Core paketlerini (ve `.config/dotnet-tools.json` içindeki `dotnet-ef`'i) **aynı** 10.0.x yamasına yükseltmek (ör. 10.0.14 → daha yeni bir 10.0.x): aynı ana sürüm, kod değişikliği gerekmez. Sonra `qa-kontrol.bat` tekrar çalıştırılır.
 
 ## Kaynaklar
 

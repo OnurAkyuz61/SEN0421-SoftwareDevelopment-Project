@@ -42,7 +42,8 @@ Durum: **Sprint 1–4 tamamlandı · teslime hazır**
 - Güvenlik başlıkları (CSP, XFO, nosniff…); QA haftası; UAT 96/96
 - .NET 8 → **.NET 10 (LTS)** geçişi (.NET 8 desteği 10 Kasım 2026'da bitti); EF Core / ASP.NET Core paketleri 10.0.14
 - macOS/Linux Docker SQL Server yolu; `/health`; canlıya çıkış listesi
-- Final teslim belgeleri (`docs/` altında Sprint 4 paketleri)
+- Final teslim belgeleri (`docs/` altında Sprint 4 paketleri), her birinin İngilizce `.en.md` sürümüyle
+- Türkçe / İngilizce arayüz düğmesi (TR / EN) ve koyu tema kontrast düzeltmeleri
 
 ---
 

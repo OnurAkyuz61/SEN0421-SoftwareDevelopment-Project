@@ -1,6 +1,8 @@
 # Teslim belgeleri — dizin
 
-ServiceDesk (SDS-07) projesinin bütün belgeleri bu klasörde, amaca göre gruplanmıştır. Proje bilgisi, kurulum ve çalıştırma için kök [README.md](../README.md).
+**Dil:** Türkçe · [English](README.en.md)
+
+ServiceDesk (SDS-07) projesinin bütün belgeleri bu klasörde, amaca göre gruplanmıştır. Her belgenin yanında `.en.md` uzantılı İngilizce sürümü vardır. Proje bilgisi, kurulum ve çalıştırma için kök [README.md](../README.md).
 
 ## raporlar/ — proje raporları
 
