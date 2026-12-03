@@ -6,7 +6,7 @@ Hata listesi: **Sheets → "SDS Hata Listesi"** (Google Sheets'e de aktarılabil
 
 | Kaynak | Kim | Çıktı |
 |---|---|---|
-| `qa-kontrol.bat` (derleme, bütün testler — 1261, paket taraması, migration) | Rana | Kırılan test → satır, Kaynak = "QA testi" |
+| `qa-kontrol.bat` (derleme, bütün testler — 1263, paket taraması, migration) | Rana | Kırılan test → satır, Kaynak = "QA testi" |
 | `tarayici_testi.py` (4 tarayıcı × 4 rol, bütün bağlantılar) | Rana | `hatalar.csv` → Sheets'e yapıştır, Kaynak = "Tarayıcı taraması" |
 | Elle keşif: "Test Planı" sekmesindeki rol × ekran senaryoları | Herkes kendi rolüne | Satır + ekran görüntüsü |
 | Gerçek Safari / iPhone | Mac'i olan üye | Satır, Tarayıcı = Safari |

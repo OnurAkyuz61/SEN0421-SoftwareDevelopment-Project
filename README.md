@@ -14,7 +14,7 @@
 
 ## Proje Durumu
 
-Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; QA paketi ve teslim belgeleri `docs/` altındadır.
+Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; macOS üzerinde elle de koşuldu ([22 senaryo, 4 bulgu düzeltildi](docs/test/uat-manuel-kosu-macos.md)). QA paketi ve teslim belgeleri `docs/` altındadır.
 
 ### Hazır olanlar
 - Giriş: e-posta + şifre → OTP kanal seçimi → 6 haneli kod; rol bazlı yönlendirme (`Admin`/`Agent` → Dashboard, `User` → Portal)
@@ -71,6 +71,19 @@ ServiceDesk, ISO 9001 süreçlerine uygun bir IT servis masası uygulamasıdır.
 
 ---
 
+## Ekran görüntüleri
+
+| | |
+|---|---|
+| ![Destek paneli genel bakış](docs/screenshots/04-dashboard.jpg) | ![Talep detayı](docs/screenshots/06-talep-detay.jpg) |
+| Destek paneli: KPI, SLA, CSAT | Talep detayı: eskalasyon, atama, öncelik |
+| ![Kullanıcı portalı](docs/screenshots/03-portal-taleplerim.jpg) | ![Yönetim gözden geçirme](docs/screenshots/18-yonetim-gozden-gecirme.jpg) |
+| Kullanıcı portalı | Yönetim gözden geçirme (ISO 9001 md. 9.3) |
+
+Tüm ekranlar (19): [docs/screenshots/README.md](docs/screenshots/README.md)
+
+---
+
 ## Kurulum
 
 Proje klasörü: `ServiceDesk/ServiceDesk`
@@ -118,7 +131,7 @@ LocalDB yalnızca Windows'ta vardır. macOS ve Linux'ta aynı motor (SQL Server 
 | Platform | Doğrulandı | Not |
 |---|---|---|
 | Windows 11 + LocalDB | `kurulum.bat` + `/health` | Varsayılan yol |
-| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | Bu bölümdeki adımlar. Ekipte Mac'i olan üye sonucu bu tabloya işler |
+| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | **Doğrulandı** (3 Aralık 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migration, bekleyen yok · [manuel UAT koşusu](docs/test/uat-manuel-kosu-macos.md) |
 
 Durdurmak: `docker compose -f docker-compose.sqlserver.yml down` (verilerle birlikte silmek için sonuna `-v`).
 

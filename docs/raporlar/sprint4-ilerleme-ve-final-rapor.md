@@ -35,7 +35,7 @@ MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesa
 | Metrik | Değer / referans |
 |---|---|
 | UAT | 96/96 geçti — `docs/test/uat-kabul-testi.md` |
-| Otomatik test | `ServiceDesk.Tests`: 1261 test — 1256 geçti, 0 başarısız, 5 atlandı (SQL Server performans ölçümleri) |
+| Otomatik test | `ServiceDesk.Tests`: 1263 test — 1258 geçti, 0 başarısız, 5 atlandı (SQL Server performans ölçümleri) |
 | QA paketi | `qa-kontrol.*` + `docs/qa/` |
 | Performans | 1000 talep ölçümü — `docs/raporlar/performans-raporu.md` |
 | V&V | `docs/standartlar/ieee-1012-vv-raporu.md` — kabul |
