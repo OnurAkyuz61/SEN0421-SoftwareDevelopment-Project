@@ -28,11 +28,13 @@ public class TicketsController : Controller
     private readonly TicketSlaService _sla;
     private readonly AttachmentQuota _quota;
     private readonly AgentWorkloadRanking _workload;
+    private readonly TicketCollaborationService _collab;
 
     public TicketsController(AppDbContext db, FileStorage files, CurrentUser current, NotificationService notify,
                              EscalationService escalation, ApprovalAuthority authority,
                              ApprovalChainResolver chain, ChangeResubmissionService resubmit, AuditService audit,
-                             TicketSlaService sla, AttachmentQuota quota, AgentWorkloadRanking workload)
+                             TicketSlaService sla, AttachmentQuota quota, AgentWorkloadRanking workload,
+                             TicketCollaborationService collab)
     {
         _db = db;
         _files = files;
@@ -46,6 +48,7 @@ public class TicketsController : Controller
         _sla = sla;
         _quota = quota;
         _workload = workload;
+        _collab = collab;
     }
 
     private AppUser Me => _current.User!;
@@ -764,48 +767,15 @@ public class TicketsController : Controller
     [HttpPost]
     public async Task<IActionResult> BulkAssign([FromBody] BulkAssignRequest? req)
     {
-        var ids = req?.TicketIds?.Distinct().ToList() ?? new List<int>();
-        if (ids.Count == 0) return BadRequest(new { error = "En az bir talep seçin." });
-        if (ids.Count > 200) return BadRequest(new { error = "Tek seferde en fazla 200 talep atanabilir." });
-
-        var assigneeId = req!.AssigneeId;
-        if (assigneeId != null &&
-            !await _db.Users.AnyAsync(u => u.Id == assigneeId && u.IsActive && u.Role != UserRole.User))
-            return BadRequest(new { error = "Seçilen kişiye talep atanamaz." });
-
-        var tickets = await _db.Tickets.VisibleTo(Me).Where(t => ids.Contains(t.Id)).ToListAsync();
-        var atanan = new List<int>();
-
-        foreach (var t in tickets)
-        {
-            // Kapanmış talep ve zaten aynı kişide olan talep atlanır
-            if (TicketWorkflow.IsFinished(t.Status) || t.AssigneeId == assigneeId) continue;
-
-            t.AssigneeId = assigneeId;
-            atanan.Add(t.Id);
-
-            if (assigneeId != null && assigneeId != Me.Id)
-                _notify.Queue(assigneeId.Value, NotificationType.Assigned,
-                    $"Size atandı: {Ui.TicketNo(t)} {t.Title}",
-                    $"Hedef çözüm: {AppTime.ToLocal(t.SlaDueAt):dd.MM.yyyy HH:mm}", t.Id);
-        }
-
-        if (atanan.Count > 0)
-        {
-            try { await _db.SaveChangesAsync(); }
-            catch (DbUpdateConcurrencyException)
-            {
-                TicketConcurrency.DiscardChanges(_db);
-                return Conflict(new { error = "Seçilen taleplerden biri bu sırada başkası tarafından güncellendi; tekrar deneyin." });
-            }
-            _notify.SignalDelivery();
-        }
-
+        var (error, result, conflict) = await _collab.BulkAssignAsync(
+            Me, req?.TicketIds ?? new List<int>(), req?.AssigneeId);
+        if (conflict) return Conflict(new { error });
+        if (error != null) return BadRequest(new { error });
         return Json(new
         {
-            assigned = atanan.Count,
-            assignedIds = atanan,
-            skippedIds = ids.Except(atanan).ToList()
+            assigned = result!.Assigned,
+            assignedIds = result.AssignedIds,
+            skippedIds = result.SkippedIds
         });
     }
 
@@ -836,137 +806,37 @@ public class TicketsController : Controller
     }
 
     // ───── Mükerrer talebi asıl talebe birleştirme ───────────────────────
-    // Mükerrer talep "Mükerrer" çözüm koduyla kapanır ve asıl talebe bağlanır;
-    // talep sahibi ve takipçileri asıl talebin takipçisi olur. Yazışma ve ekler
-    // taşınmaz, kendi kaydında kalır (denetim izi).
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Merge(int id, string? target, string? rowVersion)
     {
-        var dup = await _db.Tickets.Include(t => t.Followers).FirstOrDefaultAsync(t => t.Id == id);
-        if (dup == null || !TicketScope.CanSee(Me, dup)) return NotFound();
-        if (TicketConcurrency.Expect(_db, dup, rowVersion)) return await ConflictAsync(id);
-
-        target = target?.Trim();
-        var hedefId = int.TryParse(target?.TrimStart('#'), out var n) ? n : 0;
-        var main = string.IsNullOrEmpty(target) ? null
-            : await _db.Tickets.FirstOrDefaultAsync(t => t.Number == target || t.Id == hedefId);
-
-        string? hata =
-            main == null || !TicketScope.CanSee(Me, main) ? "Asıl talep bulunamadı."
-            : main.Id == dup.Id ? "Talep kendisiyle birleştirilemez."
-            : TicketWorkflow.IsFinished(dup.Status) ? "Çözülmüş veya kapanmış talep birleştirilemez."
-            : main.Status == TicketStatus.Closed ? "Asıl talep kapanmış; birleştirme yapılamaz."
-            : main.MergedIntoTicketId != null ? "Asıl talep de başka bir talebe birleştirilmiş."
-            : !TicketWorkflow.CanTransition(dup, TicketStatus.Closed).Allowed ? "Bu talep kapatılamaz."
-            : null;
-        if (hata != null)
+        var r = await _collab.MergeAsync(Me, id, target, rowVersion);
+        if (r.Message == "notfound") return NotFound();
+        if (r.Conflict) return await ConflictAsync(id);
+        if (!r.Ok)
         {
-            TempData["Err"] = hata;
+            TempData["Err"] = r.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
-
-        var now = AppTime.UtcNow;
-        dup.MergedIntoTicketId = main!.Id;
-        dup.ResolutionCode = ResolutionCode.Duplicate;
-        dup.RootCause = $"{Ui.TicketNo(main)} ile birleştirildi.";
-        await _sla.ApplyStatusAsync(dup, TicketStatus.Closed, now);
-
-        // Takipçiler asıl talebe taşınır — ama yalnızca asıl talebi
-        // GÖREBİLENLER (AddFollower ile aynı kural). Mükerrer talebin sahibi
-        // genelde son kullanıcıdır ve başkasının talebini portalda açamaz;
-        // takipçi yapılırsa kendisine açamayacağı bir talebin başlığını
-        // taşıyan bildirim giderdi. Birleştirmeden haberdar olması zaten
-        // aşağıdaki ayrı bildirimle sağlanıyor.
-        var mevcutTakipciler = await _db.TicketFollowers
-            .Where(f => f.TicketId == main.Id).Select(f => f.UserId).ToListAsync();
-        var adayIdler = dup.Followers.Select(f => f.UserId).Append(dup.RequesterId)
-            .Where(u => u != main.RequesterId && !mevcutTakipciler.Contains(u))
-            .Distinct()
-            .ToList();
-        var adaylar = await _db.Users.AsNoTracking()
-            .Where(u => adayIdler.Contains(u.Id) && u.IsActive)
-            .ToListAsync();
-        foreach (var aday in adaylar.Where(a => TicketScope.CanSearch(a, main)))
-            _db.TicketFollowers.Add(new TicketFollower { TicketId = main.Id, UserId = aday.Id, AddedAt = now });
-
-        _db.TicketComments.Add(new TicketComment
-        {
-            TicketId = dup.Id, AuthorId = Me.Id, IsInternal = false, CreatedAt = now,
-            Body = $"Bu talep {Ui.TicketNo(main)} numaralı talep ile birleştirildi. Gelişmeler o talep üzerinden yürütülecek."
-        });
-        _db.TicketComments.Add(new TicketComment
-        {
-            TicketId = main.Id, AuthorId = Me.Id, IsInternal = true, CreatedAt = now,
-            Body = $"{Ui.TicketNo(dup)} ({dup.RequesterName}) bu talebe birleştirildi: {dup.Title}"
-        });
-
-        _notify.Queue(dup.RequesterId, NotificationType.NewComment,
-            $"Talebiniz birleştirildi: {Ui.TicketNo(dup)}",
-            $"Talebiniz {Ui.TicketNo(main)} ile birleştirildi.", dup.Id);
-
-        TicketConcurrency.Touch(_db, main);
-        if (!await TrySaveAsync()) return await ConflictAsync(id);
-        _notify.SignalDelivery();
-
-        TempData["Ok"] = $"{Ui.TicketNo(dup)}, {Ui.TicketNo(main)} ile birleştirildi.";
-        return RedirectToAction(nameof(Details), new { id = main.Id });
+        TempData["Ok"] = r.Message;
+        return RedirectToAction(nameof(Details), new { id = r.RedirectTicketId ?? id });
     }
 
-    // ───── Takipçi (CC) ──────────────────────────────────────────────────
-    //
-    // Takipçinin TEK işlevi, talebe kullanıcıya görünen bir yanıt yazıldığında
-    // bildirim almaktır (bkz. AddComment). Bu yüzden aday, talebi GÖREBİLEN
-    // biri olmalı: göremeyecek birine gönderilen bildirim hem başkasının
-    // talebinin numarasını ve başlığını taşır hem de bağlantısı 404'e düşer
-    // ("bildirim geldi, açamıyorum"). Kural rol bazlı değil görünürlük
-    // bazlıdır ve tek yerde yazılı: TicketScope.CanSearch — son kullanıcı
-    // yalnızca kendi talebini, ekibi tanımlı destek personeli ekip kapsamını,
-    // yönetici hepsini görür.
+    // ───── Takipçi (CC) — kurallar TicketCollaborationService / TicketScope ─
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AddFollower(int id, int userId)
     {
-        var ticket = await _db.Tickets.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id);
-        if (ticket == null || !TicketScope.CanSee(Me, ticket)) return NotFound();
-
-        var aday = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId && u.IsActive);
-
-        if (aday == null)
-            TempData["Err"] = "Seçilen kullanıcı takipçi olarak eklenemez.";
-        else if (!TicketScope.CanSearch(aday, ticket))
-            TempData["Err"] = $"{aday.FullName} bu talebi göremediği için takipçi olarak eklenemez: " +
-                              "takipçi, talebe yazılan yanıtların bildirimini alır ve talebi açabilmelidir.";
-        else if (userId == ticket.RequesterId)
-            TempData["Err"] = "Talep sahibi zaten bilgilendiriliyor.";
-        else if (await _db.TicketFollowers.AnyAsync(f => f.TicketId == id && f.UserId == userId))
-            TempData["Err"] = "Bu kullanıcı zaten takipçi.";
-        else
-        {
-            _db.TicketFollowers.Add(new TicketFollower { TicketId = id, UserId = userId });
-            try
-            {
-                await _db.SaveChangesAsync();
-                TempData["Ok"] = "Takipçi eklendi.";
-            }
-            catch (DbUpdateException ex) when (AppDbContext.IsUniqueViolation(ex))
-            {
-                TempData["Err"] = "Bu kullanıcı zaten takipçi.";
-            }
-        }
+        var r = await _collab.AddFollowerAsync(Me, id, userId);
+        if (r.Message == "notfound") return NotFound();
+        TempData[r.Ok ? "Ok" : "Err"] = r.Message;
         return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveFollower(int id, int userId)
     {
-        if (!await CanSeeAsync(id)) return NotFound();
-
-        var f = await _db.TicketFollowers.FirstOrDefaultAsync(x => x.TicketId == id && x.UserId == userId);
-        if (f != null)
-        {
-            _db.TicketFollowers.Remove(f);
-            await _db.SaveChangesAsync();
-            TempData["Ok"] = "Takipçi çıkarıldı.";
-        }
+        var r = await _collab.RemoveFollowerAsync(Me, id, userId);
+        if (r.Message == "notfound") return NotFound();
+        if (!string.IsNullOrEmpty(r.Message)) TempData["Ok"] = r.Message;
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -974,21 +844,15 @@ public class TicketsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateTags(int id, string? tags, string? rowVersion)
     {
-        var ticket = await _db.Tickets.FindAsync(id);
-        if (ticket == null || !TicketScope.CanSee(Me, ticket)) return NotFound();
-        if (TicketConcurrency.Expect(_db, ticket, rowVersion)) return await ConflictAsync(id);
-
-        var (value, error) = TicketTags.Parse(tags);
-        if (error != null)
+        var r = await _collab.UpdateTagsAsync(Me, id, tags, rowVersion);
+        if (r.Message == "notfound") return NotFound();
+        if (r.Conflict) return await ConflictAsync(id);
+        if (!r.Ok)
         {
-            TempData["Err"] = error;
+            TempData["Err"] = r.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
-
-        ticket.Tags = value;
-        if (!await TrySaveAsync()) return await ConflictAsync(id);
-
-        TempData["Ok"] = "Etiketler kaydedildi.";
+        TempData["Ok"] = r.Message;
         return RedirectToAction(nameof(Details), new { id });
     }
 
