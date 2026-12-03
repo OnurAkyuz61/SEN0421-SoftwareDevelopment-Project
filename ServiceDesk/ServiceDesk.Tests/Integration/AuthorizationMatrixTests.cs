@@ -34,6 +34,7 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
         ("/Chatbot/Unanswered",              302, 302, 200, 200),
 
         ("/Reports/WorkMinutes",             302, 302, 200, 200),
+        ("/Reports/SlaByDepartment",         302, 302, 200, 200),
         ("/Reports/KnowledgeUsage",          302, 302, 200, 200),
         ("/Reports/Nonconformities",         302, 302, 200, 200),
         ("/Reports/ManagementReview",        302, 302, 200, 200),

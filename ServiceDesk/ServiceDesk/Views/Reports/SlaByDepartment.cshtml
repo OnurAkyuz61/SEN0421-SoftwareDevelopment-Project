@@ -1,0 +1,103 @@
+@model IReadOnlyList<DepartmentSlaCompliancePolicy.Row>
+@using ServiceDesk.Controllers
+@{
+    ViewData["Title"] = "Birim SLA uyumu";
+    var f = (ReportsController.DepartmentSlaFilter)ViewBag.Filter;
+    var total = Model.Sum(r => r.TotalTickets);
+    var breached = Model.Sum(r => r.BreachedTickets);
+    var rate = DepartmentSlaCompliancePolicy.ComplianceRate(total, breached);
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto">
+        <h4 class="fw-bold mb-0">Birim bazlı SLA uyumu</h4>
+        <div class="text-muted small">
+            Dönemde açılan talepler · talep sahibinin birimi · <code>/api/reports/sla-by-department</code> ile aynı hesap
+        </div>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary"
+       href="@Url.Action("SlaByDepartmentCsv", new { f.From, f.To })">
+        <i class="bi bi-filetype-csv"></i> CSV indir
+    </a>
+</div>
+
+<form method="get" class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="f-from" class="form-label small text-muted mb-1">Başlangıç</label>
+                <input id="f-from" type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label for="f-to" class="form-label small text-muted mb-1">Bitiş</label>
+                <input id="f-to" type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i> Filtrele</button></div>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-4">
+        <div class="panel h-100"><div class="panel-body">
+            <div class="text-muted small">Talep</div>
+            <div class="fs-5 fw-bold">@total</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="panel h-100"><div class="panel-body">
+            <div class="text-muted small">SLA ihlali</div>
+            <div class="fs-5 fw-bold">@breached</div>
+        </div></div>
+    </div>
+    <div class="col-sm-4">
+        <div class="panel h-100"><div class="panel-body">
+            <div class="text-muted small">Genel uyum</div>
+            <div class="fs-5 fw-bold">%@rate.ToString("0.0")</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <span>@Model.Count birim · @f.From?.ToString("dd.MM.yyyy") – @f.To?.ToString("dd.MM.yyyy")</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <caption class="visually-hidden">Birim bazlı SLA uyum tablosu</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Birim</th>
+                    <th scope="col" class="text-end">Talep</th>
+                    <th scope="col" class="text-end">İhlal</th>
+                    <th scope="col" class="text-end">SLA uyum</th>
+                    <th scope="col" class="text-end">İlk yanıt ölçülen</th>
+                    <th scope="col" class="text-end">İlk yanıt ihlal</th>
+                    <th scope="col" class="text-end">İlk yanıt uyum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Bu dönemde talep yok</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.DepartmentName</td>
+                        <td class="text-end">@r.TotalTickets</td>
+                        <td class="text-end">@r.BreachedTickets</td>
+                        <td class="text-end">
+                            <span class="tag @(r.SlaComplianceRate < 80 ? "tag-red" : r.SlaComplianceRate < 95 ? "tag-amber" : "tag-green")">
+                                %@r.SlaComplianceRate.ToString("0.0")
+                            </span>
+                        </td>
+                        <td class="text-end">@r.FirstResponseMeasured</td>
+                        <td class="text-end">@r.FirstResponseBreached</td>
+                        <td class="text-end">%@r.FirstResponseComplianceRate.ToString("0.0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

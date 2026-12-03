@@ -108,11 +108,13 @@ public class ReportsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly ManagementReviewService _review;
+    private readonly DepartmentSlaCompliance _deptSla;
 
-    public ReportsController(AppDbContext db, ManagementReviewService review)
+    public ReportsController(AppDbContext db, ManagementReviewService review, DepartmentSlaCompliance deptSla)
     {
         _db = db;
         _review = review;
+        _deptSla = deptSla;
     }
 
     private IQueryable<EscalationRecord> Query(EscalationReportFilter f)
@@ -448,6 +450,46 @@ public class ReportsController : Controller
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(bytes, "text/csv; charset=utf-8",
             $"yonetim-gozden-gecirme-{period.FromLocal:yyyyMMdd}-{period.ToLocal:yyyyMMdd}.csv");
+    }
+
+    // ───── Birim bazlı SLA uyum (api/reports/sla-by-department ile aynı kaynak) ─
+    public class DepartmentSlaFilter
+    {
+        public DateTime? From { get; set; }
+        public DateTime? To { get; set; }
+    }
+
+    public async Task<IActionResult> SlaByDepartment([FromQuery] DepartmentSlaFilter f)
+    {
+        var (fromLocal, toLocal, rows) = await _deptSla.ReportAsync(f.From, f.To);
+        f.From = fromLocal;
+        f.To = toLocal;
+        ViewBag.Filter = f;
+        return View(rows);
+    }
+
+    public async Task<IActionResult> SlaByDepartmentCsv([FromQuery] DepartmentSlaFilter f)
+    {
+        var (fromLocal, toLocal, rows) = await _deptSla.ReportAsync(f.From, f.To);
+        var sb = new StringBuilder();
+        sb.AppendLine("Birim;Talep;İhlal;SLA uyum %;İlk yanıt ölçülen;İlk yanıt ihlal;İlk yanıt uyum %");
+        foreach (var r in rows)
+        {
+            sb.AppendLine(string.Join(';', new[]
+            {
+                r.DepartmentName,
+                r.TotalTickets.ToString(CultureInfo.InvariantCulture),
+                r.BreachedTickets.ToString(CultureInfo.InvariantCulture),
+                r.SlaComplianceRate.ToString("0.0", CultureInfo.InvariantCulture),
+                r.FirstResponseMeasured.ToString(CultureInfo.InvariantCulture),
+                r.FirstResponseBreached.ToString(CultureInfo.InvariantCulture),
+                r.FirstResponseComplianceRate.ToString("0.0", CultureInfo.InvariantCulture)
+            }.Select(Csv)));
+        }
+
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        return File(bytes, "text/csv; charset=utf-8",
+            $"sla-birim-{fromLocal:yyyyMMdd}-{toLocal:yyyyMMdd}.csv");
     }
 
     // ───── Personel efor (work minutes) ──────────────────────────────────
