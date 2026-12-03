@@ -187,7 +187,7 @@
                             @if (!guncel && duzenleyebilir)
                             {
                                 <form asp-action="Revert" method="post" class="d-inline"
-                                      onsubmit="return confirm('@r.VersionNo. sürüme geri dönülecek. Makalenin şu anki hali yeni sürüm olarak geçmişte kalır. Onaylıyor musunuz?');">
+                                      data-confirm="@r.VersionNo. sürüme geri dönülecek. Makalenin şu anki hali yeni sürüm olarak geçmişte kalır. Onaylıyor musunuz?">
                                     <input type="hidden" name="id" value="@Model.Id" />
                                     <input type="hidden" name="revisionId" value="@r.Id" />
                                     <button class="btn btn-outline-secondary btn-sm">

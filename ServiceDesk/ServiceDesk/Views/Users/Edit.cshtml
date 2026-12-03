@@ -26,7 +26,7 @@
         @if (Me.Role == UserRole.Admin && !kendim && Model.IsActive && !anonim)
         {
             <form asp-action="ForceLogout" method="post" class="d-inline"
-                  onsubmit="return confirm('Bu kullanıcının tüm açık oturumları sonlandırılsın mı?');">
+                  data-confirm="Bu kullanıcının tüm açık oturumları sonlandırılsın mı?">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="Açık oturumları sonlandır">
                     <i class="bi bi-box-arrow-right"></i> Zorla çıkış
@@ -36,7 +36,7 @@
         @if (Me.Role == UserRole.Admin && !kendim && !anonim)
         {
             <form asp-action="Anonymize" method="post" class="d-inline"
-                  onsubmit="return confirm('KVKK anonimleştirme geri alınamaz. Ad, e-posta, telefon ve şifre silinir; hesap pasifleşir. Talep geçmişi Id ile kalır. Devam edilsin mi?');">
+                  data-confirm="KVKK anonimleştirme geri alınamaz. Ad, e-posta, telefon ve şifre silinir; hesap pasifleşir. Talep geçmişi Id ile kalır. Devam edilsin mi?">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Kişisel verileri sil (KVKK)">
                     <i class="bi bi-incognito"></i> Anonimleştir
@@ -264,7 +264,7 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
+    <script nonce="@Context.CspNonce()">
         (function () {
             var dep = document.getElementById('userDepartment');
             var team = document.getElementById('userTeam');

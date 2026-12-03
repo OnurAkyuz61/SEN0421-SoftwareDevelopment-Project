@@ -33,6 +33,19 @@ System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = trTR;
 
 var builder = WebApplication.CreateBuilder(hostArgs);
 
+// ───── GÜNLÜK DOSYASI ────────────────────────────────────────────────────
+// Logs/servicedesk-YYYYMMDD.log; her satırda hata sayfasındaki "takip
+// numarası" ile eşleşen izleme kodu bulunur (bkz. FileLogging.cs).
+// Ayarlar appsettings.json → "FileLogging".
+builder.AddServiceDeskFileLogging();
+
+// Yanıtlarda "Server: Kestrel" başlığı gönderilmez (sunucu yazılımı ifşa edilmez)
+builder.WebHost.ConfigureKestrel(k => k.AddServerHeader = false);
+
+// ───── GÜVENLİK BAŞLIKLARI (CSP, X-Frame-Options, Referrer-Policy …) ──────
+builder.Services.Configure<SecurityHeadersSettings>(
+    builder.Configuration.GetSection(SecurityHeadersSettings.Section));
+
 builder.Services.AddControllersWithViews(opt =>
 {
     // Şifre süresi dolunca profil dışına çıkışı engeller (Auth:PasswordMaxAgeDays)
@@ -169,6 +182,12 @@ builder.Services.AddSession(opt =>
 
 var app = builder.Build();
 
+// ───── CANLI ORTAM ÖN KONTROLÜ ───────────────────────────────────────────
+// Bağlantı dizesi yoksa / LocalDB ise uygulama açılmaz; diğer eksikler
+// (AllowedHosts "*", e-posta Logging modunda …) günlüğe uyarı olarak yazılır.
+if (app.Environment.IsProduction())
+    ProductionReadiness.Enforce(app.Configuration, app.Logger);
+
 // ───── GELİŞTİRME KOLAYLIĞI ───────────────────────────────────────────────
 // Panel ve raporların dolu görünmesi için örnek veri üretir. Yalnızca
 // Development'ta ve veritabanı boşsa çalışır. Canlıya çıkmadan önce bu blok
@@ -214,13 +233,10 @@ if (!app.Environment.IsDevelopment())
 // sayfayı gösterir. Durum kodu korunur.
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?code={0}");
 
-// Tarayıcı, sunucunun bildirdiği içerik türünü "tahmin" ederek değiştiremez
-// (ör. HTML içeren bir metin dosyasını sayfa gibi çalıştıramaz)
-app.Use(async (ctx, next) =>
-{
-    ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    await next();
-});
+// Güvenlik başlıkları: Content-Security-Policy (istek başına nonce),
+// X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy,
+// Permissions-Policy. Ayrıntı: Services/SecurityHeaders.cs
+app.UseSecurityHeaders();
 
 app.UseHttpsRedirection();
 // Her isteğin kültürü de tr-TR: iş parçacığı havuzundan gelen istek
@@ -237,6 +253,9 @@ app.UseRouting();
 app.UseSession();
 app.UseRateLimiter();   // session'dan sonra: bölüm anahtarı kullanıcı / bekleyen girişten üretilir
 app.UseAuthorization();
+
+// Kurulum / izleme: veritabanı bağlantısı + bekleyen migration (bkz. HealthEndpoint.cs)
+app.MapServiceDeskHealth();
 
 app.MapControllerRoute(
     name: "default",

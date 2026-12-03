@@ -57,3 +57,31 @@
         return araliginAslı.call(this, sayi, element, param);
     };
 })();
+
+// ───── CVE-2025-3573 KORUMASI (jquery-validation < 1.20.0) ───────────────
+// jquery-validation'ın showLabel() fonksiyonu hata metnini .html() ile
+// yazıyor; metin kullanıcı kontrolündeki bir değer içerirse HTML/JS olarak
+// yorumlanabilir (XSS, CVSS 6.1). 1.20.0 sürümü "escapeHtml" ayarını getirdi
+// (varsayılanı kapalı). Projedeki dosya 1.19.5:
+//   • Kütüphane 1.20+ ise: escapeHtml açılır.
+//   • Daha eskiyse: metin showLabel'a gitmeden önce HTML'den arındırılır.
+// Kütüphane güncellenince bu blok yine doğru çalışır (çift kaçış yapmaz).
+// Bkz. docs/qa/kutuphane-taramasi.md
+(function () {
+    'use strict';
+    if (!window.jQuery || !jQuery.validator) { return; }
+    var $ = jQuery;
+
+    if (Object.prototype.hasOwnProperty.call($.validator.defaults, 'escapeHtml')) {
+        $.validator.setDefaults({ escapeHtml: true });
+        return;
+    }
+
+    var asilShowLabel = $.validator.prototype.showLabel;
+    $.validator.prototype.showLabel = function (element, message) {
+        if (typeof message === 'string') {
+            message = $('<div>').text(message).html();
+        }
+        return asilShowLabel.call(this, element, message);
+    };
+})();

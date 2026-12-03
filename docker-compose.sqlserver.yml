@@ -1,0 +1,39 @@
+# ServiceDesk — macOS / Linux için SQL Server (Docker)
+#
+# LocalDB yalnızca Windows'ta çalışır. macOS ve Linux'ta aynı veritabanı
+# motorunu (SQL Server 2022) Docker'da çalıştırırız; projede kod değişikliği
+# gerekmez, yalnızca bağlantı dizesi değişir.
+#
+#   docker compose -f docker-compose.sqlserver.yml up -d
+#   export ConnectionStrings__DefaultConnection="Server=localhost,1433;Database=ServiceDeskDb;User Id=sa;Password=Guclu_Sifre1;TrustServerCertificate=True"
+#   cd ServiceDesk/ServiceDesk && ./kurulum.sh && dotnet run
+#
+# Apple Silicon (M1/M2/M3): Docker Desktop → Settings → General →
+# "Use Rosetta for x86_64/amd64 emulation on Apple Silicon" açık olmalı.
+#
+# Durdurmak:      docker compose -f docker-compose.sqlserver.yml down
+# Veriyi silmek:  docker compose -f docker-compose.sqlserver.yml down -v
+#
+# Şifre yalnızca yerel geliştirme içindir; canlı ortamda kullanılmaz.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: servicedesk-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Guclu_Sifre1"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - servicedesk-sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  servicedesk-sql-data:

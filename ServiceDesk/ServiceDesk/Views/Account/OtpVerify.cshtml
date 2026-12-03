@@ -108,7 +108,7 @@
        Development + bu bilgisayar. *@
     @if (demoCode != null && !codeErrors.Any())
     {
-        <script>
+        <script nonce="@Context.CspNonce()">
             window.addEventListener('load', function () {
                 setTimeout(function () {
                     window.SdOtp && window.SdOtp.fill(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(demoCode)));

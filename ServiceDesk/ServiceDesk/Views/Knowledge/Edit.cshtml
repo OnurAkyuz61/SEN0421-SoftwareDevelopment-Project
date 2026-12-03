@@ -136,7 +136,7 @@
 </form>
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.CspNonce()">
         // Başlık karakter sayacı ve canlı önizleme
         const baslik = document.getElementById('title');
         const metin = document.getElementById('body');

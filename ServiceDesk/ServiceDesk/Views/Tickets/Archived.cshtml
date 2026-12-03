@@ -74,7 +74,7 @@
                         {
                             <td class="text-end">
                                 <form asp-action="Restore" asp-route-id="@t.Id" method="post"
-                                      onsubmit="return confirm('@Ui.TicketNo(t) arşivden geri yüklensin mi?');">
+                                      data-confirm="@Ui.TicketNo(t) arşivden geri yüklensin mi?">
                                     <button class="btn btn-sm btn-outline-success text-nowrap"><i class="bi bi-arrow-counterclockwise"></i> Geri yükle</button>
                                 </form>
                             </td>

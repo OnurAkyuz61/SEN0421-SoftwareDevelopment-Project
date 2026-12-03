@@ -64,6 +64,10 @@ public class SlaMonitorService : BackgroundService
         catch (OperationCanceledException) { return false; }
     }
 
+    // Tek tarama turu. Arka plan döngüsü bunu dakikada bir çağırır; testler
+    // ve smoke senaryoları (eskalasyon) zamanlayıcıyı beklemeden çağırabilir.
+    public Task RunOnceAsync(CancellationToken token = default) => ScanAsync(token);
+
     private async Task ScanAsync(CancellationToken token)
     {
         using var scope = _scopes.CreateScope();

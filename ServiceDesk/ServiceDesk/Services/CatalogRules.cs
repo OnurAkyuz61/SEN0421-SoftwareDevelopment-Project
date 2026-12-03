@@ -57,6 +57,25 @@ public static class CatalogRules
     public static bool CanLeadTeam(AppUser? user) =>
         user is { IsActive: true } && user.Role is UserRole.Agent or UserRole.Admin;
 
+    // Yeni talep için hizmet kalemi (portal formu). Liste yalnızca aktif
+    // kalemleri gösterir; bu kontrol form kurcalamasına, eski sekmede kalan
+    // forma ve talep yazılırken yönetici tarafından pasifleştirilen kaleme
+    // karşı sunucu tarafında uygulanır. Kullanıcıya NE olduğunu ve NE
+    // yapabileceğini söyler (önceden yalnızca "Geçerli bir hizmet seçin").
+    // Category yüklenmiş olmalı (kategori kontrolü için).
+    public static string? ServiceItemError(ServiceItem? item)
+    {
+        if (item is null)
+            return "Seçtiğiniz hizmet bulunamadı; kaldırılmış olabilir. Listeden yeniden seçin "
+                 + "ya da hizmet seçmeden kategoriyle devam edin.";
+        if (!item.IsActive)
+            return $"\"{item.Name}\" hizmeti artık kullanılmıyor (pasif). Listeden başka bir hizmet seçin "
+                 + "ya da hizmet seçmeden kategoriyle devam edin.";
+        if (item.Category is { IsActive: false })
+            return $"\"{item.Name}\" hizmetinin kategorisi pasif; bu hizmetle yeni talep açılamaz.";
+        return null;
+    }
+
     // Yeni talep için kategori: kayıt var mı, aktif mi, üstü pasif mi?
     // Parent yüklenmiş olmalı (üst kontrolü için); yoksa yalnızca kendi IsActive bakılır.
     public static string? TicketCategoryError(Category? category)

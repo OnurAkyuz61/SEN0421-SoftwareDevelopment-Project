@@ -99,7 +99,7 @@
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/upload.js" asp-append-version="true"></script>
     <script src="~/js/article-suggest.js" asp-append-version="true"></script>
-    <script>
+    <script nonce="@Context.CspNonce()">
         (function () {
             var svc = document.getElementById('ticketServiceItem');
             var cat = document.getElementById('ticketCategory');

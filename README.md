@@ -29,7 +29,10 @@ Uygulamanın temel akışları çalışır durumda; Sprint 2’de güvenlik, do�
 - Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory) ve kapsam raporu
 
 ### Bilinen kısıtlar / sonraki adımlar
-- OTP SMS/WhatsApp ve e-posta gönderimi simülasyon (Development’ta demo kod / log)
+
+> **Kapsam dışı — simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek bir sağlayıcıya bağlı değildir; mesaj / dosya uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı ve test SMTP sunucusuyla deneme: [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md)
+
+- OTP SMS/WhatsApp gönderimi simülasyon (Development’ta demo kod / log)
 - Chatbot varsayılan olarak geliştirme sağlayıcısıyla (`Logging`) çalışır; gerçek yapay zekâ için API anahtarı gerekir
 - Gerçek SMTP / SMS sağlayıcı entegrasyonu
 
@@ -81,6 +84,48 @@ dotnet run
 ```
 
 > `kurulum.sh`, `kurulum.bat`ın karşılığıdır: paketleri indirir, `dotnet-ef` 8.0.10'u hazırlar, bekleyen model değişikliği varsa migration üretir, veritabanını günceller. LocalDB yalnızca Windows'ta çalıştığı için macOS / Linux'ta bağlantı dizesi değiştirilmelidir; iki seçenek (Docker içinde SQL Server ya da SQLite) `kurulum.sh` dosyasının başındaki açıklamada adım adım yazılıdır. Betik Windows'a özgü LocalDB adımını sessizce atlamaz: platformu bildirir ve bağlantı dizesi tanımlı değilse uyarır.
+
+### macOS / Linux: SQL Server'ı Docker'da çalıştırma
+
+LocalDB yalnızca Windows'ta vardır. macOS ve Linux'ta aynı motor (SQL Server 2022) Docker'da çalıştırılır. **Kod değişikliği gerekmez**, yalnızca bağlantı dizesi değişir.
+
+1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurun. **Apple Silicon (M1/M2/M3):** Settings → General → *Use Rosetta for x86_64/amd64 emulation* açık olmalı.
+2. Depo kök klasöründe SQL Server'ı başlatın:
+   ```bash
+   docker compose -f docker-compose.sqlserver.yml up -d
+   docker compose -f docker-compose.sqlserver.yml ps      # STATUS: healthy olana kadar bekleyin (~30 sn)
+   ```
+3. Bağlantı dizesini **bu terminal oturumu için** verin (dosyaya yazılmaz):
+   ```bash
+   export ConnectionStrings__DefaultConnection="Server=localhost,1433;Database=ServiceDeskDb;User Id=sa;Password=Guclu_Sifre1;TrustServerCertificate=True"
+   ```
+   Kalıcı yapmak isterseniz: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<aynı değer>"` (proje klasöründe).
+4. Kurulum ve çalıştırma:
+   ```bash
+   cd ServiceDesk/ServiceDesk
+   chmod +x kurulum.sh && ./kurulum.sh
+   dotnet run
+   ```
+5. **Kurulumu doğrulayın:** tarayıcıda `http://localhost:5220/health` → `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0`.
+
+| Platform | Doğrulandı | Not |
+|---|---|---|
+| Windows 11 + LocalDB | `kurulum.bat` + `/health` | Varsayılan yol |
+| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | Bu bölümdeki adımlar. Ekipte Mac'i olan üye sonucu bu tabloya işler |
+
+Durdurmak: `docker compose -f docker-compose.sqlserver.yml down` (verilerle birlikte silmek için sonuna `-v`).
+
+### Kurulum doğrulama: `/health`
+
+Uygulama çalışırken `GET /health` giriş istemeden durumu JSON olarak döner:
+
+| `status` | HTTP | Anlamı | Ne yapılır |
+|---|---|---|---|
+| `Healthy` | 200 | Veritabanına bağlı, bekleyen migration yok | — |
+| `Degraded` | 200 | Bağlı ama uygulanmamış migration var (`migrations.pendingNames`) | `dotnet ef database update` |
+| `Unhealthy` | 503 | Veritabanına bağlanılamıyor | Bağlantı dizesi / SQL Server / LocalDB (`sqllocaldb start MSSQLLocalDB`) |
+
+Bağlantı dizesi, sunucu adı veya hata ayrıntısı yanıtta **yer almaz**; ayrıntı `Logs/servicedesk-YYYYMMDD.log` dosyasındadır.
 
 ### Elle
 ```bash
@@ -135,6 +180,34 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Kullanıcı kabul testi (SDS-356):** [`docs/uat-kabul-testi.md`](docs/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
 - **Yönetim gözden geçirme demo senaryosu (SDS-265):** [`docs/yonetim-gozden-gecirme-demo.md`](docs/yonetim-gozden-gecirme-demo.md) — md. 9.3 paketinin sunum akışı ve ekran ↔ CSV eşleşmesi
 - **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/performans-raporu.md`](docs/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
+
+### Kalite güvencesi (QA) — tek komut
+
+Windows:
+
+```bat
+cd ServiceDesk
+qa-kontrol.bat
+```
+
+macOS / Linux: `cd ServiceDesk && ./qa-kontrol.sh`
+
+Derleme → bütün testler → NuGet güvenlik açığı taraması → eski paketler → **migration zincirinin boş veritabanında baştan çalıştırılması + model/migration farkı** → `/health`. Hepsi tek bir `qa-sonuc-TARIH.txt` dosyasına yazılır.
+
+| Belge | İçerik |
+|---|---|
+| [docs/qa/README.md](docs/qa/README.md) | QA haftası özeti, araçlar, dosya haritası |
+| [docs/qa/guvenlik-incelemesi.md](docs/qa/guvenlik-incelemesi.md) | OWASP Top 10: IDOR, XSS, CSRF, açık yönlendirme; bulunan ve düzeltilen açıklar |
+| [docs/qa/kutuphane-taramasi.md](docs/qa/kutuphane-taramasi.md) | jQuery / Bootstrap / jquery-validation / NuGet sürüm ve CVE taraması |
+| [docs/qa/smoke-testleri.md](docs/qa/smoke-testleri.md) | Giriş, şifre, oturum, kuyruk, onay, eskalasyon, katalog, bildirim smoke'ları ↔ testler |
+| [docs/qa/tarayici-uyumlulugu.md](docs/qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge taraması: kırık link, 404, konsol hatası, CSP |
+| [docs/qa/bug-bash-sureci.md](docs/qa/bug-bash-sureci.md) | Önceliklendirme, dağıtma, regresyon, kapatma |
+| [docs/canliya-cikis-kontrol-listesi.md](docs/canliya-cikis-kontrol-listesi.md) | DevLogin / seed kapalı, HTTPS / HSTS, gizli bilgi, yedekleme |
+| [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP sunucusu, simülasyon kapsamı |
+
+**Güvenlik başlıkları:** Her yanıtta `Content-Security-Policy` (istek başına nonce), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` gönderilir (`Services/SecurityHeaders.cs`). Satır içi `onclick` / `onsubmit` **kullanılmaz**; onay pencereleri `data-confirm="…"` ile yazılır (`wwwroot/js/ui-actions.js`). Yeni bir satır içi `<script>` gerekiyorsa `nonce="@Context.CspNonce()"` eklenmelidir.
+
+**Günlük dosyası:** `ServiceDesk/ServiceDesk/Logs/servicedesk-YYYYMMDD.log`. Hata ekranındaki "Takip numarası" bu dosyada aranınca hatanın tam kaydı bulunur.
 
 ### Demo hesaplar (yalnızca Development)
 | E-posta | Şifre | Rol |

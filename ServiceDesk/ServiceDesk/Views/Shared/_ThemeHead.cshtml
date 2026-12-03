@@ -27,7 +27,7 @@
    JavaScript kapalıysa da aynı blok çalışmaya devam eder.
 
    Düğmenin kendisi layout'ta, davranışı wwwroot/js/site.js içinde. *@
-<script>
+<script nonce="@Context.CspNonce()">
     (function () {
         try {
             var secim = localStorage.getItem('sd-theme');

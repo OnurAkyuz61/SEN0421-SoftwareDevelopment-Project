@@ -159,7 +159,7 @@
                                     @if (u.IsActive && !anonim)
                                     {
                                         <form asp-action="ForceLogout" method="post" class="d-inline"
-                                              onsubmit="return confirm('Bu kullanıcının tüm açık oturumları sonlandırılsın mı?');">
+                                              data-confirm="Bu kullanıcının tüm açık oturumları sonlandırılsın mı?">
                                             <input type="hidden" name="id" value="@u.Id" />
                                             <input type="hidden" name="returnUrl" value="@buSayfa" />
                                             <button type="submit" class="btn btn-sm btn-outline-secondary"
@@ -181,7 +181,7 @@
                                             </button>
                                         </form>
                                         <form asp-action="Anonymize" method="post" class="d-inline"
-                                              onsubmit="return confirm('KVKK anonimleştirme geri alınamaz. Kişisel veriler silinir; talep geçmişi kalır. Devam?');">
+                                              data-confirm="KVKK anonimleştirme geri alınamaz. Kişisel veriler silinir; talep geçmişi kalır. Devam?">
                                             <input type="hidden" name="id" value="@u.Id" />
                                             <input type="hidden" name="returnUrl" value="@buSayfa" />
                                             <button type="submit" class="btn btn-sm btn-outline-danger"

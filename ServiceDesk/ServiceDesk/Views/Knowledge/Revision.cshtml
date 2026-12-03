@@ -38,7 +38,7 @@
     @if (farkli && duzenleyebilir)
     {
         <form asp-action="Revert" method="post"
-              onsubmit="return confirm('@Model.VersionNo. sürüme geri dönülecek. Makalenin şu anki hali yeni sürüm olarak geçmişte kalır. Onaylıyor musunuz?');">
+              data-confirm="@Model.VersionNo. sürüme geri dönülecek. Makalenin şu anki hali yeni sürüm olarak geçmişte kalır. Onaylıyor musunuz?">
             <input type="hidden" name="id" value="@makale.Id" />
             <input type="hidden" name="revisionId" value="@Model.Id" />
             <button class="btn btn-outline-secondary btn-sm">

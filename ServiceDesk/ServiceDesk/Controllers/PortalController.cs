@@ -171,11 +171,16 @@ public class PortalController : Controller
         ServiceItem? hizmet = null;
         if (ticket.ServiceItemId is int hizmetId)
         {
-            hizmet = await _db.ServiceItems.AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == hizmetId && s.IsActive);
-            if (hizmet == null)
-                ModelState.AddModelError(nameof(Ticket.ServiceItemId), "Geçerli bir hizmet seçin.");
+            // Pasif / silinmiş kalem ayrı ayrı ve açıkça söylenir (CatalogRules.ServiceItemError)
+            var secilen = await _db.ServiceItems.AsNoTracking()
+                .Include(s => s.Category)
+                .FirstOrDefaultAsync(s => s.Id == hizmetId);
+            if (CatalogRules.ServiceItemError(secilen) is { } hizmetHata)
+                ModelState.AddModelError(nameof(Ticket.ServiceItemId), hizmetHata);
             else
+                hizmet = secilen;
+
+            if (hizmet != null)
             {
                 ticket.CategoryId = hizmet.CategoryId;
                 if (hizmet.DefaultType != null) ticket.Type = hizmet.DefaultType.Value;

@@ -90,7 +90,7 @@
 </div>
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.CspNonce()">
         window.portalTicket = {
             partialUrl: '@Url.Action("DetailsPartial", "Portal")',
             detailsUrl: '@Url.Action("Details", "Portal")',

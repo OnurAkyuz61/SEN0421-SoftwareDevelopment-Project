@@ -226,7 +226,7 @@
 <partial name="_Pager" model="(PagerInfo)ViewBag.Pager" />
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.CspNonce()">
         // "Kapalı" seçildiğinde kök neden, düzeltici faaliyet ve etkinlik
         // doğrulaması tarayıcıda da zorunlu olur; asıl kontrol sunucuda
         // (Update action → NonconformityClosure). Kanıt dosyası şartı yalnızca

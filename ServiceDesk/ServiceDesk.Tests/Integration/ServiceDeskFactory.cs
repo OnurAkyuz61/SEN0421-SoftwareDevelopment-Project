@@ -55,6 +55,8 @@ public class ServiceDeskFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
         Environment.SetEnvironmentVariable("RateLimiting__Enabled", "false");
         Environment.SetEnvironmentVariable("Chatbot__Provider", "Logging");
+        // Testler uygulama klasörüne Logs/ yazmasın (dosya günlüğü HataIzlemeKoduTests'te ayrıca açılır)
+        Environment.SetEnvironmentVariable("FileLogging__Enabled", "false");
     }
 
     public ServiceDeskFactory() => _connection.Open();
