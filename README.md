@@ -92,8 +92,21 @@ All screens (19): [docs/screenshots/README.md](docs/screenshots/README.md)
 
 Project folder: `ServiceDesk/ServiceDesk`
 
+> ### ⚠️ IMPORTANT — run migrations before `dotnet run` (evaluators / first-time setup)
+>
+> **`dotnet run` alone is not enough.** The app uses EF Core Code First: the LocalDB / SQL Server schema is created and updated only when migrations are applied (`setup.bat` / `setup.sh` / `dotnet ef database update`). Skipping this step is **not** an application defect — login and most pages then fail with SQL errors such as `Invalid column name '…'` because the database schema is incomplete.
+>
+> | Platform | What to run (from `ServiceDesk/ServiceDesk`) |
+> |---|---|
+> | **Windows** | 1) Stop any running `ServiceDesk` / `dotnet run` instance  2) Double-click **`setup.bat`** and wait for **TAMAM!** (starts LocalDB + applies all migrations)  3) `dotnet run` |
+> | **macOS / Linux** | Docker SQL Server + connection string (below), then `./setup.sh`, then `dotnet run` |
+> | Manual (any OS) | `dotnet tool restore` → `dotnet ef database update` → `dotnet run` |
+>
+> **Check:** with the app running, open **`/health`**. Expected: `"status": "Healthy"`, `"pending": 0`. If `"Degraded"` or `"pending" > 0`, stop the app and run `dotnet ef database update` again. After a fresh clone or `git pull`, run setup / `database update` again so new migrations are applied. If `setup.bat` fails with a file-lock / copy error, an old `ServiceDesk.exe` is still running — close it and retry.
+
 ### One click (Windows)
-Double-click `setup.bat`, then:
+1. Double-click `setup.bat` and wait until it prints **TAMAM!**
+2. Then start the app:
 
 ```bash
 dotnet run
