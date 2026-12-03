@@ -52,7 +52,9 @@ else if (reason == "logout")
 }
 
 <form asp-action="Login" method="post" novalidate data-auth-form>
-    <input type="hidden" asp-for="ReturnUrl" />
+    @* asp-for kullanılmaz: etiket yardımcısı ModelState'teki HAM sorgu değerini
+       (ör. ?returnUrl=https://evil…) basar. Model değeri SafeReturnUrl'den geçmiştir. *@
+    <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
 
     <div class="auth-field">
         <label asp-for="Email">E-posta</label>
