@@ -2,8 +2,8 @@
 @inject CurrentUser Me
 @{
     ViewData["Title"] = "Talep Ata";
-    var staff = (List<AppUser>)ViewBag.Staff;
-    var acik = (Dictionary<int, int>)ViewBag.OpenCounts;
+    var workload = (IReadOnlyList<AgentWorkloadRankingPolicy.Ranked>)(ViewBag.Workload
+        ?? Array.Empty<AgentWorkloadRankingPolicy.Ranked>());
 }
 
 <a asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Talebe dön</a>
@@ -26,35 +26,42 @@
 
 <div class="panel">
     <div class="panel-head">
-        Destek personeli
-        <span class="text-muted small fw-normal">Şu an atanan: @(Model.Assignee?.FullName ?? "yok")</span>
+        Destek personeli · iş yükü sırası
+        <span class="text-muted small fw-normal">En az yüklü üstte · şu an: @(Model.Assignee?.FullName ?? "yok")</span>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <caption class="visually-hidden">Atama yapılabilecek personel</caption>
+            <caption class="visually-hidden">İş yüküne göre sıralı atama listesi</caption>
             <thead>
-                <tr><th scope="col">Ad Soyad</th><th scope="col">Rol</th><th scope="col">Ekip</th><th scope="col">Açık talep</th><th scope="col"></th></tr>
+                <tr>
+                    <th scope="col">Sıra</th>
+                    <th scope="col">Ad Soyad</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Ekip</th>
+                    <th scope="col">Açık talep</th>
+                    <th scope="col"></th>
+                </tr>
             </thead>
             <tbody>
-                @if (!staff.Any())
+                @if (!workload.Any())
                 {
-                    <tr><td colspan="5" class="text-center text-muted py-4">Aktif destek personeli yok</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aktif destek personeli yok</td></tr>
                 }
-                @foreach (var u in staff)
+                @foreach (var u in workload)
                 {
-                    var sayi = acik.GetValueOrDefault(u.Id);
-                    var mevcut = u.Id == Model.AssigneeId;
+                    var sayi = u.OpenTickets;
+                    var mevcut = u.UserId == Model.AssigneeId;
                     <tr class="@(mevcut ? "table-active" : "")">
+                        <td class="text-muted small">#@u.Rank</td>
                         <td class="fw-semibold">
                             @u.FullName
-                            @if (u.Id == Me.Id) { <span class="text-muted small fw-normal">(siz)</span> }
+                            @if (u.UserId == Me.Id) { <span class="text-muted small fw-normal">(siz)</span> }
                         </td>
                         <td>@Ui.RoleText(u.Role)</td>
                         <td>
-                            @(u.Team?.Name ?? "-")
+                            @(u.TeamName ?? "-")
                             @if (u.TeamId != null && u.TeamId == Model.AssignedTeamId) { <span class="tag tag-blue ms-1">talebin ekibi</span> }
                         </td>
-                        @* İş yükü: 3 ve üstü sarı, 5 ve üstü kırmızı *@
                         <td><span class="tag @(sayi >= 5 ? "tag-red" : sayi >= 3 ? "tag-amber" : "tag-green")">@sayi</span></td>
                         <td class="text-end">
                             @if (mevcut)
@@ -64,7 +71,7 @@
                             else
                             {
                                 <form asp-action="Assign" asp-route-id="@Model.Id" method="post" class="d-inline">
-                                    <input type="hidden" name="assigneeId" value="@u.Id" />
+                                    <input type="hidden" name="assigneeId" value="@u.UserId" />
                                     <input type="hidden" name="rowVersion" value="@TicketConcurrency.Encode(Model.RowVersion)" />
                                     <button class="btn btn-sm btn-outline-primary">Ata</button>
                                 </form>
@@ -78,7 +85,6 @@
     @if (Model.AssigneeId != null)
     {
         <div class="panel-body border-top">
-            @* assigneeId gönderilmezse atama kaldırılır *@
             <form asp-action="Assign" asp-route-id="@Model.Id" method="post">
                 <input type="hidden" name="rowVersion" value="@TicketConcurrency.Encode(Model.RowVersion)" />
                 <button class="btn btn-sm btn-outline-danger"><i class="bi bi-person-x"></i> Atamayı kaldır</button>

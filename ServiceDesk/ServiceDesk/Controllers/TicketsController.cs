@@ -27,11 +27,12 @@ public class TicketsController : Controller
     private readonly AuditService _audit;
     private readonly TicketSlaService _sla;
     private readonly AttachmentQuota _quota;
+    private readonly AgentWorkloadRanking _workload;
 
     public TicketsController(AppDbContext db, FileStorage files, CurrentUser current, NotificationService notify,
                              EscalationService escalation, ApprovalAuthority authority,
                              ApprovalChainResolver chain, ChangeResubmissionService resubmit, AuditService audit,
-                             TicketSlaService sla, AttachmentQuota quota)
+                             TicketSlaService sla, AttachmentQuota quota, AgentWorkloadRanking workload)
     {
         _db = db;
         _files = files;
@@ -44,6 +45,7 @@ public class TicketsController : Controller
         _audit = audit;
         _sla = sla;
         _quota = quota;
+        _workload = workload;
     }
 
     private AppUser Me => _current.User!;
@@ -392,7 +394,7 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    // Atama ekranı: aktif destek personeli ve her birinin üzerindeki açık talep sayısı
+    // Atama ekranı: iş yükü sıralaması (AgentWorkloadRanking / api/agents/workload ile aynı kural)
     public async Task<IActionResult> Assign(int id)
     {
         var ticket = await _db.Tickets.AsNoTracking()
@@ -401,24 +403,19 @@ public class TicketsController : Controller
             .FirstOrDefaultAsync(t => t.Id == id);
         if (ticket == null || !TicketScope.CanSee(Me, ticket)) return NotFound();
 
-        var staff = await _db.Users.AsNoTracking().Include(u => u.Team)
-            .Where(u => u.Role != UserRole.User && u.IsActive)
-            .OrderBy(u => u.FirstName).ThenBy(u => u.LastName)
-            .ToListAsync();
+        // Önce tüm personel; talebin ekibi varsa ekip üyeleri üste (aynı yükte)
+        var ranked = await _workload.ListAsync();
+        if (ticket.AssignedTeamId != null)
+        {
+            ranked = ranked
+                .OrderByDescending(r => r.TeamId == ticket.AssignedTeamId)
+                .ThenBy(r => r.OpenTickets)
+                .ThenBy(r => r.FullName, StringComparer.CurrentCultureIgnoreCase)
+                .Select((r, i) => r with { Rank = i + 1 })
+                .ToList();
+        }
 
-        // Talebin ekibindeki kişiler listenin başına gelsin
-        ViewBag.Staff = staff
-            .OrderByDescending(u => u.TeamId != null && u.TeamId == ticket.AssignedTeamId)
-            .ToList();
-
-        // Kişi başına açık (Yeni + İşlemde) talep sayısı: iş yükünü görmek için
-        ViewBag.OpenCounts = await _db.Tickets
-            .Where(t => t.AssigneeId != null && (t.Status == TicketStatus.New || t.Status == TicketStatus.InProgress
-                                                 || t.Status == TicketStatus.WaitingForCustomer))
-            .GroupBy(t => t.AssigneeId!.Value)
-            .Select(g => new { UserId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.UserId, x => x.Count);
-
+        ViewBag.Workload = ranked;
         return View(ticket);
     }
 
