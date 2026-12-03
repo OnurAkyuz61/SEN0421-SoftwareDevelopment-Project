@@ -2,7 +2,7 @@
 # ───── KURULUM (macOS / Linux) ───────────────────────────────────────────────
 # kurulum.bat dosyasının macOS / Linux karşılığı. Yaptığı işler:
 #   1) NuGet paketlerini indirir
-#   2) dotnet-ef aracını (8.0.10) hazırlar
+#   2) dotnet-ef aracını (10.0.14) hazırlar
 #   3) Model değişikliği varsa yeni migration üretir (Code First)
 #   4) Veritabanını günceller
 #
@@ -35,8 +35,6 @@ set -u
 
 cd "$(dirname "$0")" || exit 1
 
-# Sadece .NET 9/10 kuruluysa da net8 araçları çalışsın
-export DOTNET_ROLL_FORWARD=Major
 
 hata() {
     echo
@@ -47,7 +45,7 @@ hata() {
 
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "HATA: dotnet bulunamadı."
-    echo ".NET SDK 8 kurun: https://dotnet.microsoft.com/download/dotnet/8.0"
+    echo ".NET SDK 10 kurun: https://dotnet.microsoft.com/download/dotnet/10.0"
     exit 1
 fi
 
@@ -71,15 +69,15 @@ dotnet restore || hata "paketler indirilemedi"
 echo "[2/4] dotnet-ef aracı yükleniyor..."
 if ! dotnet tool restore; then
     echo "      Yerel araç yüklenemedi, dotnet-ef global olarak kuruluyor..."
-    dotnet tool install --global dotnet-ef --version 8.0.10 >/dev/null 2>&1
-    dotnet tool update --global dotnet-ef --version 8.0.10 >/dev/null 2>&1
+    dotnet tool install --global dotnet-ef --version 10.0.14 >/dev/null 2>&1
+    dotnet tool update --global dotnet-ef --version 10.0.14 >/dev/null 2>&1
     export PATH="$PATH:$HOME/.dotnet/tools"
 fi
 if ! dotnet ef --version >/dev/null 2>&1; then
     echo
     echo "HATA: dotnet-ef bulunamadı."
-    echo "Elle kurmak için: dotnet tool install --global dotnet-ef --version 8.0.10"
-    echo "Sürüm 8.0.10 olmalı; EF 10 araçları model snapshot'ını bozuyor."
+    echo "Elle kurmak için: dotnet tool install --global dotnet-ef --version 10.0.14"
+    echo "Sürüm 10.0.14 olmalı (uygulamadaki EF Core sürümüyle aynı)."
     exit 1
 fi
 

@@ -7,8 +7,6 @@ rem   demo-sifirla.bat 1000     -> 1000 talep (yuk denemesi, SDS-354)
 rem DIKKAT: veritabanindaki butun veri kalici olarak silinir.
 
 cd /d "%~dp0"
-rem Sadece .NET 9/10 kuruluysa da net8 araclari calissin
-set DOTNET_ROLL_FORWARD=Major
 
 set TALEP=%~1
 if "%TALEP%"=="" set TALEP=0
@@ -39,8 +37,8 @@ echo [1/5] dotnet-ef araci kontrol ediliyor...
 dotnet tool restore
 if errorlevel 1 (
     echo Yerel arac yuklenemedi, dotnet-ef global olarak kuruluyor...
-    dotnet tool install --global dotnet-ef --version 8.0.10 >nul 2>&1
-    dotnet tool update --global dotnet-ef --version 8.0.10 >nul 2>&1
+    dotnet tool install --global dotnet-ef --version 10.0.14 >nul 2>&1
+    dotnet tool update --global dotnet-ef --version 10.0.14 >nul 2>&1
 )
 dotnet ef --version >nul 2>&1 || goto :arac_yok
 
@@ -74,8 +72,8 @@ exit /b 0
 :arac_yok
 echo.
 echo HATA: dotnet-ef bulunamadi.
-echo Elle kurmak icin:  dotnet tool install --global dotnet-ef --version 8.0.10
-echo Surum 8.0.10 olmali; EF 10 araclari model snapshot'ini bozuyor.
+echo Elle kurmak icin:  dotnet tool install --global dotnet-ef --version 10.0.14
+echo Surum 10.0.14 olmali: uygulamadaki EF Core ile ayni surum.
 pause
 exit /b 1
 

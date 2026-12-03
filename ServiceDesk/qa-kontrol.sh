@@ -13,7 +13,6 @@
 # ═══════════════════════════════════════════════════════════════════════
 set -u
 cd "$(dirname "$0")" || exit 1
-export DOTNET_ROLL_FORWARD=Major
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 TS="$(date +%Y%m%d-%H%M)"

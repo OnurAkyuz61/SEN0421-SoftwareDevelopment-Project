@@ -1,7 +1,5 @@
 @echo off
 cd /d "%~dp0"
-rem Sadece .NET 9 kuruluysa da net8 araclari calissin
-set DOTNET_ROLL_FORWARD=Major
 
 echo [0/5] Indirilen dosyalarin "engellendi" isareti kaldiriliyor...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-ChildItem -LiteralPath '%~dp0' -Recurse -Force | Unblock-File"
@@ -13,8 +11,8 @@ echo [2/5] dotnet-ef araci yukleniyor...
 dotnet tool restore
 if errorlevel 1 (
     echo Yerel arac yuklenemedi, dotnet-ef global olarak kuruluyor...
-    dotnet tool install --global dotnet-ef --version 8.0.10 >nul 2>&1
-    dotnet tool update --global dotnet-ef --version 8.0.10 >nul 2>&1
+    dotnet tool install --global dotnet-ef --version 10.0.14 >nul 2>&1
+    dotnet tool update --global dotnet-ef --version 10.0.14 >nul 2>&1
 )
 dotnet ef --version >nul 2>&1 || goto :hata
 

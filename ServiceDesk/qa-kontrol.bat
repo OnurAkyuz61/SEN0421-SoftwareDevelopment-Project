@@ -21,7 +21,6 @@ rem =======================================================================
 setlocal EnableExtensions
 chcp 65001 >nul
 cd /d "%~dp0"
-set DOTNET_ROLL_FORWARD=Major
 set DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set TS=%%i
