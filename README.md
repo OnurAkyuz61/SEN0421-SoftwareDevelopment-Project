@@ -7,34 +7,41 @@
 **Dönem:** 2026-2027 Bahar Dönemi  
 **Proje Konusu:** IT Service Desk / Servis Masası (ISO 9001 odaklı)  
 **Teknoloji:** ASP.NET Core 8 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
-**Proje Durumu:** Geliştirme devam ediyor  
+**Proje Durumu:** Final / teslime hazır (Sprint 1–4 tamamlandı)  
 **Task Manager:** [SEN0421 Project Management & Effort Tracker](https://docs.google.com/spreadsheets/d/12s66pasKcXvweL7JilKvezp6jXVdAZZhSq2FmvtDq34/edit?gid=0#gid=0) (Business Analyst — Google Sheets)
 
 ---
 
 ## Proje Durumu
 
-Uygulamanın temel akışları çalışır durumda; Sprint 2’de güvenlik, doğrulama, sayfalama ve arşiv gibi iyileştirmeler yapıldı. Teslim / final sürümü değildir.
+Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; QA paketi ve teslim belgeleri `docs/` altındadır.
 
 ### Hazır olanlar
 - Giriş: e-posta + şifre → OTP kanal seçimi → 6 haneli kod; rol bazlı yönlendirme (`Admin`/`Agent` → Dashboard, `User` → Portal)
 - Kullanıcı portalı: talep açma, dosya / ekran görüntüsü yükleme, takip, memnuniyet anketi
-- Yönetim paneli: talep listesi (filtre + sayfalama), atama, durum, arşiv, onaylar, SLA, KPI dashboard
+- Yönetim paneli: talep listesi (filtre + sayfalama), atama, durum, arşiv, onaylar, KPI dashboard
+- **SLA yönetim UI:** politikalar `/SlaPolicies`, mesai takvimleri `/SlaCalendars` (tatil günleri)
 - SLA hesaplama + arka plan izleme (`SlaMonitorService`): uyarı, ihlal, eskalasyon (yeniden atama + bildirim)
+- **Toplu atama** (`BulkAssign`) ve destek **iş yükü sıralaması** (`AgentWorkloadRanking`)
 - Değişiklik yönetimi: ChangeDetail, çok adımlı onay (yüksek risk)
-- ISO kalite katmanı: uygunsuzluklar, bilgi bankası, memnuniyet anketleri
+- ISO kalite katmanı: uygunsuzluklar, bilgi bankası, memnuniyet anketleri, yönetim gözden geçirme (md. 9.3)
 - Katalog (kategori / birim / ekip), eskalasyon kuralları, kullanıcı yönetimi
-- Soft-delete arşiv ekranı; şifre karmaşıklığı, dosya yükleme doğrulaması, eşzamanlı düzenleme koruması
-- Yapay zekâ destek asistanı (chatbot): bilgi bankası destekli cevap (RAG), hızlı yanıt çipleri, talep taslağı, cevapsız soru akışı
-- Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory) ve kapsam raporu
+- Soft-delete arşiv; **Uploads Retention** + OrphanScan; şifre karmaşıklığı; dosya imza doğrulama; eşzamanlı düzenleme
+- **KVKK** kullanıcı anonimleştirme; denetim kaydı (`/Audit`)
+- Raporlar + **CSV dışa aktarım:** birim SLA uyumu, eskalasyon, uygunsuzluk, personel efor, makale kullanımı, yönetim gözden geçirme
+- Yapay zekâ destek asistanı (chatbot): `ChatbotController` + RAG, talep taslağı, cevapsız soru akışı
+- Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory), QA kontrol betiği, kapsam raporu
 
-### Bilinen kısıtlar / sonraki adımlar
+### Bilinen kısıtlar (kapsam dışı)
 
-> **Kapsam dışı — simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek bir sağlayıcıya bağlı değildir; mesaj / dosya uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı ve test SMTP sunucusuyla deneme: [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md)
+> **Simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek sağlayıcıya bağlı değildir; mesaj / tarama uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı: [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md)
 
-- OTP SMS/WhatsApp gönderimi simülasyon (Development’ta demo kod / log)
-- Chatbot varsayılan olarak geliştirme sağlayıcısıyla (`Logging`) çalışır; gerçek yapay zekâ için API anahtarı gerekir
-- Gerçek SMTP / SMS sağlayıcı entegrasyonu
+- **SSO / Active Directory yok** — kimlik doğrulama yerel hesap + OTP
+- **Gerçek SMS / WhatsApp yok** — yalnızca simülasyon (Development demo kod / log)
+- **CMDB / varlık envanteri yok**
+- **Antivirüs stub** — `Uploads:Scanner:Provider = Logging` (gerçek ClamAV/Defender bağlı değil)
+- **Chatbot üretim LLM** — varsayılan `Logging` sağlayıcısı; gerçek model için `Chatbot:ApiKey` (user-secrets / ortam değişkeni) gerekir
+- SMTP canlıda yapılandırılmalıdır; varsayılan geliştirme modu log’a yazar
 
 ---
 
@@ -180,6 +187,22 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Kullanıcı kabul testi (SDS-356):** [`docs/uat-kabul-testi.md`](docs/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
 - **Yönetim gözden geçirme demo senaryosu (SDS-265):** [`docs/yonetim-gozden-gecirme-demo.md`](docs/yonetim-gozden-gecirme-demo.md) — md. 9.3 paketinin sunum akışı ve ekran ↔ CSV eşleşmesi
 - **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/performans-raporu.md`](docs/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
+
+### Sprint 4 teslim belgeleri
+
+| Belge | İçerik |
+|---|---|
+| [docs/uploads-saklama-politikasi.md](docs/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan yapılandırması |
+| [docs/e2e-sunum-checklist.md](docs/e2e-sunum-checklist.md) | Manuel E2E sunum kontrol listesi |
+| [docs/kullanici-kilavuzu.md](docs/kullanici-kilavuzu.md) | Portal / Destek / Yönetici — ne nerede |
+| [docs/sunum-senaryosu.md](docs/sunum-senaryosu.md) | 8–10 dk demo senaryosu (sabit ekran sırası) |
+| [docs/surum-notlari-sprint1-4.md](docs/surum-notlari-sprint1-4.md) | Sprint 1–4 sürüm notları |
+| [docs/rtm-final.md](docs/rtm-final.md) | Gereksinim izlenebilirlik matrisi (FR/NFR) |
+| [docs/ieee-1016-tasarim.md](docs/ieee-1016-tasarim.md) | IEEE 1016 tarzı yazılım tasarım belgesi |
+| [docs/ieee-1012-vv-raporu.md](docs/ieee-1012-vv-raporu.md) | IEEE 1012 tarzı V&V / test raporu |
+| [docs/sprint4-ilerleme-ve-final-rapor.md](docs/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 ilerleme + final proje raporu |
+| [docs/sunum-slaytlari.md](docs/sunum-slaytlari.md) | Sunum slayt taslağı |
+| [docs/retrospektif-lessons-learned.md](docs/retrospektif-lessons-learned.md) | Retrospektif ve lessons learned |
 
 ### Kalite güvencesi (QA) — tek komut
 
