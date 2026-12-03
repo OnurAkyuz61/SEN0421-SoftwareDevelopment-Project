@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph CL["Client"]
+    BR["Web browser<br/>Chrome · Firefox · Safari · Edge"]
+  end
+  subgraph AS["Application server"]
+    K["Kestrel / IIS<br/>ServiceDesk.dll (.NET 10)"]
+    UP[("Uploads/")]
+    LG[("Logs/servicedesk-YYYYMMDD.log")]
+  end
+  subgraph DS["Database server"]
+    SQL[("SQL Server 2022<br/>LocalDB in development")]
+  end
+  BR -- "HTTPS (HSTS)" --> K
+  K -- "TDS 1433" --> SQL
+  K --> UP
+  K --> LG
+  K -. "SMTP 587" .-> MAIL["Mail server"]

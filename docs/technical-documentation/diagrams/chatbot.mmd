@@ -1,0 +1,12 @@
+flowchart TB
+  Q["User question<br/>POST /Chatbot/Ask"] --> RLQ["Rate limit + daily quota<br/>(ChatbotQuota)"]
+  RLQ --> K{"Intent"}
+  K -->|"my request status"| MT["Only the signed-in user's requests"]
+  K -->|"question"| SR["SearchService<br/>3–5 most relevant published articles"]
+  MT --> EN["ChatbotEngine<br/>system prompt + history + context as data"]
+  SR --> EN
+  EN --> CL["IChatCompletionClient<br/>Logging / OpenAI-compatible"]
+  CL -->|"answer"| A["Answer + source article links"]
+  CL -->|"error / timeout"| FB["Fallback: keyword search result"]
+  SR -->|"no match / unhelpful"| UQ["Unanswered questions list → new article"]
+  EN --> LG["Logged with PII masking (PiiMasker)"]

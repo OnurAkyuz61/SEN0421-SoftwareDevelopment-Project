@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> New: request opened
+  New --> InProgress: start processing / take over
+  New --> WaitingForCustomer: ask the user
+  InProgress --> WaitingForCustomer: ask the user (SLA pauses)
+  WaitingForCustomer --> InProgress: user replies (SLA resumes)
+  New --> Resolved: resolution code + root cause
+  InProgress --> Resolved: resolution code + root cause
+  Resolved --> InProgress: user reopens (reason ≥ 5 chars)
+  Resolved --> Closed: close
+  New --> Closed: cancellation approved / merged as duplicate
+  InProgress --> Closed: cancellation approved / merged as duplicate
+  Closed --> [*]

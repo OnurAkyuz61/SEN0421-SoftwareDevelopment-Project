@@ -1,0 +1,10 @@
+flowchart LR
+  C["Change request<br/>ApprovalStatus = Pending"] --> R{"Risk + chain rules"}
+  R -->|"low / medium"| S1["1 approval step"]
+  R -->|"high or chain rule"| S2["2+ approval steps"]
+  S1 --> F["Final approval<br/>Administrator or delegate"]
+  S2 --> I["Intermediate step<br/>Agent / Administrator"] --> F
+  F -->|"high risk"| CAB["CAB meeting record required"]
+  F --> AP["Approved → can be processed<br/>within the planned window"]
+  F --> RJ["Rejected with reason"]
+  RJ --> RS["Requester fixes and resubmits<br/>(max 3 rounds)"] --> R

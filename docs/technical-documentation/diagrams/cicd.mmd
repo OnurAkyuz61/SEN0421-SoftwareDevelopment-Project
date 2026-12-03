@@ -1,0 +1,11 @@
+flowchart LR
+  PUSH(["push / pull request<br/>to main"]) --> BT1["Build & test<br/>windows-latest"]
+  PUSH --> BT2["Build & test<br/>macos-latest"]
+  PUSH --> DBJ["Migrations on<br/>SQL Server 2022<br/>(ubuntu + service container)"]
+  BT1 --> ART1[["TRX test report<br/>+ vulnerability scan"]]
+  BT2 --> ART2[["TRX test report<br/>+ vulnerability scan"]]
+  BT1 --> PUB["Publish (main only)<br/>dotnet publish -c Release"]
+  BT2 --> PUB
+  DBJ --> PUB
+  PUB --> PKG[["Deployable package<br/>build artifact"]]
+  PKG -.->|"manual, go-live checklist"| SRV["IIS / Kestrel server"]

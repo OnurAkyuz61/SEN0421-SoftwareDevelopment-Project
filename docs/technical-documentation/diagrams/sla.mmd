@@ -1,0 +1,14 @@
+flowchart TB
+  O["Request opened"] --> P["Pick SLA policy<br/>(priority + type, versioned)"]
+  P --> CAL["Business-hours calendar<br/>working days · hours · holidays"]
+  CAL --> T["SlaCalculator<br/>first-response due · resolution due"]
+  T --> MON{{"SlaMonitorService<br/>every minute"}}
+  MON -->|"warning threshold"| W["SLA warning notification"]
+  MON -->|"due time passed"| BR["Mark breach + nonconformity record"]
+  BR --> ER["Escalation rules by level<br/>delay after breach"]
+  ER --> TG{"Target"}
+  TG -->|"role"| RL["Least-loaded active person in role"]
+  TG -->|"team lead"| TL["Lead of the request's team"]
+  RL --> FB["fallback: backup person → backup role"]
+  TL --> FB
+  FB --> NT["Reassign + notify + raise priority (optional)"]

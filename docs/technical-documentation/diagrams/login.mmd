@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant L as AccountController
+  participant A as LoginAuditService
+  participant O as OtpDeliveryService
+  participant S as Session / SessionRegistry
+  U->>L: POST /Account/Login (email, password)
+  L->>A: check lockout (5 failures / 15 min)
+  L->>L: verify PBKDF2 password hash
+  alt wrong password
+    L->>A: record failure
+    L-->>U: "Incorrect email or password"
+  else correct
+    L->>S: store pending sign-in (10 min)
+    L-->>U: redirect /Account/OtpChannel
+  end
+  U->>L: choose SMS or WhatsApp
+  L->>O: generate 6-digit code (RandomNumberGenerator)
+  O-->>U: code via channel (simulated in this project)
+  U->>L: POST /Account/OtpVerify (code)
+  L->>L: constant-time compare, max 5 attempts, 5 min lifetime
+  L->>S: create session, end older sessions (limit 1)
+  L-->>U: User → /Portal, Agent/Admin → /Dashboard

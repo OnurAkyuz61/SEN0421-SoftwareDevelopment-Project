@@ -1,0 +1,49 @@
+erDiagram
+  DEPARTMENT ||--o{ TEAM : has
+  DEPARTMENT o|--o{ APP_USER : employs
+  TEAM o|--o{ APP_USER : members
+  CATEGORY ||--o{ SERVICE_ITEM : contains
+  CATEGORY ||--o{ TICKET : classifies
+  SERVICE_ITEM o|--o{ TICKET : "requested for"
+  TEAM o|--o{ TICKET : "assigned team"
+  APP_USER ||--o{ TICKET : requester
+  APP_USER o|--o{ TICKET : assignee
+  SLA_POLICY o|--o{ TICKET : governs
+  BUSINESS_CALENDAR o|--o{ SLA_POLICY : "business hours"
+  BUSINESS_CALENDAR ||--o{ HOLIDAY : includes
+  TICKET ||--o{ TICKET_COMMENT : has
+  TICKET ||--o{ TICKET_HISTORY : logs
+  TICKET ||--o{ ATTACHMENT : has
+  TICKET ||--o| CHANGE_DETAIL : "change plan"
+  TICKET ||--o{ CHANGE_APPROVAL : "approval steps"
+  TICKET ||--o{ ESCALATION_RECORD : escalations
+  TICKET ||--o{ SURVEY_RESPONSE : feedback
+  TICKET o|--o{ NONCONFORMITY : raises
+  TICKET ||--o{ NOTIFICATION : about
+  SURVEY_TEMPLATE ||--o{ SURVEY_QUESTION : has
+  SURVEY_RESPONSE ||--o{ SURVEY_ANSWER : has
+  NONCONFORMITY ||--o{ NC_ATTACHMENT : evidence
+  KNOWLEDGE_ARTICLE ||--o{ KB_REVISION : versions
+  KNOWLEDGE_ARTICLE ||--o{ KB_FEEDBACK : ratings
+  APP_USER ||--o{ USER_ACTIVE_SESSION : sessions
+  APP_USER ||--o{ PASSWORD_HISTORY : "last 5"
+  TICKET {
+    int Id PK
+    string Number
+    enum Type
+    enum Priority
+    enum Status
+    enum ApprovalStatus
+    datetime SlaDueAt
+    bool IsSlaBreached
+    int EscalationLevel
+    bool IsDeleted
+    bytes RowVersion
+  }
+  APP_USER {
+    int Id PK
+    string Email
+    enum Role
+    string PasswordHash
+    bool IsActive
+  }

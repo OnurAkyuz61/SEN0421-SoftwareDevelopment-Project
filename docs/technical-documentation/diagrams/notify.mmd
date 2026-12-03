@@ -1,0 +1,10 @@
+flowchart LR
+  EV["Domain event<br/>assignment · reply · SLA · approval"] --> NS["NotificationService<br/>in-app record"]
+  NS --> PREF{"User preferences<br/>(critical types locked)"}
+  PREF -->|"in-app"| UI["Bell + unread counter<br/>(UnreadCountCache)"]
+  PREF -->|"email / SMS"| Q[("Message queue<br/>table")]
+  Q --> W["MessageQueueWorker"]
+  W --> D["NotificationDispatcher"]
+  D -->|"ok"| SENT["Sent"]
+  D -->|"error"| RT["Retry: 60 s, 2 min, 4 min …<br/>max 5 attempts"]
+  RT --> FAIL["Failed → admin can requeue<br/>/MessageQueue"]

@@ -1,0 +1,7 @@
+flowchart LR
+  T["TR / EN button"] --> LS["localStorage sd-lang<br/>+ cookie sd-lang"]
+  LS --> HEAD["Head script hides body<br/>until translated"]
+  HEAD --> I["i18n.js loads wwwroot/i18n/en.json"]
+  I --> TX["Text nodes, placeholders, titles,<br/>data-val-*, confirm(), chart labels"]
+  I --> MO["MutationObserver<br/>chatbot, modals, validation"]
+  LS --> CSV["CsvHeaderLanguageFilter<br/>English CSV header row"]

@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph PR["Presentation layer"]
+    V["Razor views (Views/)<br/>_Layout · _PortalLayout · _AuthLayout"]
+    JS["Client scripts (wwwroot/js)<br/>site · chatbot · i18n · upload · validation"]
+  end
+  subgraph CT["Application layer"]
+    CO["MVC controllers (26)<br/>Portal · Tickets · Approvals · Reports · Users …"]
+    API["JSON API controllers<br/>api/portal · api/search · api/reports · api/agents"]
+    FI["Filters<br/>AuthorizeRole · DevelopmentOnly · PasswordExpiry · CsvHeaderLanguage"]
+  end
+  subgraph SV["Domain / service layer (Services/)"]
+    R["Rule classes<br/>TicketWorkflow · ApprovalPolicy · SlaCalculator · PasswordRules · CatalogRules"]
+    S["Services<br/>TicketSlaService · EscalationService · KpiService · ManagementReviewService · SearchService · ChatbotEngine"]
+    BG["Hosted services (10)<br/>SlaMonitor · MessageQueueWorker · KpiAggregator · Retention …"]
+  end
+  subgraph DA["Data layer (Data/)"]
+    CTX["AppDbContext<br/>39 DbSets · query filters · seed"]
+    MIG["EF Core migrations (37)"]
+  end
+  DB[("SQL Server")]
+  V --> CO
+  JS --> API
+  CO --> FI
+  CO --> R
+  CO --> S
+  API --> S
+  BG --> S
+  S --> CTX
+  R --> CTX
+  CTX --> DB
+  MIG --> DB

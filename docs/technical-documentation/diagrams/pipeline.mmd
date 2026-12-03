@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    REQ(["HTTP request"]) --> EX["1 Exception handler + HSTS<br/>(production)"] --> SC["2 Status code pages<br/>/Home/Error"] --> SH["3 Security headers<br/>CSP nonce · XFO · nosniff"]
+  end
+  subgraph R2[" "]
+    direction LR
+    HR["4 HTTPS redirection"] --> LOC["5 Request localization<br/>tr-TR"] --> ST["6 Static files"] --> RT["7 Routing"]
+  end
+  subgraph R3[" "]
+    direction LR
+    SE["8 Session"] --> RL["9 Rate limiter"] --> AU["10 Authorization"] --> EP["11 Endpoints<br/>/health · MVC routes"]
+  end
+  SH --> HR
+  RT --> SE
+  style R1 fill:#FFFFFF,stroke:#FFFFFF
+  style R2 fill:#FFFFFF,stroke:#FFFFFF
+  style R3 fill:#FFFFFF,stroke:#FFFFFF

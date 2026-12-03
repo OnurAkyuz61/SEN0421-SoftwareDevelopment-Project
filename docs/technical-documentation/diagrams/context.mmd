@@ -1,0 +1,30 @@
+flowchart LR
+  U["End user<br/>(User role)"]:::actor
+  A["Support agent<br/>(Agent role)"]:::actor
+  M["Administrator<br/>(Admin role)"]:::actor
+  subgraph SD["ServiceDesk (ASP.NET Core 10 MVC)"]
+    P["User portal<br/>requests · attachments · surveys"]
+    D["Admin panel<br/>queue · SLA · approvals · reports"]
+    C["Support Assistant<br/>(RAG chatbot)"]
+    B["Background services<br/>SLA monitor · queues · retention"]
+  end
+  DB[("SQL Server<br/>EF Core")]
+  FS[("Uploads/<br/>file storage")]
+  SMTP["SMTP server<br/>(optional)"]:::ext
+  SMS["SMS / WhatsApp<br/>(simulated)"]:::ext
+  LLM["OpenAI-compatible LLM<br/>(optional)"]:::ext
+  AV["Antivirus<br/>(stub)"]:::ext
+  U --> P
+  U --> C
+  A --> D
+  M --> D
+  P --> DB
+  D --> DB
+  B --> DB
+  P --> FS
+  B --> SMTP
+  B --> SMS
+  C --> LLM
+  P --> AV
+  classDef actor fill:#FDF3E2,stroke:#B45309,color:#0F1C24;
+  classDef ext fill:#F0F3F2,stroke:#87918D,stroke-dasharray:4 3,color:#33444C;
