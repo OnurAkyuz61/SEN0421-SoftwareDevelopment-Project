@@ -1,5 +1,7 @@
 # ServiceDesk – ISO 9001 IT Service Desk (SDS-07)
 
+[![CI](https://github.com/OnurAkyuz61/sen0421-softwaredevelopment-project/actions/workflows/ci.yml/badge.svg)](https://github.com/OnurAkyuz61/sen0421-softwaredevelopment-project/actions/workflows/ci.yml)
+
 
 ## Project Information
 
@@ -235,6 +237,18 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 | [docs/presentation/slides.md](docs/presentation/slides.md) | Presentation slide outline |
 | [docs/reports/retrospective-lessons-learned.md](docs/reports/retrospective-lessons-learned.md) | Retrospective and lessons learned |
 
+### CI/CD pipeline (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main` (and manually from the Actions tab):
+
+| Job | Runner | What it does |
+|---|---|---|
+| **Build & test** | Windows + macOS | Restore, Release build, all unit + integration tests (in-memory SQLite), TRX test report as an artifact, test summary on the run page, NuGet vulnerability scan (fails on a vulnerable package) |
+| **Migrations on SQL Server 2022** | Ubuntu + SQL Server service container | Applies the whole EF Core migration chain to an empty database and checks `has-pending-model-changes` |
+| **Publish** | Ubuntu, `main` only, after both jobs pass | `dotnet publish -c Release` and uploads the deployable package as a build artifact |
+
+Deployment of the published package to a server is manual and follows [docs/guides/go-live-checklist.md](docs/guides/go-live-checklist.md).
+
 ### Quality assurance (QA) — single command
 
 Windows:
@@ -351,6 +365,7 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # development
 
 ```
 SEN0421-SoftwareDevelopment-Project/
+├── .github/workflows/ci.yml          CI/CD pipeline (GitHub Actions)
 ├── README.md                         Project info, setup, tests, chatbot (this file)
 ├── docs/                             Delivery documents — index: docs/README.md
 │   ├── reports/                      Final report, release notes, retrospective, performance, chatbot quality
