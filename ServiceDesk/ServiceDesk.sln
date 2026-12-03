@@ -5,11 +5,11 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C1171930-3302-4134-B2CB-61CDC6D01AC1}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceDesk", "ServiceDesk\ServiceDesk\ServiceDesk.csproj", "{68D0816F-1563-4042-94FD-01D3D742E48C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceDesk", "ServiceDesk\ServiceDesk.csproj", "{68D0816F-1563-4042-94FD-01D3D742E48C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0A455B7C-AAF8-470A-B218-93F247D375FC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceDesk.Tests", "ServiceDesk\ServiceDesk.Tests\ServiceDesk.Tests.csproj", "{B66BB56A-E2EA-40A6-BFD4-B6F8815C0925}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceDesk.Tests", "ServiceDesk.Tests\ServiceDesk.Tests.csproj", "{B66BB56A-E2EA-40A6-BFD4-B6F8815C0925}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

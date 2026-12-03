@@ -380,4 +380,4 @@ secrets.json
 # ServiceDesk: QA ve araç çıktıları (her çalıştırmada yeniden üretilir)
 qa-result-*.txt
 qa-sonuc-*.txt
-tools/browser-test/results/
+ServiceDesk/tools/browser-test/results/

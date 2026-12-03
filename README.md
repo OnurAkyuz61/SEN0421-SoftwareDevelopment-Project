@@ -114,8 +114,9 @@ dotnet run
 LocalDB only exists on Windows. On macOS and Linux the same engine (SQL Server 2022) runs in Docker. **No code change is needed**, only the connection string changes.
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/). **Apple Silicon (M1/M2/M3):** Settings → General → *Use Rosetta for x86_64/amd64 emulation* must be on.
-2. Start SQL Server in the repository root:
+2. Start SQL Server from the `ServiceDesk` folder:
    ```bash
+   cd ServiceDesk
    docker compose -f docker-compose.sqlserver.yml up -d
    docker compose -f docker-compose.sqlserver.yml ps      # wait until STATUS: healthy (~30 s)
    ```
@@ -126,7 +127,7 @@ LocalDB only exists on Windows. On macOS and Linux the same engine (SQL Server 2
    To make it permanent: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<same value>"` (in the project folder).
 4. Setup and run:
    ```bash
-   cd ServiceDesk/ServiceDesk
+   cd ServiceDesk               # the application folder (ServiceDesk/ServiceDesk from the repository root)
    chmod +x setup.sh && ./setup.sh
    dotnet run
    ```
@@ -137,7 +138,7 @@ LocalDB only exists on Windows. On macOS and Linux the same engine (SQL Server 2
 | Windows 11 + LocalDB | `setup.bat` + `/health` | Default path |
 | macOS / Linux + Docker SQL Server 2022 | `setup.sh` + `/health` | **Verified** (3 December 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migrations, none pending · [manual UAT run](docs/test/manual-uat-run-macos.md) |
 
-To stop: `docker compose -f docker-compose.sqlserver.yml down` (add `-v` to delete the data as well).
+To stop (in the `ServiceDesk` folder): `docker compose -f docker-compose.sqlserver.yml down` (add `-v` to delete the data as well).
 
 ### Setup verification: `/health`
 
@@ -336,25 +337,24 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # development
 
 ```
 SEN0421-SoftwareDevelopment-Project/
-├── README.md                     Project info, setup, tests, chatbot (this file)
-├── ServiceDesk.sln               Solution file: application + test project (Visual Studio / Rider)
-├── global.json                   .NET SDK version (10.0 and above)
-├── docker-compose.sqlserver.yml  SQL Server 2022 (Docker) for macOS / Linux
-├── ServiceDesk/
-│   ├── ServiceDesk/              Application (ASP.NET Core 10 MVC) — setup.* and reset-demo.* scripts are here
-│   ├── ServiceDesk.Tests/        Unit + integration tests (xUnit, WebApplicationFactory)
-│   ├── qa-check.bat / .sh      One-command QA: build, tests, package scan, migration, /health
-│   └── coverage-report.bat         Code coverage report
-├── docs/                         Delivery documents — index: docs/README.md
-│   ├── reports/                 Final report, release notes, retrospective, performance, chatbot quality
-│   ├── standards/              IEEE 1016 design, IEEE 1012 V&V, requirements traceability matrix
-│   ├── test/                     User acceptance test (UAT)
-│   ├── qa/                       QA week: security, libraries, smoke, browsers, bug bash
-│   ├── presentation/                    Slide outline, demo scenario, E2E checklist
-│   ├── guides/               User guide, go-live, SMTP, uploads retention
-│   └── screenshots/              Presentation / README screenshots
-└── tools/
-    └── browser-test/           Whole-site scan with Playwright (4 browsers × 4 roles)
+├── README.md                         Project info, setup, tests, chatbot (this file)
+├── docs/                             Delivery documents — index: docs/README.md
+│   ├── reports/                      Final report, release notes, retrospective, performance, chatbot quality
+│   ├── standards/                    IEEE 1016 design, IEEE 1012 V&V, requirements traceability matrix
+│   ├── test/                         User acceptance test (UAT)
+│   ├── qa/                           QA week: security, libraries, smoke, browsers, bug bash
+│   ├── presentation/                 Slide outline, demo scenario, E2E checklist
+│   ├── guides/                       User guide, go-live, SMTP, uploads retention
+│   └── screenshots/                  Presentation / README screenshots
+└── ServiceDesk/
+    ├── ServiceDesk.sln               Solution file: application + test project (Visual Studio / Rider)
+    ├── global.json                   .NET SDK version (10.0 and above)
+    ├── docker-compose.sqlserver.yml  SQL Server 2022 (Docker) for macOS / Linux
+    ├── ServiceDesk/                  Application (ASP.NET Core 10 MVC) — setup.* and reset-demo.* scripts are here
+    ├── ServiceDesk.Tests/            Unit + integration tests (xUnit, WebApplicationFactory)
+    ├── qa-check.bat / .sh            One-command QA: build, tests, package scan, migration, /health
+    ├── coverage-report.bat           Code coverage report
+    └── tools/browser-test/           Whole-site scan with Playwright (4 browsers × 4 roles)
 ```
 
 Full list of documents: [docs/README.md](docs/README.md)

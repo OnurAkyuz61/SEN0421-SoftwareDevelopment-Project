@@ -1,6 +1,6 @@
 # Browser compatibility and whole-site scan
 
-## Automated scan: `tools/browser-test/browser_test.py`
+## Automated scan: `ServiceDesk/tools/browser-test/browser_test.py`
 
 A script visits **all links** on the site in four browsers and three roles (plus a signed-out visitor) and reports:
 
@@ -33,7 +33,7 @@ cd ServiceDesk\ServiceDesk
 dotnet run
 
 rem window 2: the scan (~10-15 min, 4 browsers x 4 roles)
-cd tools\browser-test
+cd ServiceDesk\tools\browser-test
 python browser_test.py
 rem additionally for the phone screen:
 python browser_test.py --mobile --output results-mobile --browser chromium webkit

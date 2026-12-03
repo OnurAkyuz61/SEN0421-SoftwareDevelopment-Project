@@ -7,7 +7,7 @@
 #     ./qa-check.sh
 #
 #  Migration adımı için SQL Server gerekir (LocalDB yalnızca Windows'ta).
-#  Docker ile:  docker compose -f ../docker-compose.sqlserver.yml up -d
+#  Docker ile:  docker compose -f docker-compose.sqlserver.yml up -d
 #  Ardından bu script, deneme veritabanını o sunucuda açıp siler.
 #  SQL Server yoksa migration adımı atlanır; diğer adımlar çalışır.
 # ═══════════════════════════════════════════════════════════════════════

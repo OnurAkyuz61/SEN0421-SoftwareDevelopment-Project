@@ -22,7 +22,7 @@ After setup, verify that the application is up and connected to the database:
 | Step | Windows | macOS / Linux |
 |---|---|---|
 | 1. Setup | `setup.bat` | `chmod +x setup.sh && ./setup.sh` |
-| 2. DB (if needed) | LocalDB by default | `docker compose -f ../../docker-compose.sqlserver.yml up -d` + `ConnectionStrings__DefaultConnection` (root README) |
+| 2. DB (if needed) | LocalDB by default | `docker compose -f ../docker-compose.sqlserver.yml up -d` + `ConnectionStrings__DefaultConnection` (root README) |
 | 3. Run | `dotnet run` | `dotnet run` |
 | 4. Health | Browser: `http://localhost:5220/health` | Same address |
 | 5. Expected JSON | `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0` | Same |

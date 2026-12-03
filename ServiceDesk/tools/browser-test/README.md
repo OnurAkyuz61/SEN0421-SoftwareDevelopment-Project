@@ -12,6 +12,6 @@ python browser_test.py
 
 Result: `results/report.html` (browse), `results/bugs.csv` (paste into the bug list), `results/screens/*.png`.
 
-For options see `python browser_test.py --help` (`--url`, `--browser`, `--role`, `--max-pages`, `--output`, `--mobile`, `--no-screenshots`, `--show`; the old Turkish option names still work). Details: [docs/qa/browser-compatibility.md](../../docs/qa/browser-compatibility.md)
+For options see `python browser_test.py --help` (`--url`, `--browser`, `--role`, `--max-pages`, `--output`, `--mobile`, `--no-screenshots`, `--show`; the old Turkish option names still work). Details: [docs/qa/browser-compatibility.md](../../../docs/qa/browser-compatibility.md)
 
 The script only navigates with GET and does not submit forms; still, run it on the demo database.
