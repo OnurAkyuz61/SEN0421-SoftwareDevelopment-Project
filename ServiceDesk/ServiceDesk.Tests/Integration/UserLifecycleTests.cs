@@ -693,6 +693,6 @@ public class UserLifecycleTests : IClassFixture<ServiceDeskFactory>
 
         // Atama korundu
         Assert.Equal(id, Talep(ticketId).AssigneeId);
-        Assert.Empty(Gecmis(ticketId).Where(h => h.Field == "Atanan"));
+        Assert.DoesNotContain(Gecmis(ticketId), h => h.Field == "Atanan");
     }
 }

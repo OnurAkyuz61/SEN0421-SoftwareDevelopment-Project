@@ -51,6 +51,9 @@ builder.Services.AddControllersWithViews(opt =>
     // Şifre süresi dolunca profil dışına çıkışı engeller (Auth:PasswordMaxAgeDays)
     opt.Filters.AddService<ServiceDesk.Filters.PasswordExpiryFilter>();
 
+    // İngilizce arayüzde CSV başlık satırı İngilizce (bkz. CsvHeaderLanguageFilter)
+    opt.Filters.Add(new ServiceDesk.Filters.CsvHeaderLanguageFilter());
+
     // Model bağlama hataları Türkçe (bkz. TurkishValidation): arayüz Türkçe
     // olduğu hâlde .NET'in varsayılan metinleri İngilizceydi
     opt.UseTurkishMessages();

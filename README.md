@@ -45,7 +45,7 @@ Sprints 1–4 are complete; the application is in its **ready-for-delivery** fin
 - **Antivirus stub** — `Uploads:Scanner:Provider = Logging` (no real ClamAV/Defender connected)
 - **Chatbot production LLM** — the default provider is `Logging`; a real model needs `Chatbot:ApiKey` (user-secrets / environment variable)
 - SMTP must be configured in production; the default development mode writes to the log
-- **English interface** is applied in the browser from a dictionary (`wwwroot/i18n/en.json`); emails, SMS texts and CSV exports stay in Turkish, and user-entered content (request titles, comments, articles) is never translated
+- **English interface** is applied in the browser from a dictionary (`wwwroot/i18n/en.json`); CSV exports get English column headers (the data rows keep the Turkish number format for Excel), emails and SMS texts stay in Turkish, and user-entered content (request titles, comments, articles) is never translated
 
 ---
 
@@ -268,6 +268,7 @@ The application is rendered in Turkish on the server. The **TR / EN** button nex
 - The choice is stored in the browser (`localStorage["sd-lang"]`) and applies to the admin panel, the portal and the sign-in screens.
 - `wwwroot/js/i18n.js` translates text, placeholders, tooltips, confirmation dialogs, validation messages, chart labels and content added later (chatbot, modals) from `wwwroot/i18n/en.json` (exact strings + `{0}` patterns).
 - Values typed by users (form fields, request titles, comments, knowledge base articles) are **never** translated, so the data does not change.
+- CSV downloads follow the same choice: `Filters/CsvHeaderLanguageFilter.cs` reads the `sd-lang` cookie and translates the header row of every CSV export.
 - Server output is unchanged, so all existing tests stay valid. A new UI text is added to `en.json` as `"Turkish text": "English text"`.
 
 ---

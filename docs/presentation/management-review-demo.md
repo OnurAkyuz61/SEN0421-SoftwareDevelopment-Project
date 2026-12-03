@@ -35,7 +35,7 @@ The package is read-only: it creates no records and does not change the schema. 
 | 10 | Press **Download CSV** | The period on screen is carried to the CSV as is (the link carries the `From`/`To` parameters). The file opens with a double click in Turkish Excel |
 | 11 | Press **Print** | The menu, top bar and filter form are not printed; sections are not split in the middle of a page |
 
-> The screen can be shown in English with the **TR / EN** button; the CSV content stays in Turkish because it is meant for Turkish Excel.
+> The screen can be shown in English with the **TR / EN** button; the CSV then gets English column headers, while its rows keep the Turkish format because they are meant for Turkish Excel.
 
 ## Period logic
 

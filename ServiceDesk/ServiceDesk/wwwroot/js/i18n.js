@@ -35,6 +35,11 @@
     }
 
     var lang = currentLang();
+    // Sunucu tarafı (CSV başlıkları) dili çerezden okur: seçim yerelde
+    // varsa çerez de aynı değeri taşısın
+    if (document.cookie.indexOf(KEY + '=' + lang) < 0) {
+        document.cookie = KEY + '=' + lang + ';path=/;max-age=31536000;samesite=lax';
+    }
     var exact = {};
     var patterns = [];
 
