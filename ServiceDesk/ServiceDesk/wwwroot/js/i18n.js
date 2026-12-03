@@ -89,6 +89,10 @@
         var out = [];
         for (var i = 0; i < list.length; i++) {
             var tr = list[i][0], en = list[i][1];
+            // "~" ile başlayan kalıpta yer tutucu serbest metin olabilir
+            // (ör. "~{0} düzenle" → şablon / politika adı)
+            var loose = tr.charAt(0) === '~';
+            if (loose) { tr = tr.slice(1); }
             var order = [];
             var lit = tr.replace(/\{(\d+)\}/g, '');
             var src = '^' + tr.split(/(\{\d+\})/).map(function (part) {
@@ -96,7 +100,7 @@
                 if (m) { order.push(+m[1]); return '(.+?)'; }
                 return escapeRe(part);
             }).join('') + '$';
-            out.push({ re: new RegExp(src), order: order, en: en, short: lit.trim().length < 12 });
+            out.push({ re: new RegExp(src), order: order, en: en, loose: loose, short: lit.trim().length < 12 });
         }
         return out;
     }
@@ -120,7 +124,13 @@
                 var v = m[j + 1];
                 // Kısa kalıplarda ("{0} talep") yer tutucu bir sayı / kod olmalı:
                 // "Kapanan talep" gibi düz metin yanlış eşleşmesin
-                if (p.short && !/[\d#%]/.test(v) && !/^[A-ZÇĞİÖŞÜ]{2,}/.test(v)) { ok = false; break; }
+                if (!p.loose) {
+                    // Yer tutucu başka bir cümle parçasını yutmasın
+                    if (v.length > 60 || v.indexOf(' · ') >= 0) { ok = false; break; }
+                    // Kısa kalıplarda ("{0} talep") yer tutucu sayı / kod ya da
+                    // sözlükteki bir değer olmalı: "Kapanan talep" yanlış eşleşmesin
+                    if (p.short && !/[\d#%]/.test(v) && !/^[A-Z]{2,}-\d/.test(v) && exactOrMonth(v) == null) { ok = false; break; }
+                }
                 vals[p.order[j]] = depth < 2 ? (translate(v, depth + 1) || v) : v;
             }
             if (!ok) { continue; }
@@ -130,7 +140,7 @@
     }
 
     // Parça parça çeviri: "Kritik · Yüksek risk", "• Orta: ilk yanıt 30 dk"
-    var SPLIT = /(\s+·\s+|:\s+|,\s+|\s+—\s+|\s+–\s+|\s+→\s+|\s*\/\s*|\s*\(\s*|\s*\)\s*|^\s*[•\-]\s+|\n)/;
+    var SPLIT = /((?<=[.;!?])\s+|\s+·\s+|:\s+|,\s+|\s+—\s+|\s+–\s+|\s+→\s+|\s*\/\s*|\s*\(\s*|\s*\)\s*|^\s*[•\-]\s+|\n)/;
     function byPieces(s) {
         var parts = s.split(SPLIT);
         if (parts.length < 2) { return null; }
@@ -246,11 +256,40 @@
     window.confirm = function (m) { return origConfirm.call(window, window.sdT(m)); };
     window.alert = function (m) { return origAlert.call(window, window.sdT(m)); };
 
+    // Chart.js etiketleri tuvale çizildiği için DOM'dan çevrilemez:
+    // grafik nesnelerinin etiketleri çevrilip yeniden çizilir
+    function translateCharts() {
+        var C = window.Chart;
+        if (!C || !C.instances) { return; }
+        var list = Array.isArray(C.instances) ? C.instances : Object.keys(C.instances).map(function (k) { return C.instances[k]; });
+        list.forEach(function (ch) {
+            var d = ch && ch.data;
+            if (!d) { return; }
+            var changed = false;
+            if (Array.isArray(d.labels)) {
+                d.labels = d.labels.map(function (l) {
+                    var t = typeof l === 'string' ? translateLoose(l) : null;
+                    if (t) { changed = true; return t; }
+                    return l;
+                });
+            }
+            (d.datasets || []).forEach(function (ds) {
+                var t = typeof ds.label === 'string' ? translateLoose(ds.label) : null;
+                if (t) { ds.label = t; changed = true; }
+            });
+            if (changed) { ch.update(); }
+        });
+    }
+
     function start() {
         root.setAttribute('lang', 'en');
         translateTitle();
         walk(document.body);
         wireToggles();
+        translateCharts();
+        // Grafikler sayfa sonundaki betiklerle biraz sonra da kurulabilir
+        setTimeout(translateCharts, 600);
+        document.addEventListener('sd:themechange', function () { setTimeout(translateCharts, 50); });
         done();
         new MutationObserver(function (muts) {
             for (var i = 0; i < muts.length; i++) {
