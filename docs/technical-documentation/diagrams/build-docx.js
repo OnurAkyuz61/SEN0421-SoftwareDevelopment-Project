@@ -36,14 +36,14 @@ const B = (text, level = 0) => new Paragraph({ children: runs(text), numbering: 
 const N = (text, ref = "num") => new Paragraph({ children: runs(text), numbering: { reference: ref, level: 0 } });
 const bullets = (arr) => arr.map((t) => B(t));
 
-function cell(text, w, { head = false, shade, bold = false, align = AlignmentType.LEFT } = {}) {
+function cell(text, w, { head = false, shade, bold = false, align = AlignmentType.LEFT, keepNext = false } = {}) {
   return new TableCell({
     width: { size: w, type: WidthType.DXA },
     shading: head ? { fill: HEAD_BG, type: ShadingType.CLEAR, color: "auto" } : shade ? { fill: shade, type: ShadingType.CLEAR, color: "auto" } : undefined,
     margins: { top: 50, bottom: 50, left: 90, right: 90 },
     verticalAlign: VerticalAlign.CENTER,
     children: String(text).split("\n").map((line) => new Paragraph({
-      alignment: align, spacing: { before: 0, after: 0, line: 252 },
+      alignment: align, spacing: { before: 0, after: 0, line: 252 }, keepNext,
       children: runs(line, { size: 20, bold: head || bold || undefined, color: head ? INK : undefined }),
     })),
   });
@@ -58,7 +58,7 @@ function table(headers, rows, widths, caption) {
     borders: { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border },
     rows: [
       new TableRow({ tableHeader: true, children: headers.map((h, i) => cell(h, widths[i], { head: true })) }),
-      ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c, widths[i], { shade: ri % 2 ? ALT_BG : undefined })) })),
+      ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c, widths[i], { shade: ri % 2 ? ALT_BG : undefined, keepNext: !!caption && ri === rows.length - 1 })) })),
     ],
   }));
   if (caption) {
@@ -131,6 +131,7 @@ const front = [
     ["Standards followed", "ISO 9001:2015, IEEE 1016-2009 (design), IEEE 1012-2016 (V&V), IEEE 829 style test records"],
     ["Related documents", "`docs/standards/ieee-1016-design.md`, `docs/standards/ieee-1012-vv-report.md`, `docs/standards/rtm-final.md`, `docs/test/uat-acceptance-test.md`, `docs/guides/user-guide.md`"],
   ], [2600, 7038]),
+  new Paragraph({ style: "TitleSmall", pageBreakBefore: true, children: [new TextRun("Revision History")] }),
   ...table(["Version", "Date", "Sprint", "Changes", "Approved by"], [
     ["0.1", "23 Oct 2026", "Sprint 1", "First draft: introduction, scope, roles and technology stack; layered MVC architecture; core entity model (Ticket, AppUser, Attachment, SlaPolicy); e-mail + password sign-in; portal request creation; seed SLA targets", "Onur Akyüz (Team Lead)"],
     ["0.2", "6 Nov 2026", "Sprint 2", "Added OTP sign-in sequence and session rules; AuthorizeRole access control; soft-delete archive; SLA calculation, SLA monitor and escalation flow; change management with multi-step approval; catalog; notifications; RowVersion concurrency; requirements traceability table started", "Onur Akyüz (Team Lead)"],
@@ -139,7 +140,7 @@ const front = [
     ["0.9", "2 Dec 2026", "Sprint 4", "Added performance results (1000-request measurement, indexes), UAT results (96/96), security defect list; Turkish / English interface and dark-theme design; deployment view and configuration tables", "Onur Akyüz (Team Lead)"],
     ["1.0", "3 Dec 2026", "Sprint 4", "Final delivery: GitHub Actions CI/CD pipeline section, final test totals (1266 tests, 0 failed), interface screenshots, project management charts, limitations, AI usage statement and appendices", "Onur Akyüz (Team Lead)"],
   ], [850, 1250, 950, 4888, 1700], "Revision history"),
-  new Paragraph({ style: "TitleSmall", spacing: { before: 360 }, children: [new TextRun("Table of Contents")] }),
+  new Paragraph({ style: "TitleSmall", pageBreakBefore: true, children: [new TextRun("Table of Contents")] }),
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-2" }),
 ];
 
