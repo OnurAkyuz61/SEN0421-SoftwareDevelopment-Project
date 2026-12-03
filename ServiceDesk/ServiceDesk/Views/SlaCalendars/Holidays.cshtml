@@ -1,0 +1,94 @@
+@using ServiceDesk.Controllers
+@model List<Holiday>
+@{
+    var cal = (BusinessCalendar)ViewBag.Calendar;
+    var year = (int)ViewBag.Year;
+    var years = (List<int>)ViewBag.Years;
+    ViewData["Title"] = $"Tatiller · {cal.Name}";
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto text-muted small">
+        Mesai: @SlaCalendarsController.ClockText(cal.WorkStartMinutes)–@SlaCalendarsController.ClockText(cal.WorkEndMinutes)
+        · @SlaCalendarsController.WorkDaysText(cal.WorkDays)
+    </div>
+    <a asp-action="Edit" asp-route-id="@cal.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Takvimi düzenle</a>
+    <a asp-action="Index" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left"></i> Liste</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-head d-flex align-items-center gap-2">
+                <span class="me-auto">@year tatilleri (@Model.Count)</span>
+                <form asp-action="Holidays" method="get" class="d-flex gap-1 mb-0">
+                    <input type="hidden" name="id" value="@cal.Id" />
+                    <select name="year" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+                        @foreach (var y in years)
+                        {
+                            if (y == year) { <option value="@y" selected>@y</option> }
+                            else { <option value="@y">@y</option> }
+                        }
+                    </select>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <caption class="visually-hidden">@cal.Name resmî tatilleri</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Tarih</th>
+                            <th scope="col">Ad</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-4">Bu yılda tatil yok</td></tr>
+                        }
+                        @foreach (var h in Model)
+                        {
+                            <tr>
+                                <td class="small text-nowrap">@h.Date.ToString("dd.MM.yyyy dddd", Ui.Kultur)</td>
+                                <td>@h.Name</td>
+                                <td class="text-end">
+                                    <form asp-action="DeleteHoliday" method="post" class="d-inline"
+                                          onsubmit="return confirm('Tatil silinsin mi?');">
+                                        <input type="hidden" name="id" value="@cal.Id" />
+                                        <input type="hidden" name="holidayId" value="@h.Id" />
+                                        <input type="hidden" name="year" value="@year" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sil"
+                                                aria-label="@h.Name sil"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-head">Tatil ekle</div>
+            <div class="panel-body">
+                <form asp-action="AddHoliday" method="post">
+                    <input type="hidden" name="id" value="@cal.Id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="date">Tarih</label>
+                        <input class="form-control" type="date" id="date" name="date"
+                               value="@year-01-01" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Ad</label>
+                        <input class="form-control" id="name" name="name" maxlength="100"
+                               placeholder="örn. Cumhuriyet Bayramı" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

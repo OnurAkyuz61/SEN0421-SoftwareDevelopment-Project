@@ -1,0 +1,60 @@
+@using ServiceDesk.Controllers
+@model List<SlaCalendarsController.CalendarListItem>
+@{ ViewData["Title"] = "Mesai takvimleri"; }
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto text-muted small">
+        SLA süreleri yalnızca seçilen mesai saatlerinde ve çalışma günlerinde ilerler; resmî tatillerde sayaç durur.
+    </div>
+    <a asp-action="Edit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni takvim</a>
+</div>
+
+<div class="panel">
+    <div class="panel-head">@Model.Count takvim</div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <caption class="visually-hidden">Mesai takvimleri</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Ad</th>
+                    <th scope="col">Mesai</th>
+                    <th scope="col">Günler</th>
+                    <th scope="col">Tatiller</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Henüz takvim yok</td></tr>
+                }
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Name</td>
+                        <td class="small">
+                            @SlaCalendarsController.ClockText(c.WorkStartMinutes)
+                            –
+                            @SlaCalendarsController.ClockText(c.WorkEndMinutes)
+                        </td>
+                        <td class="small">@SlaCalendarsController.WorkDaysText(c.WorkDays)</td>
+                        <td><span class="tag tag-blue">@c.HolidayCount</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Holidays" asp-route-id="@c.Id"
+                               class="btn btn-sm btn-outline-secondary" title="Tatiller"
+                               aria-label="@c.Name tatilleri"><i class="bi bi-calendar-event" aria-hidden="true"></i></a>
+                            <a asp-action="Edit" asp-route-id="@c.Id"
+                               class="btn btn-sm btn-outline-secondary" title="Düzenle"
+                               aria-label="@c.Name düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu takvim ve tatilleri silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sil"
+                                        aria-label="@c.Name sil"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

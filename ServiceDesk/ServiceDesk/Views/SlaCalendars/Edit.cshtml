@@ -1,0 +1,57 @@
+@using ServiceDesk.Controllers
+@model SlaCalendarsController.CalendarEditVm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni mesai takvimi" : $"{Model.Name} düzenle";
+    var selected = new HashSet<int>(Model.SelectedDays ?? Array.Empty<int>());
+    var gunler = new[] { (1, "Pzt"), (2, "Sal"), (3, "Çar"), (4, "Per"), (5, "Cum"), (6, "Cmt"), (7, "Paz") };
+}
+
+<div class="panel" style="max-width:620px">
+    <div class="panel-head">@ViewData["Title"]</div>
+    <div class="panel-body">
+        <form asp-action="Edit" method="post" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Takvim adı</label>
+                <input asp-for="Name" class="form-control" maxlength="100" />
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="WorkStart" class="form-label">Mesai başlangıcı</label>
+                    <input asp-for="WorkStart" class="form-control" type="time" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="WorkEnd" class="form-label">Mesai bitişi</label>
+                    <input asp-for="WorkEnd" class="form-control" type="time" />
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-label">Çalışma günleri</div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var (num, ad) in gunler)
+                    {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="SelectedDays" value="@num"
+                                   id="day_@num" @(selected.Contains(num) ? "checked" : null) />
+                            <label class="form-check-label" for="day_@num">@ad</label>
+                        </div>
+                    }
+                </div>
+                <div class="form-text">ISO: 1 = Pazartesi … 7 = Pazar. SLA sayacı yalnızca seçili günlerde ilerler.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+                <a asp-action="Index" class="btn btn-light border">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
