@@ -1,47 +1,47 @@
-# Bug-bash süreci: bulma → önceliklendirme → dağıtma → regresyon → kapatma
+# Bug-bash process: find → prioritize → distribute → regression → close
 
-Hata listesi: **Sheets → "SDS Hata Listesi"** (Google Sheets'e de aktarılabilir, aynı sütunlar `docs/qa/hata-listesi-sablonu.csv`'de).
+Bug list: **Sheets → "SDS Hata Listesi" (SDS Bug List)** (can also be imported into Google Sheets; the same columns are in `docs/qa/hata-listesi-sablonu.csv`).
 
-## 1. Bulma (Çarşamba–Perşembe)
+## 1. Finding (Wednesday–Thursday)
 
-| Kaynak | Kim | Çıktı |
+| Source | Who | Output |
 |---|---|---|
-| `qa-kontrol.bat` (derleme, bütün testler — 1263, paket taraması, migration) | Rana | Kırılan test → satır, Kaynak = "QA testi" |
-| `tarayici_testi.py` (4 tarayıcı × 4 rol, bütün bağlantılar) | Rana | `hatalar.csv` → Sheets'e yapıştır, Kaynak = "Tarayıcı taraması" |
-| Elle keşif: "Test Planı" sekmesindeki rol × ekran senaryoları | Herkes kendi rolüne | Satır + ekran görüntüsü |
-| Gerçek Safari / iPhone | Mac'i olan üye | Satır, Tarayıcı = Safari |
+| `qa-kontrol.bat` (build, all tests — 1263, package scan, migration) | Rana | Broken test → row, Source = "QA test" |
+| `tarayici_testi.py` (4 browsers × 4 roles, all links) | Rana | `hatalar.csv` → paste into Sheets, Source = "Browser scan" |
+| Manual exploration: role × screen scenarios in the "Test Plan" tab | Everyone for their own role | Row + screenshot |
+| Real Safari / iPhone | The member with a Mac | Row, Browser = Safari |
 
-**İyi bir hata kaydı:** tek hata, tek satır. Adımlar numaralı ve tekrar üretilebilir; beklenen ve gerçekleşen ayrı yazılır; ekran görüntüsü veya `sonuc/ekran/...png` yolu eklenir.
+**A good bug record:** one bug, one row. Steps are numbered and reproducible; expected and actual are written separately; a screenshot or the `sonuc/ekran/...png` path is added.
 
-## 2. Önceliklendirme (Perşembe akşamı, 15 dk)
+## 2. Prioritization (Thursday evening, 15 min)
 
-| Öncelik | Tanım | Örnek | Hedef süre |
+| Priority | Definition | Example | Target time |
 |---|---|---|---|
-| **Kritik** | Güvenlik açığı, veri kaybı, demo akışını durduran hata | XSS, başkasının talebini görme, giriş yapılamıyor | Aynı gün |
-| **Yüksek** | Ana akış çalışıyor ama yanlış sonuç veriyor, 500 hatası | SLA yanlış hesaplanıyor, CSV boş iniyor | Cuma |
-| **Orta** | Yan akış hatası, tek tarayıcıya özgü bozulma, 404 bağlantı | Firefox'ta tarih seçici, kırık menü linki | Pazartesi |
-| **Düşük** | Görsel / metin, iyileştirme | Hizalama, yazım hatası | Demo sonrası |
+| **Critical** | Security vulnerability, data loss, bug that stops the demo flow | XSS, seeing someone else's request, cannot sign in | Same day |
+| **High** | The main flow works but gives a wrong result, 500 error | SLA calculated wrong, CSV downloads empty | Friday |
+| **Medium** | Side-flow bug, breakage specific to one browser, 404 link | Date picker in Firefox, broken menu link | Monday |
+| **Low** | Visual / text, improvement | Alignment, typo | After the demo |
 
-## 3. Dağıtma
+## 3. Distribution
 
-Her satırın **Sorumlu** sütunu, hatanın bulunduğu alanın sahibine yazılır. Sahiplik Task Manager'daki görev dağılımına göre belirlenir. Sorumlu, "Durum"u **Atandı → Düzeltiliyor** yapar. Düzeltmeyi yapan, commit / PR mesajına hata numarasını yazar (ör. `BUG-014: Firefox tarih seçici`).
+The **Owner** column of each row is set to the owner of the area where the bug was found. Ownership follows the task distribution in the Task Manager. The owner sets the "Status" to **Assigned → Fixing**. Whoever fixes it writes the bug number in the commit / PR message (e.g. `BUG-014: Firefox date picker`).
 
-## 4. Regresyon (tekrar test)
+## 4. Regression (retest)
 
-Düzeltme gelince **bulan kişi** (yoksa Rana):
-1. Satırdaki adımları tekrar uygular.
-2. `qa-kontrol.bat` çalıştırır. Hiçbir test kırılmamalı, düzeltme başka bir yeri bozmamalı.
-3. Hata otomatik teste dönüştürülebiliyorsa test yazılır. Bu haftaki XSS, DevLogin ve katalog düzeltmeleri böyle yapıldı.
-4. Durum: **Doğrulandı**. Tekrar üretilirse **Yeniden açıldı** olur ve not düşülür.
+When the fix arrives, **the person who found it** (otherwise Rana):
+1. Repeats the steps in the row.
+2. Runs `qa-kontrol.bat`. No test may break, and the fix must not break anything else.
+3. If the bug can be turned into an automated test, a test is written. This week's XSS, DevLogin and catalog fixes were done this way.
+4. Status: **Verified**. If it can be reproduced again it becomes **Reopened** with a note.
 
-## 5. Kapatma
+## 5. Closing
 
-Bütün **Kritik** ve **Yüksek** satırlar "Doğrulandı" olunca:
-- Son bir `qa-kontrol.bat` + `tarayici_testi.py` turu atılır. Sonuç dosyaları `docs/qa/sonuclar/` altına tarihle konur.
-- Satırlar **Kapandı** yapılır. Orta / Düşük olanlar ya kapanır ya da "Ertelendi" ile bir sonraki sprinte taşınır (gerekçe yazılır).
-- Sheets'teki **Özet** sekmesi (öncelik × durum sayıları) sunuma eklenir.
+When all **Critical** and **High** rows are "Verified":
+- A final `qa-kontrol.bat` + `tarayici_testi.py` round is run. The result files are put under `docs/qa/sonuclar/` with the date.
+- The rows are set to **Closed**. Medium / Low ones are either closed or moved to the next sprint as "Deferred" (with a reason).
+- The **Summary** tab in Sheets (priority × status counts) is added to the presentation.
 
-## Durum değerleri
+## Status values
 
-`Yeni` → `Atandı` → `Düzeltiliyor` → `Test bekliyor` → `Doğrulandı` → `Kapandı`  
-Yan durumlar: `Yeniden açıldı`, `Ertelendi`, `Hata değil`, `Tekrar`
+`New` → `Assigned` → `Fixing` → `Awaiting test` → `Verified` → `Closed`  
+Side statuses: `Reopened`, `Deferred`, `Not a bug`, `Duplicate`

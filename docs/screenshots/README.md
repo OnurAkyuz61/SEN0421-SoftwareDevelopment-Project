@@ -1,43 +1,43 @@
-# Ekran görüntüleri
+# Screenshots
 
-macOS üzerinde Docker SQL Server ile çalışan uygulamadan, 3 Aralık 2026 manuel kullanıcı kabul testi sırasında alındı ([uat-manuel-kosu-macos.md](../test/uat-manuel-kosu-macos.md)). Veriler Development örnek verisidir.
+Taken from the application running on macOS with Docker SQL Server, during the manual user acceptance test on 3 December 2026 ([uat-manuel-kosu-macos.md](../test/uat-manuel-kosu-macos.md)). The data is the Development sample data. The screens are in the default Turkish interface; the same screens can be shown in English with the **TR / EN** button in the top bar.
 
-## Giriş
-
-| | |
-|---|---|
-| ![Giriş](01-giris.jpg) | ![OTP kanal seçimi](02-otp-kanal.jpg) |
-| E-posta + şifre (1. adım) | SMS / WhatsApp kanal seçimi (2. adım) |
-
-## Kullanıcı portalı
+## Sign-in
 
 | | |
 |---|---|
-| ![Taleplerim](03-portal-taleplerim.jpg) | ![Yeni talep](07-yeni-talep.jpg) |
-| Taleplerim | Yeni destek talebi |
-| ![Çözülen talep](08-portal-talep-cozuldu.jpg) | ![Memnuniyet anketi](09-anket.jpg) |
-| Talep durumu ve anket daveti | Memnuniyet anketi |
-| ![Destek Asistanı](10-destek-asistani.jpg) | |
-| Destek Asistanı (RAG) | |
+| ![Sign-in](01-giris.jpg) | ![OTP channel selection](02-otp-kanal.jpg) |
+| Email + password (step 1) | SMS / WhatsApp channel selection (step 2) |
 
-## Destek paneli
+## User portal
 
 | | |
 |---|---|
-| ![Genel bakış](04-dashboard.jpg) | ![Talepler](05-talepler.jpg) |
-| Genel bakış: KPI, SLA, CSAT | Talep listesi: filtre, SLA durumu, toplu seçim |
-| ![Talep detayı](06-talep-detay.jpg) | ![Onaylar](16-onaylar.jpg) |
-| Talep detayı: eskalasyon, atama, öncelik | Değişiklik onayları |
+| ![My requests](03-portal-taleplerim.jpg) | ![New request](07-yeni-talep.jpg) |
+| My requests | New support request |
+| ![Resolved request](08-portal-talep-cozuldu.jpg) | ![Satisfaction survey](09-anket.jpg) |
+| Request status and survey invitation | Satisfaction survey |
+| ![Support Assistant](10-destek-asistani.jpg) | |
+| Support Assistant (RAG) | |
 
-## Yönetim, kalite ve raporlar
+## Agent dashboard
 
 | | |
 |---|---|
-| ![SLA politikaları](11-sla-politikalari.jpg) | ![Mesai takvimleri](12-mesai-takvimleri.jpg) |
-| SLA politikaları (sürümlü) | Mesai takvimleri ve tatiller |
-| ![Kullanıcılar](13-kullanicilar.jpg) | ![Denetim kaydı](14-denetim-kaydi.jpg) |
-| Kullanıcı yönetimi | Denetim kaydı |
-| ![Bilgi bankası](15-bilgi-bankasi.jpg) | ![Uygunsuzluklar](19-uygunsuzluklar.jpg) |
-| Bilgi bankası | Uygunsuzluk ve düzeltici faaliyet (ISO 9001 md. 10.2) |
-| ![Birim SLA uyumu](17-birim-sla-uyumu.jpg) | ![Yönetim gözden geçirme](18-yonetim-gozden-gecirme.jpg) |
-| Birim bazlı SLA uyumu | Yönetim gözden geçirme (ISO 9001 md. 9.3) |
+| ![Overview](04-dashboard.jpg) | ![Requests](05-talepler.jpg) |
+| Overview: KPI, SLA, CSAT | Request list: filter, SLA status, bulk selection |
+| ![Request details](06-talep-detay.jpg) | ![Approvals](16-onaylar.jpg) |
+| Request details: escalation, assignment, priority | Change approvals |
+
+## Administration, quality and reports
+
+| | |
+|---|---|
+| ![SLA policies](11-sla-politikalari.jpg) | ![Business-hours calendars](12-mesai-takvimleri.jpg) |
+| SLA policies (versioned) | Business-hours calendars and holidays |
+| ![Users](13-kullanicilar.jpg) | ![Audit log](14-denetim-kaydi.jpg) |
+| User management | Audit log |
+| ![Knowledge base](15-bilgi-bankasi.jpg) | ![Nonconformities](19-uygunsuzluklar.jpg) |
+| Knowledge base | Nonconformity and corrective action (ISO 9001 cl. 10.2) |
+| ![Department SLA compliance](17-birim-sla-uyumu.jpg) | ![Management review](18-yonetim-gozden-gecirme.jpg) |
+| SLA compliance by department | Management review (ISO 9001 cl. 9.3) |

@@ -1,78 +1,78 @@
-# Tarayıcı uyumluluğu ve tüm site taraması
+# Browser compatibility and whole-site scan
 
-## Otomatik tarama: `tools/tarayici-testi/tarayici_testi.py`
+## Automated scan: `tools/tarayici-testi/tarayici_testi.py`
 
-Bir script, dört tarayıcıda ve üç rolde (artı giriş yapmamış ziyaretçi) sitedeki **bütün bağlantıları** gezer ve şunları raporlar:
+A script visits **all links** on the site in four browsers and three roles (plus a signed-out visitor) and reports:
 
-| Kontrol | Nasıl |
+| Check | How |
 |---|---|
-| 404 / 500 sayfalar | Her sayfanın HTTP durum kodu |
-| Kırık bağlantılar | Sayfadaki her `<a href>` ayrıca istenir; 4xx / 5xx dönenler yazılır |
-| Yüklenemeyen dosyalar | CSS / JS / görsel / yazı tipi isteklerinden 4xx dönen ya da başarısız olanlar |
-| JavaScript konsol hataları | `console.error`, yakalanmamış istisnalar (`pageerror`) |
-| CSP ihlalleri | `securitypolicyviolation` olayları. Yeni güvenlik başlığının bir şeyi bozup bozmadığını gösterir |
-| Yetki | Rolün açmaması gereken sayfa açılıyor mu? (ör. Kullanıcı → `/Users`) |
-| CSV indirme | `…Csv` uçları istenir; durum kodu ve içerik türü kontrol edilir |
-| Ekran görüntüsü | Her sayfa × tarayıcı × rol, tam sayfa |
+| 404 / 500 pages | The HTTP status code of each page |
+| Broken links | Every `<a href>` on the page is requested separately; those returning 4xx / 5xx are written |
+| Files that fail to load | CSS / JS / image / font requests returning 4xx or failing |
+| JavaScript console errors | `console.error`, uncaught exceptions (`pageerror`) |
+| CSP violations | `securitypolicyviolation` events. Shows whether the new security header broke anything |
+| Authorization | Does a page open that the role should not open? (e.g. User → `/Users`) |
+| CSV download | `…Csv` endpoints are requested; status code and content type are checked |
+| Screenshot | Every page × browser × role, full page |
 
-Çıktılar (`sonuc/` klasörü):
-- `rapor.html`: özet, bulgular ve ekran görüntüsü galerisi
-- `hatalar.csv`: **hata listesi şablonuyla aynı sütunlar**; Sheets'e doğrudan yapıştırılır
-- `sayfalar.csv`: gezilen her sayfa, durum kodu ve yüklenme süresi
+Outputs (`sonuc/` folder):
+- `rapor.html`: summary, findings and a screenshot gallery
+- `hatalar.csv`: **the same columns as the bug list template**; pasted directly into Sheets
+- `sayfalar.csv`: every visited page, status code and load time
 
-Script yalnızca GET ile gezinir, form göndermez. Çıkış, bildirim açma gibi durum değiştiren adresleri atlar.
+The script only navigates with GET and does not submit forms. It skips state-changing addresses such as sign-out and opening notifications.
 
-### Kurulum ve çalıştırma (Windows)
+### Setup and running (Windows)
 
 ```bat
 pip install playwright
 python -m playwright install chromium firefox webkit
 
-rem 1. pencere: uygulama (Development ortamı, DevLogin düğmeleri için)
+rem window 1: the application (Development environment, for the DevLogin buttons)
 cd ServiceDesk\ServiceDesk
 dotnet run
 
-rem 2. pencere: tarama (~10-15 dk, 4 tarayıcı x 4 rol)
+rem window 2: the scan (~10-15 min, 4 browsers x 4 roles)
 cd tools\tarayici-testi
 python tarayici_testi.py
-rem telefon ekranı için ayrıca:
+rem additionally for the phone screen:
 python tarayici_testi.py --mobil --cikti sonuc-mobil --tarayici chromium webkit
 ```
 
-Edge, `msedge` kanalıyla bilgisayardaki Edge'i kullanır (Windows'ta kurulu gelir).
+Edge uses the Edge installed on the computer through the `msedge` channel (it comes installed on Windows).
 
-### Safari hakkında
+### About Safari
 
-Windows'ta gerçek Safari yoktur. Script'teki `webkit`, Safari'nin **motorudur** (aynı render ve JavaScript motoru) ve hataların büyük çoğunluğunu yakalar. Kesin sonuç için **Mac'i olan ekip üyesi**:
-1. Aynı script'i `--tarayici webkit` ile çalıştırır.
-2. Aşağıdaki elle kontrol listesini gerçek Safari'de bir kez yapar.
+There is no real Safari on Windows. `webkit` in the script is Safari's **engine** (the same rendering and JavaScript engine) and catches the vast majority of bugs. For a definitive result, **the team member with a Mac**:
+1. Runs the same script with `--tarayici webkit`.
+2. Does the manual checklist below once in real Safari.
 
-## Uyumluluk matrisi
+## Compatibility matrix
 
-Test sonuçları **Sheets → "Tarayıcı Matrisi"** sekmesinde doldurulur. Satırlar:
+Test results are filled in on the **Sheets → "Tarayıcı Matrisi" (Browser Matrix)** tab. Rows:
 
-| Ekran | Chrome | Firefox | Safari | Edge | Telefon (Chrome / Safari) |
+| Screen | Chrome | Firefox | Safari | Edge | Phone (Chrome / Safari) |
 |---|---|---|---|---|---|
-| Giriş: e-posta + şifre, göz simgesi, Caps Lock uyarısı | | | | | |
-| OTP: 6 kutu, yapıştırma, SMS'ten otomatik doldurma, geri sayım | | | | | |
-| Portal: talep listesi, popup detay, yeni talep + sürükle-bırak ek | | | | | |
-| Portal: hizmet seçince otomatik dolum (`applyServiceItem`) | | | | | |
-| Yönetim: Dashboard grafikleri (Chart.js) | | | | | |
-| Yönetim: talep listesi filtre / sayfalama / CSV indirme | | | | | |
-| Yönetim: talep detayı (yorum, ek, eskalasyon, birleştirme) | | | | | |
-| Onaylar, vekalet tarih seçici | | | | | |
-| Bildirim zili (sayaç yoklaması) | | | | | |
-| Oturum zaman aşımı penceresi | | | | | |
-| Koyu / açık tema geçişi | | | | | |
-| TR / EN dil geçişi | | | | | |
-| Chatbot penceresi | | | | | |
-| Yazdır (talep detayı, yönetim gözden geçirme) | | | | | |
-| Hata sayfaları (404 / 403) | | | | | |
+| Sign-in: email + password, eye icon, Caps Lock warning | | | | | |
+| OTP: 6 boxes, paste, autofill from SMS, countdown | | | | | |
+| Portal: request list, popup details, new request + drag-and-drop attachment | | | | | |
+| Portal: autofill when a service is selected (`applyServiceItem`) | | | | | |
+| Admin: Dashboard charts (Chart.js) | | | | | |
+| Admin: request list filter / pagination / CSV download | | | | | |
+| Admin: request details (comment, attachment, escalation, merge) | | | | | |
+| Approvals, delegation date picker | | | | | |
+| Notification bell (counter polling) | | | | | |
+| Session timeout dialog | | | | | |
+| Dark / light theme switch | | | | | |
+| TR / EN language switch | | | | | |
+| Chatbot window | | | | | |
+| Print (request details, management review) | | | | | |
+| Error pages (404 / 403) | | | | | |
 
-### Safari / WebKit'te özellikle bakılacaklar
+### Things to check especially in Safari / WebKit
 
-- `<input type="date">` / `datetime-local` (vekalet, plan penceresi): Safari'nin tarih seçicisi farklı görünür; değer `yyyy-MM-dd` gelmeli.
-- `autocomplete="one-time-code"` (OTP): iPhone'da SMS'ten kod önerisi klavyenin üstünde çıkmalı.
-- `backdrop-filter` (üst bar bulanıklığı): eski Safari sürümleri `-webkit-` önekini ister.
-- Dosya sürükle-bırak ve `Ctrl+V` / `⌘+V` ile ekran görüntüsü yapıştırma.
-- Oturum çerezi: Safari'nin "siteler arası izlemeyi engelle" ayarı `SameSite=Lax` çerezi engellememeli.
+- `<input type="date">` / `datetime-local` (delegation, plan window): Safari's date picker looks different; the value must come as `yyyy-MM-dd`.
+- `autocomplete="one-time-code"` (OTP): on iPhone the code suggestion from SMS should appear above the keyboard.
+- `backdrop-filter` (top bar blur): old Safari versions require the `-webkit-` prefix.
+- File drag-and-drop and pasting a screenshot with `Ctrl+V` / `⌘+V`.
+- Session cookie: Safari's "prevent cross-site tracking" setting must not block the `SameSite=Lax` cookie.

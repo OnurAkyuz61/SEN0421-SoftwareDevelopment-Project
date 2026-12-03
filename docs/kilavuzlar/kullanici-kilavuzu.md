@@ -1,68 +1,70 @@
-# Kullanıcı kılavuzu (1 sayfa)
+# User guide (1 page)
 
-ServiceDesk — ISO 9001 odaklı IT servis masası. Giriş: e-posta + şifre → OTP (6 haneli kod).
+ServiceDesk — an ISO 9001 focused IT service desk. Sign-in: email + password → OTP (6-digit code).
 
-| Rol | Tipik giriş sonrası |
+| Role | Typical page after sign-in |
 |---|---|
-| **Kullanıcı (User)** | `/Portal` |
-| **Destek (Agent)** | `/Dashboard` |
-| **Yönetici (Admin)** | `/Dashboard` (+ yönetim menüleri) |
+| **User** | `/Portal` |
+| **Agent** | `/Dashboard` |
+| **Administrator (Admin)** | `/Dashboard` (+ administration menus) |
+
+**Language:** the **TR / EN** button next to the theme button in the top bar switches the interface between Turkish and English; the choice is remembered in the browser.
 
 ---
 
-## Portal (son kullanıcı)
+## Portal (end user)
 
-| Ne | Nerede |
+| What | Where |
 |---|---|
-| Taleplerim, filtre, takip | `/Portal` |
-| Yeni talep + dosya / ekran görüntüsü | `/Portal/Create` |
-| Bilgi bankası (yayınlanmış makaleler) | `/Knowledge` |
-| Memnuniyet anketi | Çözülen talep detayından |
-| Profil, bildirimler | `/Profile`, `/Notifications` |
-| Destek asistanı (chatbot) | Sağ alt düğme |
+| My requests, filter, tracking | `/Portal` |
+| New request + file / screenshot | `/Portal/Create` |
+| Knowledge base (published articles) | `/Knowledge` |
+| Satisfaction survey | From the resolved request's details |
+| Profile, notifications | `/Profile`, `/Notifications` |
+| Support assistant (chatbot) | Bottom-right button |
 
-İpucu: Asistan makale önerir veya talep taslağı üretir; talebi siz gönderirsiniz.
+Tip: the assistant suggests articles or produces a request draft; you submit the request yourself.
 
 ---
 
-## Destek paneli (Agent)
+## Agent dashboard
 
-| Ne | Nerede |
+| What | Where |
 |---|---|
-| KPI özet | `/Dashboard` |
-| Talep kuyruğu, filtre, sayfalama, CSV | `/Tickets` |
-| Atama (iş yükü sıralaması), durum, yorum | Talep detay / atama ekranı |
-| Toplu atama | Liste seçimi → BulkAssign |
-| Arşiv (soft-delete) | `/Tickets/Archived` |
-| Değişiklik onayları | `/Approvals` |
-| Anket sonuçları | `/Surveys` |
-| Uygunsuzluklar | `/Nonconformities` |
-| Bilgi bankası yazma / cevapsız chatbot soruları | `/Knowledge`, `/Chatbot/Unanswered` |
-| Raporlar (SLA birim, eskalasyon, efor, md. 9.3) | `/Reports/...` |
+| KPI summary | `/Dashboard` |
+| Request queue, filter, pagination, CSV | `/Tickets` |
+| Assignment (workload ranking), status, comment | Request details / assignment screen |
+| Bulk assignment | List selection → BulkAssign |
+| Archive (soft delete) | `/Tickets/Archived` |
+| Change approvals | `/Approvals` |
+| Survey results | `/Surveys` |
+| Nonconformities | `/Nonconformities` |
+| Writing knowledge base articles / unanswered chatbot questions | `/Knowledge`, `/Chatbot/Unanswered` |
+| Reports (department SLA, escalation, effort, cl. 9.3) | `/Reports/...` |
 
-İç notlar yalnızca panelde görünür; portala sızmaz.
+Internal notes are only visible in the panel; they never leak to the portal.
 
 ---
 
-## Yönetici (Admin)
+## Administrator (Admin)
 
-Destek yetkilerine ek:
+In addition to the agent permissions:
 
-| Ne | Nerede |
+| What | Where |
 |---|---|
-| Kullanıcı CRUD, davet, CSV içe aktarma | `/Users` |
-| KVKK anonimleştirme | Kullanıcı listesi / düzenle → Anonimleştir |
-| SLA politikaları (sürüm) | `/SlaPolicies` |
-| Mesai takvimleri / tatiller | `/SlaCalendars` |
-| Eskalasyon kuralları | `/EscalationRules` |
-| Katalog (kategori / birim / ekip) | `/Catalog` |
-| Bildirim kuyruğu | `/MessageQueue` |
-| Denetim kaydı | `/Audit` |
+| User CRUD, invitation, CSV import | `/Users` |
+| KVKK anonymization | User list / edit → Anonymize |
+| SLA policies (versioned) | `/SlaPolicies` |
+| Business-hours calendars / holidays | `/SlaCalendars` |
+| Escalation rules | `/EscalationRules` |
+| Catalog (category / department / team) | `/Catalog` |
+| Notification queue | `/MessageQueue` |
+| Audit log | `/Audit` |
 
 ---
 
-## Ortak
+## Common
 
-- Oturum: işlem yoksa ~30 dk uyarı; mutlak üst sınır 8 saat (`Auth` ayarları).
-- Şifre: en az 8 karakter + büyük/küçük + rakam + özel karakter.
-- Destek: Development demo hesapları kök `README.md` içinde.
+- Session: warning after ~30 min without activity; absolute upper limit 8 hours (`Auth` settings).
+- Password: at least 8 characters + upper/lower case + a digit + a special character.
+- Support: the Development demo accounts are in the root `README.md`.

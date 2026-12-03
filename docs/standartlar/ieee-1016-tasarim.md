@@ -1,43 +1,44 @@
-# Yazılım tasarım belgesi (IEEE 1016 tarzı) — ServiceDesk
+# Software design description (IEEE 1016 style) — ServiceDesk
 
-**Sistem:** ISO 9001 IT Servis Masası (SDS-07)  
-**Teknoloji:** ASP.NET Core 10 MVC (.NET 10 LTS) · EF Core · SQL Server · Bootstrap 5  
-**Sürüm:** Sprint 1–4 final
+**System:** ISO 9001 IT Service Desk (SDS-07)  
+**Technology:** ASP.NET Core 10 MVC (.NET 10 LTS) · EF Core · SQL Server · Bootstrap 5  
+**Version:** Sprint 1–4 final
 
 ---
 
-## 1. Amaç ve kapsam
+## 1. Purpose and scope
 
-Kullanıcıların incident/change talebi açması; destek personelinin atama, SLA ve çözüm yapması; yöneticinin katalog, politika, rapor ve denetim ile ISO 9001 kalite döngüsünü izlemesi.
+Users open incident/change requests; agents handle assignment, SLA and resolution; the administrator follows the ISO 9001 quality cycle through the catalog, policies, reports and audit.
 
-## 2. Mimari görünümler
+## 2. Architectural views
 
-### 2.1 Bağlam
+### 2.1 Context
 
 ```
-[Son kullanıcı] ──► Portal MVC
-[Destek/Yönetici] ──► Yönetim paneli MVC
+[End user] ──► Portal MVC
+[Agent/Administrator] ──► Admin panel MVC
          │
          ▼
    ASP.NET Core 10 ──► SQL Server
          │
    BackgroundService: SLA · Retention · Orphan · Digest · Message queue
          │
-   Dış: SMTP (opsiyonel) · LLM API (opsiyonel) · SMS/WhatsApp (simülasyon)
+   External: SMTP (optional) · LLM API (optional) · SMS/WhatsApp (simulation)
 ```
 
-### 2.2 Katmanlar
+### 2.2 Layers
 
-| Katman | Sorumluluk |
+| Layer | Responsibility |
 |---|---|
 | `Views/` | Razor UI (Portal / Panel / Auth layout) |
-| `Controllers/` | HTTP, yetki, VM bağlama |
-| `Services/` | İş kuralları, SLA, upload, chatbot, rapor |
-| `Data/` | `AppDbContext`, seed, migration |
+| `Controllers/` | HTTP, authorization, VM binding |
+| `Services/` | Business rules, SLA, upload, chatbot, reports |
+| `Data/` | `AppDbContext`, seed, migrations |
 | `Models/` | Entity + form VM |
-| `Filters/` | Rol / DevelopmentOnly |
+| `Filters/` | Role / DevelopmentOnly |
+| `wwwroot/js/i18n.js` + `wwwroot/i18n/en.json` | English interface (client-side translation, TR / EN switch) |
 
-### 2.3 Modül ilişkileri (özet)
+### 2.3 Module relationships (summary)
 
 ```mermaid
 flowchart LR
@@ -55,7 +56,7 @@ flowchart LR
   Admin[Users Catalog SLA UI Audit] --> Tickets
 ```
 
-## 3. Veri modeli (ER — özet)
+## 3. Data model (ER — summary)
 
 ```mermaid
 erDiagram
@@ -77,24 +78,25 @@ erDiagram
   EscalationRule }o--|| SlaPolicy : triggers_on
 ```
 
-## 4. Temel tasarım kararları
+## 4. Key design decisions
 
-| Karar | Gerekçe |
+| Decision | Rationale |
 |---|---|
-| Soft-delete talep/ek | Yanlış silme + denetim izi; Retention ile elden çıkarma |
-| Mesai takvimli SLA | İş süresi (7×24 değil) gerçekçi ihlal |
-| RAG chatbot | Uydurma azaltma; ISO sürekli iyileştirme (cevapsız soru → makale) |
-| Stub messaging / AV | Ders kapsamı; arayüz gerçek sağlayıcıya hazır |
-| Cookie session + OTP | SSO yokken ek doğrulama katmanı |
+| Soft-delete requests/attachments | Wrong deletions + audit trail; disposal through Retention |
+| SLA with business-hours calendars | Business time (not 24×7) gives realistic breaches |
+| RAG chatbot | Less fabrication; ISO continual improvement (unanswered question → article) |
+| Stub messaging / AV | Course scope; the interface is ready for a real provider |
+| Cookie session + OTP | An extra verification layer while there is no SSO |
+| Client-side English dictionary | The server and its 1263 tests stay unchanged; user data is never translated |
 
-## 5. Güvenlik tasarımı
+## 5. Security design
 
-- Yetki: controller/action `[AuthorizeRole]`
-- CSRF: antiforgery (form) / JSON gövde kuralları
-- Başlıklar: CSP nonce, X-Frame-Options DENY, nosniff
-- Upload: uzantı + içerik imzası; kota; scanner soyutlaması
-- KVKK: anonimleştirme, PII maskeleme (chatbot log)
+- Authorization: controller/action `[AuthorizeRole]`
+- CSRF: antiforgery (forms) / JSON body rules
+- Headers: CSP nonce, X-Frame-Options DENY, nosniff
+- Upload: extension + content signature; quota; scanner abstraction
+- KVKK: anonymization, PII masking (chatbot log)
 
-## 6. Dağıtım görünümü
+## 6. Deployment view
 
-Development: LocalDB (Windows) veya Docker SQL Server (macOS/Linux). Production: `appsettings.Production.json`, DevLogin/seed kapalı, HTTPS/HSTS — `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`.
+Development: LocalDB (Windows) or Docker SQL Server (macOS/Linux). Production: `appsettings.Production.json`, DevLogin/seed off, HTTPS/HSTS — `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`.

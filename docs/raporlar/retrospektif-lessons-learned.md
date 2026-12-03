@@ -1,46 +1,46 @@
-# Retrospektif ve lessons learned
+# Retrospective and lessons learned
 
-**Proje:** ServiceDesk (SDS-07) · **Sprintler:** 1–4  
-**Biçim:** Ne iyi gitti · Ne zorlandı · Öğrendiklerimiz · İleriye dönük öneriler
+**Project:** ServiceDesk (SDS-07) · **Sprints:** 1–4  
+**Format:** What went well · What was hard · What we learned · Recommendations going forward
 
 ---
 
-## Ne iyi gitti
+## What went well
 
-- **Erken çalışan dikey dilim:** Portal → atama → SLA ile hızlı demo; sonraki sprintler üzerine eklendi.
-- **Test alışkanlığı:** WebApplicationFactory entegrasyon testleri UAT satırlarını otomatikleştirdi; 96 senaryonun kapanması hızlandı.
-- **ISO’yu ekrana bağlamak:** md. 9.3 ManagementReview ve NC akışı “standart maddesi”ni somutlaştırdı.
-- **Yapılandırılabilir stub’lar:** Messaging / Scanner / Chatbot provider modeli gerçek entegrasyona kapı bıraktı, ders kapsamını aşmadan.
-- **Cross-platform kurulum:** Docker SQL Server + `/health` Mac/Windows farkını yönetilebilir kıldı.
+- **An early working vertical slice:** a quick demo with Portal → assignment → SLA; the following sprints were built on top of it.
+- **Testing habit:** WebApplicationFactory integration tests automated the UAT rows; closing the 96 scenarios went faster.
+- **Tying ISO to the screens:** the cl. 9.3 ManagementReview and the NC flow made the "standard clause" concrete.
+- **Configurable stubs:** the Messaging / Scanner / Chatbot provider model left the door open for real integration without going beyond the course scope.
+- **Cross-platform setup:** Docker SQL Server + `/health` made the Mac/Windows difference manageable.
 
-## Ne zorlandı
+## What was hard
 
-- **Simülasyon vs gerçek beklenti:** SMS/OTP’nin “çalışıyor gibi” anlatılması sunumda net sınır cümlesi gerektiriyor.
-- **Seed ve demo tutarlılığı:** KPI/rapor doluluğu için sabit seed ve zaman aralığı şart; aksi halde boş ekran riski.
-- **Güvenlik ayrıntıları:** CSP + satır içi script yasağı geç keşfedilen XSS’i pahalıya patlatabilirdi; QA haftası kritik oldu.
-- **Kapsam kayması:** Chatbot / Retention / KVKK değerli ama zaman baskısında önceliklendirme gerekti.
-- **Dokümantasyon gecikmesi:** Kod önde gitti; final haftada belge yoğunluğu arttı.
+- **Simulation vs. real expectations:** presenting SMS/OTP as "working" requires a clear boundary sentence in the presentation.
+- **Seed and demo consistency:** a fixed seed and time range are a must for KPI/report data; otherwise there is a risk of empty screens.
+- **Security details:** CSP + the inline script ban could have made a late-discovered XSS expensive; the QA week was critical.
+- **Scope creep:** Chatbot / Retention / KVKK were valuable but needed prioritization under time pressure.
+- **Documentation lag:** the code moved ahead; the documentation load increased in the final week.
 
 ## Lessons learned
 
-1. Kabul senaryosunu yazarken **uç noktayı Not kolonuna** yazmak otomatik teste çevirmeyi kolaylaştırır.  
-2. Soft-delete varsa **elden çıkarma politikası** (Retention) aynı sprintte tasarlanmalı; aksi halde disk ve KVKK riski birikir.  
-3. “Yalnızca rapor” OrphanScan varsayılanı doğru: yanlış pozitif üretim dosyası siler.  
-4. Rol matrisi testi (`AuthorizationMatrixTests`) menü çoğaldıkça regresyonu yakalar.  
-5. Performans iddiası için **ölçüm + indeks kararı** belgesi (`performans-raporu.md`) sunumda savunulabilir.
+1. Writing the **endpoint in the Note column** when writing an acceptance scenario makes it easier to turn into an automated test.  
+2. If there is soft delete, the **disposal policy** (Retention) should be designed in the same sprint; otherwise disk and KVKK risk builds up.  
+3. The "report only" OrphanScan default is right: a false positive deletes a production file.  
+4. The role matrix test (`AuthorizationMatrixTests`) catches regressions as the menus multiply.  
+5. A **measurement + index decision** document (`performans-raporu.md`) makes a performance claim defensible in the presentation.
 
-## İleriye dönük (ders sonrası / ürünleşme)
+## Going forward (after the course / productization)
 
-| Öncelik | Öneri |
+| Priority | Recommendation |
 |---|---|
-| Yüksek | Kurumsal kimlik (SSO/AD) |
-| Yüksek | Gerçek SMS + SMTP operasyon runbook |
-| Orta | ClamAV / Defender scanner adaptörü |
-| Orta | CMDB veya envanter entegrasyonu |
-| Düşük | Full-text KB arama; chatbot kota’nın kalıcı store’u |
+| High | Corporate identity (SSO/AD) |
+| High | Real SMS + SMTP operations runbook |
+| Medium | ClamAV / Defender scanner adapter |
+| Medium | CMDB or inventory integration |
+| Low | Full-text KB search; persistent store for the chatbot quota |
 
-## Takım notu
+## Team note
 
-Roller (analiz, geliştirme, QA, sunum) Sheets Task Manager’da izlendi. Son sprintte QA + UAT kapanışı ile “özellik bitmiş sayılmaz, kanıt bitmiş sayılır” kuralı oturdu.
+Roles (analysis, development, QA, presentation) were tracked in the Sheets Task Manager. In the last sprint, with the QA + UAT closure, the rule "a feature is not done until its evidence is done" settled in.
 
-**Genel değerlendirme:** Süreç odaklı teslim başarılı; bilinçli kısıtlar şeffaf bırakıldı.
+**Overall assessment:** process-focused delivery was successful; deliberate limitations were left transparent.

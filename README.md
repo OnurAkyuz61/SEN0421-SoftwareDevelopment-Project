@@ -1,58 +1,57 @@
-# ServiceDesk – ISO 9001 IT Servis Masası (SDS-07)
+# ServiceDesk – ISO 9001 IT Service Desk (SDS-07)
 
-**Dil:** Türkçe · [English](README.en.md)
 
-## Proje Bilgileri
+## Project Information
 
-**Üniversite:** İstanbul Kültür Üniversitesi  
-**Ders:** SEN0421 - Software Development with Standards  
-**Dönem:** 2026-2027 Güz Dönemi  
-**Proje Konusu:** IT Service Desk / Servis Masası (ISO 9001 odaklı)  
-**Teknoloji:** .NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
-**Proje Durumu:** Final / teslime hazır (Sprint 1–4 tamamlandı)  
+**University:** İstanbul Kültür University  
+**Course:** SEN0421 - Software Development with Standards  
+**Term:** 2026-2027 Fall Term  
+**Project Topic:** IT Service Desk (ISO 9001 focused)  
+**Technology:** .NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
+**Project Status:** Final / ready for delivery (Sprints 1–4 completed)  
 **Task Manager:** [SEN0421 Project Management & Effort Tracker](https://docs.google.com/spreadsheets/d/12s66pasKcXvweL7JilKvezp6jXVdAZZhSq2FmvtDq34/edit?gid=0#gid=0) (Business Analyst — Google Sheets)
 
 ---
 
-## Proje Durumu
+## Project Status
 
-Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; macOS üzerinde elle de koşuldu ([24 senaryo, 5 bulgu düzeltildi](docs/test/uat-manuel-kosu-macos.md)). QA paketi ve teslim belgeleri `docs/` altındadır.
+Sprints 1–4 are complete; the application is in its **ready-for-delivery** final version. UAT passed 96/96; it was also run manually on macOS ([24 scenarios, 5 findings fixed](docs/test/uat-manuel-kosu-macos.md)). The QA package and delivery documents are under `docs/`.
 
-### Hazır olanlar
-- Giriş: e-posta + şifre → OTP kanal seçimi → 6 haneli kod; rol bazlı yönlendirme (`Admin`/`Agent` → Dashboard, `User` → Portal)
-- Kullanıcı portalı: talep açma, dosya / ekran görüntüsü yükleme, takip, memnuniyet anketi
-- Yönetim paneli: talep listesi (filtre + sayfalama), atama, durum, arşiv, onaylar, KPI dashboard
-- **SLA yönetim UI:** politikalar `/SlaPolicies`, mesai takvimleri `/SlaCalendars` (tatil günleri)
-- SLA hesaplama + arka plan izleme (`SlaMonitorService`): uyarı, ihlal, eskalasyon (yeniden atama + bildirim)
-- **Toplu atama** (`BulkAssign`) ve destek **iş yükü sıralaması** (`AgentWorkloadRanking`)
-- Değişiklik yönetimi: ChangeDetail, çok adımlı onay (yüksek risk)
-- ISO kalite katmanı: uygunsuzluklar, bilgi bankası, memnuniyet anketleri, yönetim gözden geçirme (md. 9.3)
-- Katalog (kategori / birim / ekip), eskalasyon kuralları, kullanıcı yönetimi
-- Soft-delete arşiv; **Uploads Retention** + OrphanScan; şifre karmaşıklığı; dosya imza doğrulama; eşzamanlı düzenleme
-- **KVKK** kullanıcı anonimleştirme; denetim kaydı (`/Audit`)
-- Raporlar + **CSV dışa aktarım:** birim SLA uyumu, eskalasyon, uygunsuzluk, personel efor, makale kullanımı, yönetim gözden geçirme
-- Yapay zekâ destek asistanı (chatbot): `ChatbotController` + RAG, talep taslağı, cevapsız soru akışı
-- **Arayüz dili: Türkçe / İngilizce** — üst bardaki **TR / EN** düğmesi bütün ekranları değiştirir; seçim tarayıcıda hatırlanır
-- Açık / koyu tema (metinlerde WCAG kontrastı ≥ 4.5:1)
-- Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory), QA kontrol betiği, kapsam raporu
+### What is ready
+- Sign-in: email + password → OTP channel selection → 6-digit code; role-based redirect (`Admin`/`Agent` → Dashboard, `User` → Portal)
+- User portal: opening requests, uploading files / screenshots, tracking, satisfaction survey
+- Admin panel: request list (filter + pagination), assignment, status, archive, approvals, KPI dashboard
+- **SLA management UI:** policies `/SlaPolicies`, business-hours calendars `/SlaCalendars` (holidays)
+- SLA calculation + background monitoring (`SlaMonitorService`): warning, breach, escalation (reassignment + notification)
+- **Bulk assignment** (`BulkAssign`) and agent **workload ranking** (`AgentWorkloadRanking`)
+- Change management: ChangeDetail, multi-step approval (high risk)
+- ISO quality layer: nonconformities, knowledge base, satisfaction surveys, management review (cl. 9.3)
+- Catalog (category / department / team), escalation rules, user management
+- Soft-delete archive; **Uploads Retention** + OrphanScan; password complexity; file signature validation; concurrent editing
+- **KVKK** (Turkish GDPR) user anonymization; audit log (`/Audit`)
+- Reports + **CSV export:** department SLA compliance, escalation, nonconformity, staff effort, article usage, management review
+- AI support assistant (chatbot): `ChatbotController` + RAG, request draft, unanswered-question flow
+- **Interface language: Turkish / English** — the **TR / EN** button in the top bar switches every screen; the choice is remembered in the browser
+- Light / dark theme (WCAG contrast ≥ 4.5:1 for text)
+- Unit + integration tests (`ServiceDesk.Tests`, WebApplicationFactory), QA check script, coverage report
 
-### Bilinen kısıtlar (kapsam dışı)
+### Known limitations (out of scope)
 
-> **Simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek sağlayıcıya bağlı değildir; mesaj / tarama uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı: [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md)
+> **Simulation:** SMS, WhatsApp and antivirus scanning are not connected to a real provider; messages / scans are written to the application log, and in Development the OTP code appears on screen as a "Demo code". The interfaces are ready for a real provider. **Email can be sent through real SMTP** (`Messaging:Email:Mode = Smtp`). Details: [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md)
 
-- **SSO / Active Directory yok** — kimlik doğrulama yerel hesap + OTP
-- **Gerçek SMS / WhatsApp yok** — yalnızca simülasyon (Development demo kod / log)
-- **CMDB / varlık envanteri yok**
-- **Antivirüs stub** — `Uploads:Scanner:Provider = Logging` (gerçek ClamAV/Defender bağlı değil)
-- **Chatbot üretim LLM** — varsayılan `Logging` sağlayıcısı; gerçek model için `Chatbot:ApiKey` (user-secrets / ortam değişkeni) gerekir
-- SMTP canlıda yapılandırılmalıdır; varsayılan geliştirme modu log’a yazar
-- **İngilizce arayüz** tarayıcıda sözlükle (`wwwroot/i18n/en.json`) uygulanır; e-posta, SMS metinleri ve CSV dışa aktarımları Türkçe kalır, kullanıcının girdiği içerik (talep başlıkları, yorumlar, makaleler) çevrilmez
+- **No SSO / Active Directory** — authentication is a local account + OTP
+- **No real SMS / WhatsApp** — simulation only (Development demo code / log)
+- **No CMDB / asset inventory**
+- **Antivirus stub** — `Uploads:Scanner:Provider = Logging` (no real ClamAV/Defender connected)
+- **Chatbot production LLM** — the default provider is `Logging`; a real model needs `Chatbot:ApiKey` (user-secrets / environment variable)
+- SMTP must be configured in production; the default development mode writes to the log
+- **English interface** is applied in the browser from a dictionary (`wwwroot/i18n/en.json`); emails, SMS texts and CSV exports stay in Turkish, and user-entered content (request titles, comments, articles) is never translated
 
 ---
 
-## Ekip Üyeleri
+## Team Members
 
-| Öğrenci No | Ad Soyad |
+| Student No | Full Name |
 |------------|----------|
 | 2100005226 | Emirhan Mollahüseyinoğlu |
 | 2200005590 | Onur Akyüz |
@@ -61,46 +60,46 @@ Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT
 
 ---
 
-## Proje Açıklaması
+## Project Description
 
-ServiceDesk, ISO 9001 süreçlerine uygun bir IT servis masası uygulamasıdır. Kullanıcılar arıza (incident) ve değişiklik (change) talepleri açabilir; sistem önceliğe göre SLA sürelerini hesaplar, ihlalleri izler, eskalasyon uygular ve yöneticilere KPI odaklı bir panel sunar.
+ServiceDesk is an IT service desk application aligned with ISO 9001 processes. Users can open incident and change requests; the system calculates SLA times by priority, monitors breaches, applies escalation and offers managers a KPI-focused dashboard.
 
-### Temel özellikler
-- **Talepler:** Incident / Change, öncelik, durum, yorum, ek dosya, soft-delete arşiv
-- **SLA:** Kritik 4s · Yüksek 8s · Orta 24s · Düşük 72s (seed politikası)
-- **Eskalasyon:** SLA aşımında hedef role yeniden atama + bildirim
-- **Dashboard:** Açık talepler, SLA ihlali, uyum oranı, MTTR, CSAT
-- **Bildirimler:** SLA, onay, atama, eskalasyon (uygulama içi; e-posta stub)
-- **Anket:** Çözülen talepler için memnuniyet değerlendirmesi
-- **Yetki:** `AuthorizeRole` — User → Portal; Agent/Admin → yönetim
+### Key features
+- **Requests:** Incident / Change, priority, status, comments, attachments, soft-delete archive
+- **SLA:** Critical 4h · High 8h · Medium 24h · Low 72h (seed policy)
+- **Escalation:** reassignment to the target role + notification on SLA breach
+- **Dashboard:** open requests, SLA breaches, compliance rate, MTTR, CSAT
+- **Notifications:** SLA, approval, assignment, escalation (in-app; email stub)
+- **Survey:** satisfaction rating for resolved requests
+- **Authorization:** `AuthorizeRole` — User → Portal; Agent/Admin → administration
 
 ---
 
-## Ekran görüntüleri
+## Screenshots
 
 | | |
 |---|---|
-| ![Destek paneli genel bakış](docs/screenshots/04-dashboard.jpg) | ![Talep detayı](docs/screenshots/06-talep-detay.jpg) |
-| Destek paneli: KPI, SLA, CSAT | Talep detayı: eskalasyon, atama, öncelik |
-| ![Kullanıcı portalı](docs/screenshots/03-portal-taleplerim.jpg) | ![Yönetim gözden geçirme](docs/screenshots/18-yonetim-gozden-gecirme.jpg) |
-| Kullanıcı portalı | Yönetim gözden geçirme (ISO 9001 md. 9.3) |
+| ![Support dashboard overview](docs/screenshots/04-dashboard.jpg) | ![Request details](docs/screenshots/06-talep-detay.jpg) |
+| Support dashboard: KPI, SLA, CSAT | Request details: escalation, assignment, priority |
+| ![User portal](docs/screenshots/03-portal-taleplerim.jpg) | ![Management review](docs/screenshots/18-yonetim-gozden-gecirme.jpg) |
+| User portal | Management review (ISO 9001 cl. 9.3) |
 
-Tüm ekranlar (19): [docs/screenshots/README.md](docs/screenshots/README.md)
+All screens (19): [docs/screenshots/README.md](docs/screenshots/README.md)
 
 ---
 
-## Kurulum
+## Setup
 
-Proje klasörü: `ServiceDesk/ServiceDesk`
+Project folder: `ServiceDesk/ServiceDesk`
 
-### Tek tık (Windows)
-`kurulum.bat` dosyasına çift tıkla, ardından:
+### One click (Windows)
+Double-click `kurulum.bat` ("setup"), then:
 
 ```bash
 dotnet run
 ```
 
-### Tek tık (macOS / Linux)
+### One click (macOS / Linux)
 ```bash
 cd ServiceDesk/ServiceDesk
 chmod +x kurulum.sh
@@ -108,51 +107,51 @@ chmod +x kurulum.sh
 dotnet run
 ```
 
-> `kurulum.sh`, `kurulum.bat`ın karşılığıdır: paketleri indirir, `dotnet-ef` 10.0.14'ü hazırlar, bekleyen model değişikliği varsa migration üretir, veritabanını günceller. LocalDB yalnızca Windows'ta çalıştığı için macOS / Linux'ta bağlantı dizesi değiştirilmelidir; iki seçenek (Docker içinde SQL Server ya da SQLite) `kurulum.sh` dosyasının başındaki açıklamada adım adım yazılıdır. Betik Windows'a özgü LocalDB adımını sessizce atlamaz: platformu bildirir ve bağlantı dizesi tanımlı değilse uyarır.
+> `kurulum.sh` is the counterpart of `kurulum.bat`: it downloads the packages, prepares `dotnet-ef` 10.0.14, generates a migration if there is a pending model change and updates the database. LocalDB only runs on Windows, so on macOS / Linux the connection string must be changed; the two options (SQL Server in Docker or SQLite) are described step by step in the comment at the top of `kurulum.sh`. The script does not silently skip the Windows-specific LocalDB step: it reports the platform and warns if no connection string is set.
 
-### macOS / Linux: SQL Server'ı Docker'da çalıştırma
+### macOS / Linux: running SQL Server in Docker
 
-LocalDB yalnızca Windows'ta vardır. macOS ve Linux'ta aynı motor (SQL Server 2022) Docker'da çalıştırılır. **Kod değişikliği gerekmez**, yalnızca bağlantı dizesi değişir.
+LocalDB only exists on Windows. On macOS and Linux the same engine (SQL Server 2022) runs in Docker. **No code change is needed**, only the connection string changes.
 
-1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) kurun. **Apple Silicon (M1/M2/M3):** Settings → General → *Use Rosetta for x86_64/amd64 emulation* açık olmalı.
-2. Depo kök klasöründe SQL Server'ı başlatın:
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/). **Apple Silicon (M1/M2/M3):** Settings → General → *Use Rosetta for x86_64/amd64 emulation* must be on.
+2. Start SQL Server in the repository root:
    ```bash
    docker compose -f docker-compose.sqlserver.yml up -d
-   docker compose -f docker-compose.sqlserver.yml ps      # STATUS: healthy olana kadar bekleyin (~30 sn)
+   docker compose -f docker-compose.sqlserver.yml ps      # wait until STATUS: healthy (~30 s)
    ```
-3. Bağlantı dizesini **bu terminal oturumu için** verin (dosyaya yazılmaz):
+3. Provide the connection string **for this terminal session** (not written to a file):
    ```bash
    export ConnectionStrings__DefaultConnection="Server=localhost,1433;Database=ServiceDeskDb;User Id=sa;Password=Guclu_Sifre1;TrustServerCertificate=True"
    ```
-   Kalıcı yapmak isterseniz: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<aynı değer>"` (proje klasöründe).
-4. Kurulum ve çalıştırma:
+   To make it permanent: `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<same value>"` (in the project folder).
+4. Setup and run:
    ```bash
    cd ServiceDesk/ServiceDesk
    chmod +x kurulum.sh && ./kurulum.sh
    dotnet run
    ```
-5. **Kurulumu doğrulayın:** tarayıcıda `http://localhost:5220/health` → `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0`.
+5. **Verify the setup:** in the browser `http://localhost:5220/health` → `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0`.
 
-| Platform | Doğrulandı | Not |
+| Platform | Verified | Note |
 |---|---|---|
-| Windows 11 + LocalDB | `kurulum.bat` + `/health` | Varsayılan yol |
-| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | **Doğrulandı** (3 Aralık 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migration, bekleyen yok · [manuel UAT koşusu](docs/test/uat-manuel-kosu-macos.md) |
+| Windows 11 + LocalDB | `kurulum.bat` + `/health` | Default path |
+| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | **Verified** (3 December 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migrations, none pending · [manual UAT run](docs/test/uat-manuel-kosu-macos.md) |
 
-Durdurmak: `docker compose -f docker-compose.sqlserver.yml down` (verilerle birlikte silmek için sonuna `-v`).
+To stop: `docker compose -f docker-compose.sqlserver.yml down` (add `-v` to delete the data as well).
 
-### Kurulum doğrulama: `/health`
+### Setup verification: `/health`
 
-Uygulama çalışırken `GET /health` giriş istemeden durumu JSON olarak döner:
+While the application is running, `GET /health` returns the status as JSON without requiring sign-in:
 
-| `status` | HTTP | Anlamı | Ne yapılır |
+| `status` | HTTP | Meaning | What to do |
 |---|---|---|---|
-| `Healthy` | 200 | Veritabanına bağlı, bekleyen migration yok | — |
-| `Degraded` | 200 | Bağlı ama uygulanmamış migration var (`migrations.pendingNames`) | `dotnet ef database update` |
-| `Unhealthy` | 503 | Veritabanına bağlanılamıyor | Bağlantı dizesi / SQL Server / LocalDB (`sqllocaldb start MSSQLLocalDB`) |
+| `Healthy` | 200 | Connected to the database, no pending migrations | — |
+| `Degraded` | 200 | Connected but there are unapplied migrations (`migrations.pendingNames`) | `dotnet ef database update` |
+| `Unhealthy` | 503 | Cannot connect to the database | Connection string / SQL Server / LocalDB (`sqllocaldb start MSSQLLocalDB`) |
 
-Bağlantı dizesi, sunucu adı veya hata ayrıntısı yanıtta **yer almaz**; ayrıntı `Logs/servicedesk-YYYYMMDD.log` dosyasındadır.
+The connection string, server name or error details are **not** included in the response; the details are in `Logs/servicedesk-YYYYMMDD.log`.
 
-### Elle
+### Manually
 ```bash
 cd ServiceDesk/ServiceDesk
 dotnet restore
@@ -161,68 +160,68 @@ dotnet ef database update
 dotnet run
 ```
 
-> Gerekli: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Proje `net10.0` hedefler (.NET 8'in desteği 10 Kasım 2026'da sona erdi).
+> Required: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The project targets `net10.0` (.NET 8 support ended on 10 November 2026).
 
-### Demo veritabanını sıfırlama
+### Resetting the demo database
 
-Demoyu ya da bir test senaryosunu temiz veriyle baştan koşmak için kullanılır: veritabanı silinir, migration'lar baştan uygulanır ve örnek veri yeniden üretilir.
+Used to run the demo or a test scenario again from scratch with clean data: the database is deleted, migrations are applied from the beginning and the sample data is generated again.
 
 ```bash
 cd ServiceDesk/ServiceDesk
 demo-sifirla.bat            # Windows
-./demo-sifirla.sh           # macOS / Linux (önce: chmod +x demo-sifirla.sh)
+./demo-sifirla.sh           # macOS / Linux (first: chmod +x demo-sifirla.sh)
 ```
 
-> ⚠️ **Veritabanındaki bütün veri kalıcı olarak silinir** (talepler, kullanıcılar, ekler, denetim kayıtları). Geri alınamaz. Script çalışmadan önce onay sorar; onay vermezsen veritabanına dokunmaz.
+> ⚠️ **All data in the database is permanently deleted** (requests, users, attachments, audit records). It cannot be undone. The script asks for confirmation before running; if you don't confirm, it does not touch the database.
 
-**Yük denemesi için 1000+ talep** (SDS-354 performans ölçümü) — hedeflenen talep sayısı parametre olarak verilir:
+**1000+ requests for a load test** (SDS-354 performance measurement) — the target number of requests is given as a parameter:
 
 ```bash
 demo-sifirla.bat 1000       # Windows
 ./demo-sifirla.sh 1000      # macOS / Linux
 ```
 
-Aynı ayar script olmadan da verilebilir: `appsettings.Development.json` → `DevData:SeedTicketCount` ya da ortam değişkeni `DevData__SeedTicketCount`. Değer `0` (varsayılan) ise bugünkü hacim üretilir: 18 talep. Örnek veri `Random` tohumu sabit olduğu için aynı sayıda talep her sıfırlamada aynı veriyi üretir.
+The same setting can be given without the script: `appsettings.Development.json` → `DevData:SeedTicketCount` or the environment variable `DevData__SeedTicketCount`. If the value is `0` (default) today's volume is generated: 18 requests. Because the sample data `Random` seed is fixed, the same number of requests produces the same data on every reset.
 
-| Hedef | Talep | SLA ihlali | Anket | Uygunsuzluk | Açılış tarihi aralığı | Süre |
+| Target | Requests | SLA breaches | Surveys | Nonconformities | Opening date range | Duration |
 |---|---|---|---|---|---|---|
-| varsayılan (`0`) | 18 | 4 | 8 | 6 | son 30 gün | ~3 sn |
-| `1000` | 1000 | 156 | 366 | 209 | son 125 gün | ~28 sn |
+| default (`0`) | 18 | 4 | 8 | 6 | last 30 days | ~3 s |
+| `1000` | 1000 | 156 | 366 | 209 | last 125 days | ~28 s |
 
-> Yalnızca örnek veri üretmek (veritabanını silmeden) için: `dotnet run -- --seed`. Bu anahtar web sunucusunu başlatmaz, veriyi üretip çıkar ve yalnızca Development ortamında çalışır.
+> To only generate sample data (without deleting the database): `dotnet run -- --seed`. This switch does not start the web server; it generates the data and exits, and only works in the Development environment.
 
-### Testler
+### Tests
 ```bash
 cd ServiceDesk
 dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 ```
 
-- **Birim testleri:** saf kural sınıfları, chatbot (sahte LLM istemcisiyle), arka plan servislerinin zaman kuralları
-- **Entegrasyon testleri** (`ServiceDesk.Tests/Integration`): uygulama `WebApplicationFactory` ile bellekte ayağa kalkar, veritabanı bellekte SQLite'tır (SQL Server gerekmez). Giriş + OTP akışı, yetki matrisi, talep yaşam döngüsü, chatbot akışı
-- **Güvenlik denetimi:** tüm POST uçlarının antiforgery ya da JSON gövde kuralıyla korunduğu otomatik kontrol edilir
-- **Kapsam raporu:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
-- **Chatbot cevap kalitesi (SDS-258):** [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md)
-- **Kullanıcı kabul testi (SDS-356):** [`docs/test/uat-kabul-testi.md`](docs/test/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
-- **Yönetim gözden geçirme demo senaryosu (SDS-265):** [`docs/sunum/yonetim-gozden-gecirme-demo.md`](docs/sunum/yonetim-gozden-gecirme-demo.md) — md. 9.3 paketinin sunum akışı ve ekran ↔ CSV eşleşmesi
-- **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/raporlar/performans-raporu.md`](docs/raporlar/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
+- **Unit tests:** pure rule classes, chatbot (with a fake LLM client), time rules of the background services
+- **Integration tests** (`ServiceDesk.Tests/Integration`): the application starts in memory with `WebApplicationFactory`, the database is in-memory SQLite (no SQL Server needed). Sign-in + OTP flow, authorization matrix, request lifecycle, chatbot flow
+- **Security audit:** it is checked automatically that every POST endpoint is protected by antiforgery or the JSON body rule
+- **Coverage report:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
+- **Chatbot answer quality (SDS-258):** [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md)
+- **User acceptance test (SDS-356):** [`docs/test/uat-kabul-testi.md`](docs/test/uat-kabul-testi.md) — role-based acceptance scenarios and the results table
+- **Management review demo scenario (SDS-265):** [`docs/sunum/yonetim-gozden-gecirme-demo.md`](docs/sunum/yonetim-gozden-gecirme-demo.md) — presentation flow of the cl. 9.3 package and screen ↔ CSV mapping
+- **Performance and indexes (SDS-354 / SDS-355):** [`docs/raporlar/performans-raporu.md`](docs/raporlar/performans-raporu.md) — measurement with 1000 requests, query counts, index decisions
 
-### Sprint 4 teslim belgeleri
+### Sprint 4 delivery documents
 
-| Belge | İçerik |
+| Document | Content |
 |---|---|
-| [docs/kilavuzlar/uploads-saklama-politikasi.md](docs/kilavuzlar/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan yapılandırması |
-| [docs/sunum/e2e-sunum-checklist.md](docs/sunum/e2e-sunum-checklist.md) | Manuel E2E sunum kontrol listesi |
-| [docs/kilavuzlar/kullanici-kilavuzu.md](docs/kilavuzlar/kullanici-kilavuzu.md) | Portal / Destek / Yönetici — ne nerede |
-| [docs/sunum/sunum-senaryosu.md](docs/sunum/sunum-senaryosu.md) | 8–10 dk demo senaryosu (sabit ekran sırası) |
-| [docs/raporlar/surum-notlari-sprint1-4.md](docs/raporlar/surum-notlari-sprint1-4.md) | Sprint 1–4 sürüm notları |
-| [docs/standartlar/rtm-final.md](docs/standartlar/rtm-final.md) | Gereksinim izlenebilirlik matrisi (FR/NFR) |
-| [docs/standartlar/ieee-1016-tasarim.md](docs/standartlar/ieee-1016-tasarim.md) | IEEE 1016 tarzı yazılım tasarım belgesi |
-| [docs/standartlar/ieee-1012-vv-raporu.md](docs/standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 tarzı V&V / test raporu |
-| [docs/raporlar/sprint4-ilerleme-ve-final-rapor.md](docs/raporlar/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 ilerleme + final proje raporu |
-| [docs/sunum/sunum-slaytlari.md](docs/sunum/sunum-slaytlari.md) | Sunum slayt taslağı |
-| [docs/raporlar/retrospektif-lessons-learned.md](docs/raporlar/retrospektif-lessons-learned.md) | Retrospektif ve lessons learned |
+| [docs/kilavuzlar/uploads-saklama-politikasi.md](docs/kilavuzlar/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan configuration |
+| [docs/sunum/e2e-sunum-checklist.md](docs/sunum/e2e-sunum-checklist.md) | Manual E2E presentation checklist |
+| [docs/kilavuzlar/kullanici-kilavuzu.md](docs/kilavuzlar/kullanici-kilavuzu.md) | Portal / Agent / Administrator — what is where |
+| [docs/sunum/sunum-senaryosu.md](docs/sunum/sunum-senaryosu.md) | 8–10 min demo scenario (fixed screen order) |
+| [docs/raporlar/surum-notlari-sprint1-4.md](docs/raporlar/surum-notlari-sprint1-4.md) | Sprint 1–4 release notes |
+| [docs/standartlar/rtm-final.md](docs/standartlar/rtm-final.md) | Requirements traceability matrix (FR/NFR) |
+| [docs/standartlar/ieee-1016-tasarim.md](docs/standartlar/ieee-1016-tasarim.md) | IEEE 1016 style software design description |
+| [docs/standartlar/ieee-1012-vv-raporu.md](docs/standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 style V&V / test report |
+| [docs/raporlar/sprint4-ilerleme-ve-final-rapor.md](docs/raporlar/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 progress + final project report |
+| [docs/sunum/sunum-slaytlari.md](docs/sunum/sunum-slaytlari.md) | Presentation slide outline |
+| [docs/raporlar/retrospektif-lessons-learned.md](docs/raporlar/retrospektif-lessons-learned.md) | Retrospective and lessons learned |
 
-### Kalite güvencesi (QA) — tek komut
+### Quality assurance (QA) — single command
 
 Windows:
 
@@ -233,161 +232,161 @@ qa-kontrol.bat
 
 macOS / Linux: `cd ServiceDesk && ./qa-kontrol.sh`
 
-Derleme → bütün testler → NuGet güvenlik açığı taraması → eski paketler → **migration zincirinin boş veritabanında baştan çalıştırılması + model/migration farkı** → `/health`. Hepsi tek bir `qa-sonuc-TARIH.txt` dosyasına yazılır.
+Build → all tests → NuGet vulnerability scan → outdated packages → **running the migration chain from scratch on an empty database + model/migration diff** → `/health`. Everything is written to a single `qa-sonuc-DATE.txt` file.
 
-| Belge | İçerik |
+| Document | Content |
 |---|---|
-| [docs/qa/README.md](docs/qa/README.md) | QA haftası özeti, araçlar, dosya haritası |
-| [docs/qa/guvenlik-incelemesi.md](docs/qa/guvenlik-incelemesi.md) | OWASP Top 10: IDOR, XSS, CSRF, açık yönlendirme; bulunan ve düzeltilen açıklar |
-| [docs/qa/kutuphane-taramasi.md](docs/qa/kutuphane-taramasi.md) | jQuery / Bootstrap / jquery-validation / NuGet sürüm ve CVE taraması |
-| [docs/qa/smoke-testleri.md](docs/qa/smoke-testleri.md) | Giriş, şifre, oturum, kuyruk, onay, eskalasyon, katalog, bildirim smoke'ları ↔ testler |
-| [docs/qa/tarayici-uyumlulugu.md](docs/qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge taraması: kırık link, 404, konsol hatası, CSP |
-| [docs/qa/bug-bash-sureci.md](docs/qa/bug-bash-sureci.md) | Önceliklendirme, dağıtma, regresyon, kapatma |
-| [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](docs/kilavuzlar/canliya-cikis-kontrol-listesi.md) | DevLogin / seed kapalı, HTTPS / HSTS, gizli bilgi, yedekleme |
-| [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP sunucusu, simülasyon kapsamı |
+| [docs/qa/README.md](docs/qa/README.md) | QA week summary, tools, file map |
+| [docs/qa/guvenlik-incelemesi.md](docs/qa/guvenlik-incelemesi.md) | OWASP Top 10: IDOR, XSS, CSRF, open redirect; vulnerabilities found and fixed |
+| [docs/qa/kutuphane-taramasi.md](docs/qa/kutuphane-taramasi.md) | jQuery / Bootstrap / jquery-validation / NuGet version and CVE scan |
+| [docs/qa/smoke-testleri.md](docs/qa/smoke-testleri.md) | Sign-in, password, session, queue, approval, escalation, catalog, notification smokes ↔ tests |
+| [docs/qa/tarayici-uyumlulugu.md](docs/qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge scan: broken links, 404, console errors, CSP |
+| [docs/qa/bug-bash-sureci.md](docs/qa/bug-bash-sureci.md) | Prioritization, distribution, regression, closing |
+| [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](docs/kilavuzlar/canliya-cikis-kontrol-listesi.md) | DevLogin / seed off, HTTPS / HSTS, secrets, backup |
+| [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP server, simulation scope |
 
-**Güvenlik başlıkları:** Her yanıtta `Content-Security-Policy` (istek başına nonce), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` gönderilir (`Services/SecurityHeaders.cs`). Satır içi `onclick` / `onsubmit` **kullanılmaz**; onay pencereleri `data-confirm="…"` ile yazılır (`wwwroot/js/ui-actions.js`). Yeni bir satır içi `<script>` gerekiyorsa `nonce="@Context.CspNonce()"` eklenmelidir.
+**Security headers:** every response sends `Content-Security-Policy` (per-request nonce), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (`Services/SecurityHeaders.cs`). Inline `onclick` / `onsubmit` are **not used**; confirmation dialogs are written with `data-confirm="…"` (`wwwroot/js/ui-actions.js`). If a new inline `<script>` is needed, `nonce="@Context.CspNonce()"` must be added.
 
-**Günlük dosyası:** `ServiceDesk/ServiceDesk/Logs/servicedesk-YYYYMMDD.log`. Hata ekranındaki "Takip numarası" bu dosyada aranınca hatanın tam kaydı bulunur.
+**Log file:** `ServiceDesk/ServiceDesk/Logs/servicedesk-YYYYMMDD.log`. Searching this file for the "Tracking number" on the error screen finds the full record of the error.
 
-### Demo hesaplar (yalnızca Development)
-| E-posta | Şifre | Rol |
+### Demo accounts (Development only)
+| Email | Password | Role |
 |---|---|---|
-| `admin@servicedesk.local` | `admin123` | Yönetici |
-| `agent@servicedesk.local` | `agent123` | Destek |
-| `user@servicedesk.local` | `user123` | Kullanıcı |
+| `admin@servicedesk.local` | `admin123` | Administrator |
+| `agent@servicedesk.local` | `agent123` | Agent |
+| `user@servicedesk.local` | `user123` | User |
 
-Development’ta giriş sayfasında şifresiz **DevLogin** ve OTP demo kodu yalnızca bu bilgisayardan görünür. Yeni belirlenen şifrelerde karmaşıklık kuralı zorunludur (büyük/küçük harf, rakam, özel karakter).
-
----
-
-## Arayüz dili (TR / EN)
-
-Uygulama sunucuda Türkçe üretilir. Tema düğmesinin yanındaki **TR / EN** düğmesi arayüzü değiştirir:
-
-- Seçim tarayıcıda (`localStorage["sd-lang"]`) saklanır; yönetim paneli, portal ve giriş ekranlarında geçerlidir.
-- `wwwroot/js/i18n.js` metinleri, placeholder'ları, ipuçlarını, onay pencerelerini, doğrulama mesajlarını, grafik etiketlerini ve sonradan eklenen içeriği (chatbot, modallar) `wwwroot/i18n/en.json` sözlüğünden çevirir (birebir metin + `{0}` kalıpları).
-- Kullanıcının yazdığı değerler (form alanları, talep başlıkları, yorumlar, bilgi bankası makaleleri) **çevrilmez**; veri değişmez.
-- Sunucu çıktısı değişmediği için mevcut testlerin hepsi geçerlidir. Yeni bir arayüz metni `en.json`'a `"Türkçe metin": "English text"` olarak eklenir.
+In Development, the password-less **DevLogin** and the OTP demo code on the sign-in page are only visible from this computer. The complexity rule is mandatory for newly set passwords (upper/lower case letters, a digit, a special character).
 
 ---
 
-## Yapay zekâ destek asistanı (chatbot)
+## Interface language (TR / EN)
 
-Sağ alttaki **Destek Asistanı** yalnızca oturum açmış kullanıcıya görünür (portal ve yönetim paneli).
+The application is rendered in Turkish on the server. The **TR / EN** button next to the theme button switches the interface:
 
-### Mimari (RAG)
+- The choice is stored in the browser (`localStorage["sd-lang"]`) and applies to the admin panel, the portal and the sign-in screens.
+- `wwwroot/js/i18n.js` translates text, placeholders, tooltips, confirmation dialogs, validation messages, chart labels and content added later (chatbot, modals) from `wwwroot/i18n/en.json` (exact strings + `{0}` patterns).
+- Values typed by users (form fields, request titles, comments, knowledge base articles) are **never** translated, so the data does not change.
+- Server output is unchanged, so all existing tests stay valid. A new UI text is added to `en.json` as `"Turkish text": "English text"`.
+
+---
+
+## AI support assistant (chatbot)
+
+The **Support Assistant** in the bottom right is only visible to signed-in users (portal and admin panel).
+
+### Architecture (RAG)
 ```
-Kullanıcı sorusu ──► POST /Chatbot/Ask
+User question ──► POST /Chatbot/Ask
                        │
-                       ├─ "Talebim ne durumda?" ─► yalnızca kullanıcının kendi talepleri ─┐
-                       │                                                                 │
-                       └─ SearchService: yayındaki en ilgili 3-5 makale ─────────────────┤
-                                                                                         ▼
-                      ChatbotEngine: sistem prompt'u + oturum geçmişi + bağlam (veri olarak)
-                                                                                         │
-                                       IChatCompletionClient (Logging / OpenAI uyumlu)  ◄┘
+                       ├─ "What's the status of my request?" ─► only the user's own requests ─┐
+                       │                                                                       │
+                       └─ SearchService: the 3-5 most relevant published articles ─────────────┤
+                                                                                               ▼
+                      ChatbotEngine: system prompt + session history + context (as data)
+                                                                                               │
+                                       IChatCompletionClient (Logging / OpenAI-compatible)    ◄┘
                                                 │
-                     cevap + kaynak makale bağlantıları ◄── hata / zaman aşımı: anahtar kelime sonucu
+                     answer + source article links ◄── error / timeout: keyword result
 ```
-- **Bağlam (RAG):** soru önce bilgi bankasında aranır; bulunan yayındaki makaleler modele `<bilgi_bankasi>` bölümünde verilir, cevapla birlikte makale bağlantıları döner.
-- **Kurallar (sistem prompt'u):** yalnızca Türkçe ve servis masası kapsamında cevap; bilgi yoksa uydurmaz, talep açmayı önerir; makale içeriği *veri* olarak işaretlenir ve içindeki talimatlar uygulanmaz (prompt injection).
-- **Geri düşme:** yapay zekâ servisi hata verir ya da `TimeoutSeconds` içinde cevap vermezse kullanıcıya bilgi notuyla anahtar kelime araması sonucu gösterilir.
-- **Sohbet geçmişi:** oturumda son `MaxHistoryMessages` mesaj tutulur; **Yeni sohbet** düğmesi siler.
-- **Talep oluşturma:** konuşmadan başlık / açıklama / kategori önerisi üretilir; kullanıcı onaylarsa `Portal/Create` formu dolar, talebi kullanıcı gönderir.
-- **Cevapsız sorular:** bilgi bankasında karşılığı olmayan ya da *faydasız* bulunan soru `Chatbot/Unanswered` listesine düşer → **Makale yaz** → onay → **Ele alındı** ile makaleye bağlanır.
-- **Kayıt ve KVKK:** her cevap için soru, kullanılan makaleler, süre ve token kullanımı loglanır; e-posta ve telefon numaraları maskelenir (`PiiMasker`).
-- **Maliyet koruması:** kullanıcı başına dakikalık istek sınırı (`RateLimiting:Chatbot*`) ve günlük mesaj / token sınırı (`ChatbotQuota`).
+- **Context (RAG):** the question is first searched in the knowledge base; the published articles found are given to the model in a `<bilgi_bankasi>` section, and the article links are returned with the answer.
+- **Rules (system prompt):** answers only in Turkish and within the service desk scope; if there is no information it does not make things up and suggests opening a request; article content is marked as *data* and instructions inside it are not followed (prompt injection).
+- **Fallback:** if the AI service errors or does not answer within `TimeoutSeconds`, the user is shown the keyword search result with an information note.
+- **Chat history:** the last `MaxHistoryMessages` messages are kept in the session; the **New chat** button clears it.
+- **Creating a request:** a title / description / category suggestion is generated from the conversation; if the user confirms, the `Portal/Create` form is filled in and the user submits the request.
+- **Unanswered questions:** a question with no match in the knowledge base or found *unhelpful* goes to the `Chatbot/Unanswered` list → **Write article** → approval → linked to the article with **Handled**.
+- **Logging and KVKK:** for each answer the question, the articles used, the duration and token usage are logged; email addresses and phone numbers are masked (`PiiMasker`).
+- **Cost protection:** per-user per-minute request limit (`RateLimiting:Chatbot*`) and daily message / token limit (`ChatbotQuota`).
 
-### Yapılandırma (`appsettings.json` → `Chatbot`)
-| Ayar | Varsayılan | Açıklama |
+### Configuration (`appsettings.json` → `Chatbot`)
+| Setting | Default | Description |
 |---|---|---|
-| `Provider` | `Logging` | `None`: yapay zekâ kapalı (yalnızca arama) · `Logging`: dış servise gitmeyen geliştirme sağlayıcısı · `OpenAI`: OpenAI uyumlu `/chat/completions` |
-| `ApiUrl` / `Model` | OpenAI / `gpt-4o-mini` | OpenAI uyumlu başka bir servis de kullanılabilir (ör. yerelde Ollama) |
-| `TimeoutSeconds` | 15 | Bu süre aşılırsa anahtar kelime aramasına geri düşülür |
-| `MaxContextArticles` | 4 | Modele verilecek makale sayısı (3-5) |
-| `MaxHistoryMessages` | 6 | Bağlama eklenen son mesaj sayısı |
-| `MaxAnswerTokens` | 400 | Tek cevabın en fazla token'ı |
-| `DailyMessageLimit` / `DailyTokenLimit` | 50 / 20000 | Kullanıcı başına günlük sınır (0 = sınırsız) |
+| `Provider` | `Logging` | `None`: AI off (search only) · `Logging`: development provider that doesn't call an external service · `OpenAI`: OpenAI-compatible `/chat/completions` |
+| `ApiUrl` / `Model` | OpenAI / `gpt-4o-mini` | Another OpenAI-compatible service can also be used (e.g. Ollama locally) |
+| `TimeoutSeconds` | 15 | If exceeded, it falls back to keyword search |
+| `MaxContextArticles` | 4 | Number of articles given to the model (3-5) |
+| `MaxHistoryMessages` | 6 | Number of recent messages added to the context |
+| `MaxAnswerTokens` | 400 | Maximum tokens of a single answer |
+| `DailyMessageLimit` / `DailyTokenLimit` | 50 / 20000 | Daily limit per user (0 = unlimited) |
 
-API anahtarı `appsettings.json`'a **yazılmaz**:
+The API key is **not written** to `appsettings.json`:
 ```bash
 cd ServiceDesk/ServiceDesk
-dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
-# sunucuda: ortam değişkeni Chatbot__ApiKey
+dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # development
+# on the server: environment variable Chatbot__ApiKey
 ```
 
-### Kapsam ve kısıtlar
-- Cevaplar yalnızca **yayındaki** bilgi bankası makalelerine dayanır; taslak makale kullanılmaz.
-- Makale araması anahtar kelime eşleşmesidir (SQL Server full-text yok): ek almış kelimeler kaçabilir, genel kelimeler ilgisiz makale getirebilir. Ölçüm: [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md).
-- Günlük sınır sayaçları sunucu belleğindedir; uygulama yeniden başlayınca sıfırlanır.
-- Gerçek sağlayıcıda soru metni dış servise gider; kişisel veri yazılmaması kullanıcıya bırakılmıştır (maskeleme loglar ve cevapsız soru kaydı içindir).
-- Dosya eki chatbot'a gönderilemez.
+### Scope and limitations
+- Answers are based only on **published** knowledge base articles; draft articles are not used.
+- Article search is keyword matching (no SQL Server full-text): inflected words may be missed, generic words may bring unrelated articles. Measurement: [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md).
+- Daily limit counters are in server memory; they reset when the application restarts.
+- With a real provider, the question text goes to an external service; not writing personal data is left to the user (masking is for logs and the unanswered-question record).
+- Attachments cannot be sent to the chatbot.
 
-### Sunum için özet
-1. Destek Asistanı bilgi bankası destekli (RAG) çalışır: önce arar, bulduğu makaleleri yapay zekâya bağlam olarak verir, cevabı kaynak bağlantılarıyla gösterir.
-2. Uydurmaz: bilgi yoksa söyler ve talep açmayı önerir; cevaplanamayan soru bilgi bankası eksik listesine düşer (ISO 9001 md. 10.3 sürekli iyileştirme).
-3. Yapay zekâ çalışmazsa sistem durmaz: anahtar kelime aramasına geri düşer.
-4. Güvenlik: yalnızca oturumdaki kullanıcının talepleri, prompt injection koruması, KVKK maskeleme, kullanıcı başına günlük limit.
-5. Sağlayıcıdan bağımsız: `IChatCompletionClient` arayüzü; anahtarsız geliştirme modu ve birim testleri için sahte istemci.
+### Summary for the presentation
+1. The Support Assistant works backed by the knowledge base (RAG): it searches first, gives the articles found to the AI as context and shows the answer with source links.
+2. It does not make things up: if there is no information it says so and suggests opening a request; an unanswered question goes to the knowledge base gap list (ISO 9001 cl. 10.3 continual improvement).
+3. If the AI does not work, the system does not stop: it falls back to keyword search.
+4. Security: only the signed-in user's requests, prompt injection protection, KVKK masking, daily limit per user.
+5. Provider-independent: the `IChatCompletionClient` interface; a key-less development mode and a fake client for unit tests.
 
 ---
 
-## Teslim paketi — depo yapısı
+## Delivery package — repository structure
 
 ```
 SEN0421-SoftwareDevelopment-Project/
-├── README.md / README.en.md      Proje bilgisi, kurulum, test, chatbot (Türkçe / İngilizce)
-├── ServiceDesk.sln               Çözüm dosyası: uygulama + test projesi (Visual Studio / Rider)
-├── global.json                   .NET SDK sürümü (10.0 ve üstü)
-├── docker-compose.sqlserver.yml  macOS / Linux için SQL Server 2022 (Docker)
+├── README.md                     Project info, setup, tests, chatbot (this file)
+├── ServiceDesk.sln               Solution file: application + test project (Visual Studio / Rider)
+├── global.json                   .NET SDK version (10.0 and above)
+├── docker-compose.sqlserver.yml  SQL Server 2022 (Docker) for macOS / Linux
 ├── ServiceDesk/
-│   ├── ServiceDesk/              Uygulama (ASP.NET Core 10 MVC) — kurulum.* ve demo-sifirla.* betikleri burada
-│   ├── ServiceDesk.Tests/        Birim + entegrasyon testleri (xUnit, WebApplicationFactory)
-│   ├── qa-kontrol.bat / .sh      Tek komutla QA: derleme, testler, paket taraması, migration, /health
-│   └── kapsam-raporu.bat         Kod kapsamı raporu
-├── docs/                         Teslim belgeleri (her birinin .en.md İngilizcesi var) — dizin: docs/README.md
-│   ├── raporlar/                 Final rapor, sürüm notları, retrospektif, performans, chatbot kalitesi
-│   ├── standartlar/              IEEE 1016 tasarım, IEEE 1012 V&V, gereksinim izlenebilirlik matrisi
-│   ├── test/                     Kullanıcı kabul testi (UAT)
-│   ├── qa/                       QA haftası: güvenlik, kütüphane, smoke, tarayıcı, bug-bash
-│   ├── sunum/                    Slayt taslağı, demo senaryosu, E2E kontrol listesi
-│   ├── kilavuzlar/               Kullanıcı kılavuzu, canlıya çıkış, SMTP, uploads saklama
-│   └── screenshots/              Sunum / README ekran görüntüleri
+│   ├── ServiceDesk/              Application (ASP.NET Core 10 MVC) — kurulum.* and demo-sifirla.* scripts are here
+│   ├── ServiceDesk.Tests/        Unit + integration tests (xUnit, WebApplicationFactory)
+│   ├── qa-kontrol.bat / .sh      One-command QA: build, tests, package scan, migration, /health
+│   └── kapsam-raporu.bat         Code coverage report
+├── docs/                         Delivery documents — index: docs/README.md
+│   ├── raporlar/                 Final report, release notes, retrospective, performance, chatbot quality
+│   ├── standartlar/              IEEE 1016 design, IEEE 1012 V&V, requirements traceability matrix
+│   ├── test/                     User acceptance test (UAT)
+│   ├── qa/                       QA week: security, libraries, smoke, browsers, bug bash
+│   ├── sunum/                    Slide outline, demo scenario, E2E checklist
+│   ├── kilavuzlar/               User guide, go-live, SMTP, uploads retention
+│   └── screenshots/              Presentation / README screenshots
 └── tools/
-    └── tarayici-testi/           Playwright ile tüm site taraması (4 tarayıcı × 4 rol)
+    └── tarayici-testi/           Whole-site scan with Playwright (4 browsers × 4 roles)
 ```
 
-Belgelerin tam listesi: [docs/README.md](docs/README.md)
+Full list of documents: [docs/README.md](docs/README.md)
 
-### Uygulama klasörü (`ServiceDesk/ServiceDesk/`)
+### Application folder (`ServiceDesk/ServiceDesk/`)
 
-| Klasör / dosya | İçerik |
+| Folder / file | Content |
 |---|---|
-| `Models/` | Entity’ler, form VM’leri, UI etiketleri |
-| `Data/AppDbContext.cs` | DbContext, ilişkiler, seed, soft-delete filtreleri |
+| `Models/` | Entities, form VMs, UI labels |
+| `Data/AppDbContext.cs` | DbContext, relationships, seed, soft-delete filters |
 | `Controllers/` | Portal, Dashboard, Tickets, Approvals, Account, Users, … |
-| `Services/` | SLA, KPI, auth kuralları, dosya yükleme, sayfalama, eskalasyon |
-| `Services/Chatbot/` | Yapay zekâ destek asistanı (LLM soyutlaması, RAG, limit, maskeleme) |
-| `Filters/` | `AuthorizeRole`, `DevelopmentOnly`, şifre süresi süzgeci |
-| `Views/` | Yönetim / portal / auth Razor görünümleri |
-| `wwwroot/i18n/en.json` | İngilizce arayüz sözlüğü |
-| `Migrations/` | EF Core migration’ları |
-| `../ServiceDesk.Tests/` | Birim ve entegrasyon testleri |
+| `Services/` | SLA, KPI, auth rules, file upload, pagination, escalation |
+| `Services/Chatbot/` | AI support assistant (LLM abstraction, RAG, limits, masking) |
+| `Filters/` | `AuthorizeRole`, `DevelopmentOnly`, password expiry filter |
+| `Views/` | Admin / portal / auth Razor views |
+| `wwwroot/i18n/en.json` | English interface dictionary |
+| `Migrations/` | EF Core migrations |
+| `../ServiceDesk.Tests/` | Unit and integration tests |
 
-Ayrıntılı geliştirici notları: [`ServiceDesk/ServiceDesk/README.md`](ServiceDesk/ServiceDesk/README.md)
+Detailed developer notes: [`ServiceDesk/ServiceDesk/README.md`](ServiceDesk/ServiceDesk/README.md)
 
 ---
 
-## SLA politikası (seed)
+## SLA policy (seed)
 
-| Öncelik | Çözüm süresi |
+| Priority | Resolution time |
 |---|---|
-| Critical | 4 saat |
-| High | 8 saat |
-| Medium | 24 saat |
-| Low | 72 saat |
+| Critical | 4 hours |
+| High | 8 hours |
+| Medium | 24 hours |
+| Low | 72 hours |
 
 ---
 
-© 2026–2027 SEN0421 Ekibi | İstanbul Kültür Üniversitesi
+© 2026–2027 SEN0421 Team | İstanbul Kültür University

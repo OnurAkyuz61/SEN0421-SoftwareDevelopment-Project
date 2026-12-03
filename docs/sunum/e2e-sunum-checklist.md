@@ -1,6 +1,6 @@
-# Uçtan uca sunum kontrol listesi (manuel E2E)
+# End-to-end presentation checklist (manual E2E)
 
-Sunum öncesi demo verisini sıfırlayın, uygulamayı başlatın, ardından kutuları sırayla işaretleyin.
+Before the presentation, reset the demo data, start the application, then tick the boxes in order.
 
 ```bash
 cd ServiceDesk/ServiceDesk
@@ -8,64 +8,66 @@ cd ServiceDesk/ServiceDesk
 dotnet run
 ```
 
-| Rol | Hesap | Şifre |
+| Role | Account | Password |
 |---|---|---|
-| Kullanıcı | `user@servicedesk.local` | `user123` |
-| Destek | `agent@servicedesk.local` | `agent123` |
-| Yönetici | `admin@servicedesk.local` | `admin123` |
+| User | `user@servicedesk.local` | `user123` |
+| Agent | `agent@servicedesk.local` | `agent123` |
+| Administrator | `admin@servicedesk.local` | `admin123` |
+
+> To present in English, press **TR / EN** in the top bar once; the choice is remembered for every screen.
 
 ---
 
-## 1. Giriş + OTP
+## 1. Sign-in + OTP
 
-- [ ] `/Account/Login` → kullanıcı e-posta/şifre
-- [ ] OTP kanal seçimi (SMS / WhatsApp / E-posta)
-- [ ] Development’ta demo kodu ekranda görünür; kod doğrulanır
+- [ ] `/Account/Login` → user email/password
+- [ ] OTP channel selection (SMS / WhatsApp / Email)
+- [ ] In Development the demo code appears on screen; the code is verified
 - [ ] User → `/Portal`; Agent/Admin → `/Dashboard`
 
-## 2. Portal — talep + ek
+## 2. Portal — request + attachment
 
-- [ ] Portal → **Yeni talep** (`/Portal/Create`)
-- [ ] Incident seçilir; kategori / öncelik / açıklama doldurulur
-- [ ] Dosya veya ekran görüntüsü eklenir (uzantı + boyut kuralı geçer)
-- [ ] Talep listesinde görünür; detayda ek indirilebilir
+- [ ] Portal → **New request** (`/Portal/Create`)
+- [ ] Incident is selected; category / priority / description are filled in
+- [ ] A file or screenshot is attached (extension + size rule passes)
+- [ ] It appears in the request list; the attachment can be downloaded in the details
 
-## 3. Destek — atama / çözüm
+## 3. Agent — assignment / resolution
 
-- [ ] Agent ile giriş; `/Tickets` kuyruğunda yeni talep
-- [ ] Atama ekranı: iş yükü sıralaması görünür; kendine veya başka agente ata
-- [ ] (İsteğe bağlı) Toplu seçim + **BulkAssign**
-- [ ] Durum: İncelemede → Çözüldü; çözüm notu yazılır
-- [ ] İç not portalda sızmaz
+- [ ] Sign in as agent; the new request is in the `/Tickets` queue
+- [ ] Assignment screen: workload ranking is visible; assign to yourself or another agent
+- [ ] (Optional) Bulk selection + **BulkAssign**
+- [ ] Status: In progress → Resolved; a resolution note is written
+- [ ] The internal note does not leak to the portal
 
-## 4. Anket
+## 4. Survey
 
-- [ ] User: çözülen talepte memnuniyet anketi linki
-- [ ] Anket doldurulur; Admin/Agent → `/Surveys` sonuç görünür
+- [ ] User: satisfaction survey link on the resolved request
+- [ ] The survey is filled in; Admin/Agent → the result is visible in `/Surveys`
 
 ## 5. Dashboard KPI
 
-- [ ] `/Dashboard`: açık talep, SLA ihlali, uyum %, MTTR, CSAT
-- [ ] Grafikler seed verisiyle dolu (gerekirse `demo-sifirla` + hacim)
+- [ ] `/Dashboard`: open requests, SLA breaches, compliance %, MTTR, CSAT
+- [ ] Charts are filled with seed data (if needed `demo-sifirla` + volume)
 
-## 6. SLA / uygunsuzluk (NC)
+## 6. SLA / nonconformity (NC)
 
-- [ ] Admin: `/SlaPolicies` politika listesi; `/SlaCalendars` mesai takvimi
-- [ ] İhlalli talep veya seed NC kaydı → `/Nonconformities`
-- [ ] NC detay / kapanış kanıtı (varsa) gösterilir
+- [ ] Admin: `/SlaPolicies` policy list; `/SlaCalendars` business-hours calendar
+- [ ] Breached request or seed NC record → `/Nonconformities`
+- [ ] NC details / closing evidence (if any) are shown
 
-## 7. Raporlar
+## 7. Reports
 
 - [ ] `/Reports/SlaByDepartment` (+ CSV)
 - [ ] `/Reports/Escalations`, `/Reports/Nonconformities`
-- [ ] `/Reports/ManagementReview` (md. 9.3) + CSV / yazdır
+- [ ] `/Reports/ManagementReview` (cl. 9.3) + CSV / print
 
-## 8. Denetim
+## 8. Audit
 
-- [ ] `/Audit` kritik işlemler (giriş, atama, anonimleştirme, ek purge vb.)
-- [ ] Filtre / sayfalama çalışır
+- [ ] `/Audit` critical actions (sign-in, assignment, anonymization, attachment purge etc.)
+- [ ] Filter / pagination work
 
-## Sunum sonrası
+## After the presentation
 
-- [ ] Demo hesaplarla çıkış yapıldı
-- [ ] Canlı ortamda DevLogin kapalı olduğu hatırlatıldı (bkz. `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`)
+- [ ] Signed out of the demo accounts
+- [ ] Reminded that DevLogin is off in production (see `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`)

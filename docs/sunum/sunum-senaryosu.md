@@ -1,26 +1,26 @@
-# Sunum senaryosu (8–10 dk)
+# Presentation scenario (8–10 min)
 
-Sabit ekran sırası. Önce: `demo-sifirla` + `dotnet run`. Hesaplar: user → agent → admin (veya DevLogin).
+Fixed screen order. First: `demo-sifirla` (demo reset) + `dotnet run`. Accounts: user → agent → admin (or DevLogin). To present in English, switch the interface with the **TR / EN** button once; the choice is kept.
 
-| Dk | Ekran | Ne göster / söyle |
+| Min | Screen | What to show / say |
 |---|---|---|
-| 0:00–0:45 | `/Account/Login` | Problem: dağınık IT talepleri, SLA takipsizliği. Çözüm: ISO 9001 süreçli servis masası. E-posta+şifre → OTP kanalı → demo kod. |
-| 0:45–2:00 | `/Portal` → Create | User: incident aç, kategori/öncelik, **ek yükle**. “Son kullanıcı tek yerden talep + kanıt.” |
-| 2:00–3:30 | `/Tickets` → atama | Agent: kuyruk, filtre. Atamada **iş yükü sıralaması**; isteğe bağlı toplu atama. Durumu çözüldü yap. |
-| 3:30–4:15 | Portal anket + `/Surveys` | User anketi doldurur; CSAT kalite girdisi (md. 9.1). |
-| 4:15–5:15 | `/Dashboard` | KPI: açık talep, SLA ihlali, uyum, MTTR, CSAT. “Yönetim tek bakışta.” |
-| 5:15–6:30 | `/SlaPolicies` → `/SlaCalendars` → NC | Politika + mesai takvimi. `/Nonconformities`: ihlal → uygunsuzluk (md. 10.2). |
-| 6:30–8:00 | `/Reports/ManagementReview` | md. 9.3 paketi: göstergeler, NC, anket, bilgi bankası, depolama. **CSV indir**. (Ayrıntı: `yonetim-gozden-gecirme-demo.md`) |
-| 8:00–9:00 | Chatbot + `/Audit` | RAG asistanı (makale kaynağı). Denetim: kim ne yaptı. KVKK anonimleştirme kısaca (`/Users`). |
-| 9:00–10:00 | Kapanış | Kısıtlar: SSO/AD yok; SMS/WhatsApp simülasyon; antivirüs stub; chatbot üretimde API anahtarı. Canlı checklist + test/UAT referansı. |
+| 0:00–0:45 | `/Account/Login` | Problem: scattered IT requests, no SLA tracking. Solution: a service desk with ISO 9001 processes. Email+password → OTP channel → demo code. |
+| 0:45–2:00 | `/Portal` → Create | User: open an incident, category/priority, **upload an attachment**. "The end user opens a request + evidence from one place." |
+| 2:00–3:30 | `/Tickets` → assignment | Agent: queue, filter. **Workload ranking** on assignment; optional bulk assignment. Set the status to resolved. |
+| 3:30–4:15 | Portal survey + `/Surveys` | The user fills in the survey; CSAT as a quality input (cl. 9.1). |
+| 4:15–5:15 | `/Dashboard` | KPI: open requests, SLA breaches, compliance, MTTR, CSAT. "Management at a glance." |
+| 5:15–6:30 | `/SlaPolicies` → `/SlaCalendars` → NC | Policy + business-hours calendar. `/Nonconformities`: breach → nonconformity (cl. 10.2). |
+| 6:30–8:00 | `/Reports/ManagementReview` | cl. 9.3 package: indicators, NC, survey, knowledge base, storage. **Download CSV**. (Details: `yonetim-gozden-gecirme-demo.md`) |
+| 8:00–9:00 | Chatbot + `/Audit` | RAG assistant (article source). Audit: who did what. KVKK anonymization briefly (`/Users`). |
+| 9:00–10:00 | Closing | Limitations: no SSO/AD; SMS/WhatsApp simulation; antivirus stub; chatbot needs an API key in production. Go-live checklist + test/UAT reference. |
 
-## Hazırlık kontrolü
+## Preparation check
 
-- [ ] Seed veri dolu (gerekirse `demo-sifirla.sh 300`)
-- [ ] Demo OTP ekranda görünüyor (Development)
-- [ ] En az bir SLA ihlali / NC seed’de var
-- [ ] Chatbot Logging modunda cevap veriyor
+- [ ] Seed data present (if needed `demo-sifirla.sh 300`)
+- [ ] Demo OTP visible on screen (Development)
+- [ ] At least one SLA breach / NC in the seed
+- [ ] Chatbot answers in Logging mode
 
-## Alternatif kısaltma (6 dk)
+## Alternative short version (6 min)
 
-Login OTP → Portal create+ek → Agent ata/çöz → Dashboard → ManagementReview CSV → kısıtlar.
+Login OTP → Portal create+attachment → Agent assign/resolve → Dashboard → ManagementReview CSV → limitations.

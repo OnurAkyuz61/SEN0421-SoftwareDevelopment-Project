@@ -1,42 +1,42 @@
-# Canlıya çıkış (Production) kontrol listesi
+# Go-live (Production) checklist
 
-Uygulama Production ortamında açılırken `ProductionReadiness` bu listenin otomatik kontrol edilebilen kısmını kendisi yapar. **Bağlantı dizesi yoksa veya LocalDB ise uygulama hiç açılmaz**; diğer eksikler günlüğe `Canlı ortam uyarısı` olarak yazılır.
+When the application starts in the Production environment, `ProductionReadiness` performs the automatically checkable part of this list itself. **If there is no connection string or it is LocalDB, the application does not start at all**; other gaps are written to the log as `Canlı ortam uyarısı` (production warning).
 
-## 1. Ortam
+## 1. Environment
 
-- [ ] `ASPNETCORE_ENVIRONMENT=Production` (tanımlı değilse ASP.NET Core zaten Production kabul eder)
-- [ ] `appsettings.Production.json` sunucuda; `AllowedHosts` gerçek alan adı (ör. `servicedesk.iku.edu.tr`), `*` değil
-- [ ] `Messaging:Email:PublicBaseUrl` gerçek `https://` adresi (e-postalardaki bağlantılar)
+- [ ] `ASPNETCORE_ENVIRONMENT=Production` (if not set, ASP.NET Core assumes Production anyway)
+- [ ] `appsettings.Production.json` on the server; `AllowedHosts` is the real host name (e.g. `servicedesk.iku.edu.tr`), not `*`
+- [ ] `Messaging:Email:PublicBaseUrl` is the real `https://` address (links in emails)
 
-## 2. Geliştirme kolaylıkları kapalı
+## 2. Development conveniences off
 
-| Kontrol | Nasıl güvence altında | Otomatik test |
+| Check | How it is guaranteed | Automated test |
 |---|---|---|
-| **DevLogin** (şifresiz giriş) | `[DevelopmentOnly]`: ortam Development değilse ya da istek bu bilgisayardan gelmiyorsa 404 | `CanliOrtamTests.DevLogin_belirtecsiz…`, `DevLogin_belirtecli…` |
-| Giriş sayfasındaki geliştirme kutusu | Aynı kural (`DevelopmentOnlyAttribute.IsAllowed`) | `Giris_sayfasinda_gelistirme_kutusu_yoktur` |
-| Ekranda demo OTP kodu | Aynı kural | `Kod_ekraninda_demo_kod_gosterilmez` |
-| **DevDataSeeder** (örnek veri, bilinen şifreli demo hesaplar) | `Program.cs`: yalnızca `IsDevelopment()`; `--seed` başka ortamda hata verip çıkar | `CanliOrtamTests.Ornek_veri_uretilmedi` |
+| **DevLogin** (password-less sign-in) | `[DevelopmentOnly]`: 404 if the environment is not Development or the request doesn't come from this computer | `CanliOrtamTests.DevLogin_belirtecsiz…`, `DevLogin_belirtecli…` |
+| Development box on the sign-in page | Same rule (`DevelopmentOnlyAttribute.IsAllowed`) | `Giris_sayfasinda_gelistirme_kutusu_yoktur` |
+| Demo OTP code on screen | Same rule | `Kod_ekraninda_demo_kod_gosterilmez` |
+| **DevDataSeeder** (sample data, demo accounts with known passwords) | `Program.cs`: only `IsDevelopment()`; `--seed` fails and exits in other environments | `CanliOrtamTests.Ornek_veri_uretilmedi` |
 
 ## 3. HTTPS / HSTS
 
-- [ ] Sunucuda geçerli TLS sertifikası (IIS / Kestrel / ters vekil)
-- [x] `UseHttpsRedirection` ve Production'da `UseHsts` (Program.cs)
-- [x] Oturum çerezi Production'da yalnızca https (`CookieSecurePolicy.Always`), `HttpOnly`, `SameSite=Lax`, test: `Oturum_cerezi_guvenli_ve_HttpOnly`
-- [x] CSP'de `upgrade-insecure-requests` (Production), test: `Canli_CSP_guvensiz_istekleri_httpsye_yukseltir`
+- [ ] A valid TLS certificate on the server (IIS / Kestrel / reverse proxy)
+- [x] `UseHttpsRedirection` and `UseHsts` in Production (Program.cs)
+- [x] The session cookie is https-only in Production (`CookieSecurePolicy.Always`), `HttpOnly`, `SameSite=Lax`, test: `Oturum_cerezi_guvenli_ve_HttpOnly`
+- [x] `upgrade-insecure-requests` in the CSP (Production), test: `Canli_CSP_guvensiz_istekleri_httpsye_yukseltir`
 
-## 4. Gizli bilgi yönetimi
+## 4. Secret management
 
-Gizli bilgi **hiçbir zaman** `appsettings*.json`'a yazılmaz (dosyalar Git'te).
+Secrets are **never** written to `appsettings*.json` (the files are in Git).
 
-| Bilgi | Ortam değişkeni (`:` yerine `__`) |
+| Information | Environment variable (`__` instead of `:`) |
 |---|---|
-| Veritabanı | `ConnectionStrings__DefaultConnection` |
-| SMTP kullanıcı / şifre | `Messaging__Email__Smtp__UserName`, `Messaging__Email__Smtp__Password` |
-| SMS sağlayıcı | `Messaging__Sms__ApiKey`, `Messaging__Sms__ApiSecret` |
+| Database | `ConnectionStrings__DefaultConnection` |
+| SMTP user / password | `Messaging__Email__Smtp__UserName`, `Messaging__Email__Smtp__Password` |
+| SMS provider | `Messaging__Sms__ApiKey`, `Messaging__Sms__ApiSecret` |
 | WhatsApp | `Messaging__WhatsApp__AccessToken` |
 | Chatbot | `Chatbot__ApiKey` |
 
-**Geliştirme bilgisayarında** (projede `UserSecretsId` tanımlı; değerler kullanıcı profilinde durur, Git'e girmez):
+**On the development computer** (`UserSecretsId` is defined in the project; the values live in the user profile and never enter Git):
 
 ```bash
 cd ServiceDesk/ServiceDesk
@@ -45,40 +45,40 @@ dotnet user-secrets set "Messaging:Email:Smtp:Password" "..."
 dotnet user-secrets list
 ```
 
-**Sunucuda (Windows / IIS):** Uygulama havuzu → Yapılandırma Düzenleyicisi → `environmentVariables`, ya da:
+**On the server (Windows / IIS):** Application pool → Configuration Editor → `environmentVariables`, or:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("ConnectionStrings__DefaultConnection", "Server=...;Database=ServiceDesk;User Id=sd_app;Password=...;Encrypt=True", "Machine")
 ```
 
-**Linux / Docker:** `-e ConnectionStrings__DefaultConnection=...` ya da `docker compose` `env_file` (dosya Git dışında).
+**Linux / Docker:** `-e ConnectionStrings__DefaultConnection=...` or `docker compose` `env_file` (the file outside Git).
 
-- [ ] Veritabanı kullanıcısı `sa` değil; yalnızca bu veritabanında `db_datareader`, `db_datawriter` ve migration için `db_ddladmin` yetkisi var
-- [ ] `appsettings.json`'daki boş `ApiKey` / `Password` alanları sunucuda ortam değişkeniyle dolduruldu
+- [ ] The database user is not `sa`; it only has `db_datareader`, `db_datawriter` and, for migrations, `db_ddladmin` on this database
+- [ ] The empty `ApiKey` / `Password` fields in `appsettings.json` are filled with environment variables on the server
 
-## 5. Veritabanı ve migration
+## 5. Database and migrations
 
-- [ ] `qa-kontrol.bat` 6. adım temiz geçti: migration zinciri boş DB'de baştan çalışıyor, `has-pending-model-changes` fark yok diyor
-- [ ] Canlı DB'ye migration: `dotnet ef migrations script --idempotent -o migrate.sql` → DBA / yönetici gözden geçirip çalıştırır (uygulama açılışında otomatik migration **yok**)
-- [ ] Kurulumdan sonra `https://<adres>/health` → `"status": "Healthy"`, `"pending": 0`
+- [ ] Step 6 of `qa-kontrol.bat` passed cleanly: the migration chain runs from scratch on an empty DB, `has-pending-model-changes` reports no difference
+- [ ] Migration to the production DB: `dotnet ef migrations script --idempotent -o migrate.sql` → the DBA / administrator reviews and runs it (there is **no** automatic migration at application startup)
+- [ ] After installation `https://<address>/health` → `"status": "Healthy"`, `"pending": 0`
 
-## 6. Yedekleme
+## 6. Backup
 
-- [ ] SQL Server tam yedek: günlük (gece), 14 gün saklama. Örnek:
+- [ ] SQL Server full backup: daily (at night), 14 days retention. Example:
   ```sql
   BACKUP DATABASE ServiceDesk TO DISK = N'D:\Yedek\ServiceDesk_full.bak' WITH COMPRESSION, CHECKSUM, INIT;
   ```
-- [ ] İşlem günlüğü (log) yedeği: saatlik (Recovery Model = FULL ise)
-- [ ] **Ekler** (`Uploads/` klasörü) veritabanında değil diskte: aynı zamanlamayla dosya yedeği. Veritabanı yedeği tek başına talep eklerini geri getirmez
-- [ ] Ayda bir **geri yükleme denemesi**: yedek, ayrı bir test sunucusuna açılır ve `/health` + giriş denenir (geri yüklenemeyen yedek yedek sayılmaz)
-- [ ] `Logs/` klasörü: 30 gün (`FileLogging:RetainDays`); denetim kaydı (`AuditLogs`) veritabanında kalıcı
+- [ ] Transaction log backup: hourly (if Recovery Model = FULL)
+- [ ] **Attachments** (the `Uploads/` folder) are on disk, not in the database: file backup on the same schedule. A database backup alone does not bring back request attachments
+- [ ] A **restore test** once a month: the backup is restored on a separate test server and `/health` + sign-in are tried (a backup that cannot be restored is not a backup)
+- [ ] `Logs/` folder: 30 days (`FileLogging:RetainDays`); the audit log (`AuditLogs`) stays permanently in the database
 
-## 7. İzleme
+## 7. Monitoring
 
-- [ ] `/health` dakikada bir izleniyor (503 = veritabanı yok, `Degraded` = bekleyen migration)
-- [ ] `Logs/servicedesk-*.log` içinde `[ERR]` / `[CRT]` satırları için günlük kontrol; kullanıcının ilettiği **takip numarası** bu dosyada aranır
-- [ ] E-posta kuyruğu: Yönetim → E-posta / SMS kuyruğu ekranında "Başarısız" sayısı 0 olmalı
+- [ ] `/health` is monitored every minute (503 = no database, `Degraded` = pending migration)
+- [ ] Daily check of `[ERR]` / `[CRT]` lines in `Logs/servicedesk-*.log`; the **tracking number** a user reports is searched in this file
+- [ ] Email queue: the "Failed" count on Admin → Email / SMS queue must be 0
 
-## 8. Kapsam dışı (simülasyon) bileşenler
+## 8. Out-of-scope (simulation) components
 
-SMS, WhatsApp ve antivirüs bu projede **simülasyondur** (`Provider = Logging`). Canlıda gerçek sağlayıcı bağlanana kadar bu kanallar gerçek gönderim yapmaz; ProductionReadiness bunu açılışta uyarı olarak yazar. Ayrıntı: [smtp-ve-simulasyon.md](smtp-ve-simulasyon.md).
+SMS, WhatsApp and antivirus are **simulated** in this project (`Provider = Logging`). In production these channels do not really send until a real provider is connected; ProductionReadiness writes this as a warning at startup. Details: [smtp-ve-simulasyon.md](smtp-ve-simulasyon.md).

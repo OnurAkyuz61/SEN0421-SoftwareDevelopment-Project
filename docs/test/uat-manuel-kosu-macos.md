@@ -1,60 +1,63 @@
-# Manuel kullanıcı kabul testi — macOS koşusu
+# Manual user acceptance test — macOS run
 
-**Tarih:** 3 Aralık 2026 · **Sürüm:** `main` (.NET 10) · **Ortam:** macOS (Apple Silicon), .NET SDK 10.0.401, SQL Server 2022 (Docker, `docker-compose.sqlserver.yml`), Development, Chrome
-**Kapsam:** [uat-kabul-testi.md](uat-kabul-testi.md)'deki senaryoların Kullanıcı → Destek → Yönetici zinciriyle gerçek uygulamada, elle koşulması. Otomatik paketteki 96 senaryo ayrıca `dotnet test` ile koşuldu: 1263 test, 1258 geçti, 0 başarısız, 5 atlandı (yalnızca `SERVICEDESK_PERF=1` ile koşan SQL Server performans ölçümleri).
 
-## Kurulum doğrulaması
+**Date:** 3 December 2026 · **Version:** `main` (.NET 10) · **Environment:** macOS (Apple Silicon), .NET SDK 10.0.401, SQL Server 2022 (Docker, `docker-compose.sqlserver.yml`), Development, Chrome
+**Scope:** running the scenarios in [uat-kabul-testi.md](uat-kabul-testi.md) manually on the real application through the User → Agent → Administrator chain. The 96 scenarios in the automated suite were also run with `dotnet test`: 1263 tests, 1258 passed, 0 failed, 5 skipped (only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`).
 
-| Adım | Sonuç |
+> The application was used in its default Turkish interface; the quoted screen messages are given in English translation.
+
+## Setup verification
+
+| Step | Result |
 |---|---|
-| `docker compose -f docker-compose.sqlserver.yml up -d` | SQL Server 2022 konteyneri ayağa kalktı |
-| `./kurulum.sh` | Model güncel, yeni migration gerekmedi; 34 migration boş veritabanına uygulandı |
-| `dotnet run --launch-profile http` | Development; örnek veri üretildi (18 talep) |
+| `docker compose -f docker-compose.sqlserver.yml up -d` | The SQL Server 2022 container came up |
+| `./kurulum.sh` | Model up to date, no new migration needed; 34 migrations applied to the empty database |
+| `dotnet run --launch-profile http` | Development; sample data generated (18 requests) |
 | `GET /health` | `Healthy`, `databaseConnected: true`, `pending: 0` |
 
-## Senaryolar
+## Scenarios
 
-| # | UAT | Rol | Adım | Beklenen | Gerçek sonuç | Durum |
+| # | UAT | Role | Step | Expected | Actual result | Status |
 |---|---|---|---|---|---|---|
-| 1 | G-01 | Kullanıcı | `user@servicedesk.local` + şifre → Devam et | Kanal seçimi ekranı, oturum henüz açık değil | `/Account/OtpChannel` açıldı, telefon maskeli (`0532 *** ** 33`) | Geçti |
-| 2 | G-02 | Kullanıcı, Destek | SMS → Kodu gönder → kod | Rolüne göre yönlendirme | Kullanıcı → `/Portal`, Destek → `/Dashboard`. Development'ta demo kod otomatik yazılıyor (yalnızca yerel istek) | Geçti |
-| 3 | P-02 | Kullanıcı | Yeni talep formunu boş gönder | Kayıt oluşmaz, Türkçe zorunlu alan mesajları | Kayıt oluşmadı; mesajlar Türkçe. Alan etiketi "Konu", mesaj "Başlık alanı zorunludur" diyordu → **B-04** | Geçti (düzeltmeden sonra) |
-| 4 | P-01 | Kullanıcı | Konu, kategori (Donanım), açıklama + JPG ek → Gönder | Talep no verilir, ek kaydedilir, SLA hedefi hesaplanır | `INC-2026-00019`; ek 54 KB kaydedildi; hedef çözüm 08.12.2026 15:00 (Orta = 24 mesai saati; Perşembe 21:05 açılış → Salı 15:00, mesai 09–18) | Geçti |
-| 5 | D-01 | Destek | Talep detayı → Ben alıyorum | Talep personele atanır, geçmişe yazılır | "Talebi üstlendiniz."; geçmiş: Atanmadı → Ayşe Destek; düğme kalktı | Geçti |
-| 6 | D-07 | Destek | Kullanıcıya yanıt + 45 dk harcanan süre | Yanıt yazışmaya düşer, efor toplanır | "Yanıtınız talebe eklendi."; toplam efor 45 dk (0,8 saat) | Geçti |
-| 7 | D-07 / D-08 | Destek → Kullanıcı | İç not yaz; kullanıcı portalından bak | İç not kullanıcıya görünmez | İç not destek ekranında işaretli; portalda yok. Portalda yanıtın yanında "45 dk" efor etiketi görünüyordu → **B-02** | Geçti (düzeltmeden sonra) |
-| 8 | D-05 | Destek | İşleme al → çözüm kodu olmadan Çözüldü | Kaydedilmez, Türkçe mesaj | "Talebi kapatmak için çözüm kodu seçin."; durum İşlemde kaldı | Geçti |
-| 9 | D-06 | Destek | Kalıcı çözüm + kök neden → Çözüldü | Talep çözülür, `ResolvedAt` dolar, anket açılır | "Çözüldü"; çözülme 03.12.2026 21:06; portalda anket daveti (17.12.2026'ya kadar) | Geçti |
-| 10 | K-12 / K-13 | Kullanıcı | Anketi en düşük puanla doldur | Yanıt kaydedilir; düşük puan kalite kaydı açar | "Değerlendirmeniz alındı. Memnuniyetsizliğiniz kalite kaydı olarak açıldı"; açık uygunsuzluk 12 → 13 | Geçti |
-| 11 | Z-02 | Kullanıcı | `/Dashboard` ve `/Tickets/Details/5` adreslerini elle yaz | Yönetim ekranı açılmaz, Türkçe uyarı | Portala yönlendirildi: "Bu sayfaya erişim yetkiniz yok." | Geçti |
-| 12 | P-13 | Kullanıcı | `/Portal/Details/9999` | Kayıt bulunamadı ekranı | "Kayıt bulunamadı" sayfası | Geçti |
-| 13 | A (chatbot) | Kullanıcı | Destek Asistanı: "VPN bağlantım sürekli kopuyor" | Bilgi bankasından cevap + makale bağlantısı | "VPN bağlantı sorunları" makalesine bağlantılı cevap; geliştirme modu notu | Geçti |
-| 14 | Y (SLA) | Yönetici | `/SlaPolicies` | Politika listesi, sürüm numarası | Süreler seed ile aynı (Kritik 4 sa · Yüksek 8 sa · Orta 1 gün · Düşük 3 gün). Sürüm sütunu `v@p.Version` metni basıyordu → **B-01** | Geçti (düzeltmeden sonra) |
-| 15 | Y (takvim) | Yönetici | `/SlaCalendars` | Mesai takvimi ve tatiller | Varsayılan Mesai 09:00–18:00, Pzt–Cum, 7 tatil | Geçti |
-| 16 | R (birim) | Yönetici | `/Reports/SlaByDepartment` | Birim bazlı uyum | 19 talep, 12 ihlal, %36,8 uyum; ilk yanıt %100,0 | Geçti |
-| 17 | R (9.3) | Yönetici | `/Reports/ManagementReview` | Dönem göstergeleri ve karşılaştırma | Varsayılan dönem 01.10–03.12.2026; eksik snapshot günleri ekranda uyarılıyor | Geçti |
-| 18 | R-01 | Yönetici | Talepler → CSV / Excel | Ekranla aynı küme, Excel uyumlu | Ekranda 19 kayıt = CSV'de 19 satır; UTF-8 BOM, `;` ayırıcı, 13 sütun | Geçti |
-| 19 | Y-20 | Yönetici | Kullanıcılar → Zorla çıkış → `/Audit` | İşlem denetim kaydına düşer | "Zorla çıkış · Yönetici zorla çıkış: Mehmet Kullanıcı (#3), 0 oturum kapatıldı" | Geçti |
-| 20 | D-15 | Yönetici | `/Approvals` | Bekleyen değişiklikler, kurallar açıklaması | 4 bekleyen talep; penceresi geçenler için "onay verilemez" uyarısı. Bilgi kutusu koyu temada beyaz çıkıyordu → **B-03** | Geçti (düzeltmeden sonra) |
-| 21 | K (bilgi bankası) | Yönetici | `/Knowledge` | Yayındaki makaleler, kullanım sayıları | 4 makale, kategori ve kullanım sayısıyla | Geçti |
-| 22 | Y (kullanıcılar) | Yönetici | `/Users` | Kullanıcı listesi, son giriş denemeleri | 3 kullanıcı; son girişler ve giriş denemeleri listeleniyor | Geçti |
-| 23 | Tema | Yönetici | Koyu tema → bildirim zili ve kullanıcı menüsü | Bütün yazılar okunur (kontrast ≥ 4.5:1) | Bildirim başlıkları ve kullanıcı adı koyu zemin üstünde neredeyse siyahtı (1,05:1) → **B-05**. Düzeltmeden sonra 35 sayfa + açık menüler + sohbet penceresi otomatik ölçüldü: eşik altı yazı yok | Geçti (düzeltmeden sonra) |
-| 24 | Dil | Hepsi | Üst bar → **TR / EN** → giriş, panel, portal, raporlar | Arayüz İngilizceye geçer, kullanıcı verisi değişmez | Giriş ekranı, menüler, KPI kartları, grafik etiketleri, form ipuçları ve doğrulama mesajları İngilizce; talep başlıkları / yorumlar / makale gövdeleri olduğu gibi. 46 sayfanın İngilizce modda taramasında kalan Türkçe metinler yalnızca kullanıcı verisi | Geçti |
+| 1 | G-01 | User | `user@servicedesk.local` + password → Continue | Channel selection screen, session not open yet | `/Account/OtpChannel` opened, phone masked (`0532 *** ** 33`) | Passed |
+| 2 | G-02 | User, Agent | SMS → Send code → code | Redirect by role | User → `/Portal`, Agent → `/Dashboard`. In Development the demo code is filled in automatically (local requests only) | Passed |
+| 3 | P-02 | User | Submit the new request form empty | No record is created, Turkish required-field messages | No record was created; messages in Turkish. The field label was "Konu" (Subject) but the message said "Başlık alanı zorunludur" (Title is required) → **B-04** | Passed (after the fix) |
+| 4 | P-01 | User | Subject, category (Hardware), description + JPG attachment → Submit | A request number is given, the attachment is saved, the SLA target is calculated | `INC-2026-00019`; 54 KB attachment saved; resolution target 08.12.2026 15:00 (Medium = 24 business hours; opened Thursday 21:05 → Tuesday 15:00, business hours 09–18) | Passed |
+| 5 | D-01 | Agent | Request details → I'll take it | The request is assigned to the staff member and written to history | "You took over the request."; history: Unassigned → Ayşe Destek; the button disappeared | Passed |
+| 6 | D-07 | Agent | Reply to the user + 45 min time spent | The reply goes into the conversation, effort is added up | "Your reply was added to the request."; total effort 45 min (0.8 hours) | Passed |
+| 7 | D-07 / D-08 | Agent → User | Write an internal note; look from the user portal | The internal note is not visible to the user | The internal note is marked on the agent screen; not in the portal. In the portal a "45 min" effort label appeared next to the reply → **B-02** | Passed (after the fix) |
+| 8 | D-05 | Agent | Start processing → Resolved without a resolution code | Not saved, Turkish message | "Select a resolution code to close the request."; status stayed In progress | Passed |
+| 9 | D-06 | Agent | Permanent fix + root cause → Resolved | The request is resolved, `ResolvedAt` is filled, the survey opens | "Resolved"; resolved at 03.12.2026 21:06; survey invitation in the portal (until 17.12.2026) | Passed |
+| 10 | K-12 / K-13 | User | Fill in the survey with the lowest score | The response is saved; a low score opens a quality record | "Your rating was received. Your dissatisfaction was opened as a quality record"; open nonconformities 12 → 13 | Passed |
+| 11 | Z-02 | User | Type `/Dashboard` and `/Tickets/Details/5` manually | The admin screen does not open, Turkish warning | Redirected to the portal: "You are not allowed to access this page." | Passed |
+| 12 | P-13 | User | `/Portal/Details/9999` | Record not found screen | "Record not found" page | Passed |
+| 13 | A (chatbot) | User | Support Assistant: "VPN bağlantım sürekli kopuyor" (my VPN keeps dropping) | Answer from the knowledge base + article link | Answer linked to the "VPN connection problems" article; development mode note | Passed |
+| 14 | Y (SLA) | Administrator | `/SlaPolicies` | Policy list, version number | Times match the seed (Critical 4 h · High 8 h · Medium 1 day · Low 3 days). The version column printed the text `v@p.Version` → **B-01** | Passed (after the fix) |
+| 15 | Y (calendar) | Administrator | `/SlaCalendars` | Business-hours calendar and holidays | Default Business Hours 09:00–18:00, Mon–Fri, 7 holidays | Passed |
+| 16 | R (department) | Administrator | `/Reports/SlaByDepartment` | Compliance by department | 19 requests, 12 breaches, 36.8% compliance; first response 100.0% | Passed |
+| 17 | R (9.3) | Administrator | `/Reports/ManagementReview` | Period indicators and comparison | Default period 01.10–03.12.2026; missing snapshot days are flagged on screen | Passed |
+| 18 | R-01 | Administrator | Requests → CSV / Excel | Same set as the screen, Excel compatible | 19 records on screen = 19 rows in the CSV; UTF-8 BOM, `;` separator, 13 columns | Passed |
+| 19 | Y-20 | Administrator | Users → Force sign-out → `/Audit` | The action goes into the audit log | "Forced sign-out · Administrator forced sign-out: Mehmet Kullanıcı (#3), 0 sessions closed" | Passed |
+| 20 | D-15 | Administrator | `/Approvals` | Pending changes, rules explanation | 4 pending requests; "cannot be approved" warning for those whose window has passed. The info box was white in the dark theme → **B-03** | Passed (after the fix) |
+| 21 | K (knowledge base) | Administrator | `/Knowledge` | Published articles, usage counts | 4 articles, with category and usage count | Passed |
+| 22 | Y (users) | Administrator | `/Users` | User list, recent sign-in attempts | 3 users; last sign-ins and sign-in attempts are listed | Passed |
+| 23 | Theme | Administrator | Dark theme → notification bell and user menu | All text readable (contrast ≥ 4.5:1) | Notification titles and the user name were almost black on the dark background (1.05:1) → **B-05**. After the fix, 35 pages + open menus + the chat window were measured automatically: no text below the threshold | Passed (after the fix) |
+| 24 | Language | All | Top bar → **TR / EN** → sign-in, panel, portal, reports | The interface switches to English, user data does not change | Sign-in screen, menus, KPI cards, chart labels, form hints and validation messages in English; request titles / comments / article bodies unchanged. In a crawl of 46 pages in English mode, the only remaining Turkish text is user data | Passed |
 
-**Özet:** 24 senaryo koşuldu · 24 geçti (5'i bulunan hata düzeltildikten sonra) · 0 kaldı. Dört düzeltme, uygulama yeniden derlenip başlatıldıktan sonra aynı ekranlarda tekrar kontrol edildi: SLA sürümü `v1` görünüyor, bilgi kutusu koyu temada temaya uyuyor, portalda efor etiketi yok, boş formda "Konu alanı zorunludur." çıkıyor.
+**Summary:** 24 scenarios run · 24 passed (5 after the bug found was fixed) · 0 failed. The fixes were checked again on the same screens after the application was rebuilt and restarted: the SLA version shows `v1`, the info box follows the dark theme, there is no effort label in the portal, the empty form shows "Subject is required.", and the dark-theme menus are readable.
 
-## Bulgular
+## Findings
 
-| No | Ekran | Bulgu | Düzeltme | Gerileme testi |
+| No | Screen | Finding | Fix | Regression test |
 |---|---|---|---|---|
-| B-01 | SLA politikaları (liste, sürüm geçmişi, düzenleme) | Sürüm sütununda numara yerine `v@p.Version` metni. Razor `v@p` yazımını e-posta adresi sanıyor | `v@(p.Version)` | `SlaPolicyScreenTests` |
-| B-02 | Portal talep detayı | Destek personelinin girdiği harcanan süre ("45 dk") talep sahibine görünüyordu; efor iç iş kaydı | `_CommentThread`: etiket yalnızca destek / yöneticiye | `PortalEforGizlilikTests` |
-| B-03 | Onaylar, onay zinciri kuralları, mesaj kuyruğu, talep detayı | `alert-light` bilgi kutusu koyu temada beyaz kalıyordu | `theme.css`: `.alert-light` temaya bağlandı | — (görsel) |
-| B-04 | Yeni talep formu | Etiket "Konu", doğrulama mesajı "Başlık alanı zorunludur" | `Ticket.Title` görünen adı "Konu" | `PortalSmokeTests`, `EkranMetinleriTests` güncellendi |
-| B-05 | Bildirim zili, kullanıcı menüsü, boş durumlar, raporlar (koyu tema) | Bootstrap 5.1 açılır menüye ve `text-body` / `text-success` / `code` yardımcılarına sabit renk yazıyor; koyu temada yazılar okunmuyordu (1,05:1 – 4,07:1) | `theme.css`: açılır menü rengi ve bu yardımcılar tema değişkenlerine bağlandı | — (görsel; sayfa taramasıyla ölçüldü) |
+| B-01 | SLA policies (list, version history, edit) | The version column showed the text `v@p.Version` instead of the number. Razor treats `v@p` as an email address | `v@(p.Version)` | `SlaPolicyScreenTests` |
+| B-02 | Portal request details | The time spent entered by agents ("45 min") was visible to the requester; effort is an internal work record | `_CommentThread`: label only for agents / administrators | `PortalEforGizlilikTests` |
+| B-03 | Approvals, approval chain rules, message queue, request details | The `alert-light` info box stayed white in the dark theme | `theme.css`: `.alert-light` bound to the theme | — (visual) |
+| B-04 | New request form | Label "Konu" (Subject), validation message "Başlık alanı zorunludur" (Title is required) | `Ticket.Title` display name "Konu" | `PortalSmokeTests`, `EkranMetinleriTests` updated |
+| B-05 | Notification bell, user menu, empty states, reports (dark theme) | Bootstrap 5.1 writes fixed colors to the dropdown menu and the `text-body` / `text-success` / `code` utilities; text was unreadable in the dark theme (1.05:1 – 4.07:1) | `theme.css`: dropdown color and these utilities bound to theme variables | — (visual; measured with a page scan) |
 
-Test aracıyla ilgili not: Chrome eklentisinin klavye girdisi bazı Türkçe karakterleri ve bazı tıklamaları iletmedi; bu adımlar sayfa içinden (form gönderimi / değer atama) yapıldı. Uygulama kaynaklı bir sorun değildir.
+Note about the test tool: the Chrome extension's keyboard input did not pass some Turkish characters and some clicks; these steps were done from within the page (form submission / value assignment). This is not an application issue.
 
-## Ekran görüntüleri
+## Screenshots
 
-Bu koşuda alınan ekranlar: [`docs/screenshots/`](../screenshots/README.md)
+Screens taken in this run: [`docs/screenshots/`](../screenshots/README.md)
