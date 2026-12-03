@@ -36,7 +36,10 @@ public class CatalogController : Controller
     public async Task<IActionResult> Index()
     {
         ViewBag.Departments = await _db.Departments.AsNoTracking()
+            .Include(d => d.BusinessCalendar)
             .OrderBy(d => d.Name).ToListAsync();
+        ViewBag.Calendars = await _db.BusinessCalendars.AsNoTracking()
+            .OrderBy(c => c.Name).ToListAsync();
         ViewBag.Teams = await _db.Teams.AsNoTracking()
             .Include(t => t.Department).Include(t => t.LeadUser)
             .OrderBy(t => t.Name).ToListAsync();
@@ -122,7 +125,7 @@ public class CatalogController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveDepartment(int id, string? name, bool isActive)
+    public async Task<IActionResult> SaveDepartment(int id, string? name, bool isActive, int? businessCalendarId)
     {
         name = CatalogRules.NormalizeName(name);
         if (NameError("Birim", name) is { } hata) return Fail(hata);
@@ -130,6 +133,12 @@ public class CatalogController : Controller
         var mevcut = await _db.Departments.AsNoTracking().Select(d => new { d.Id, d.Name, d.IsActive }).ToListAsync();
         if (CatalogRules.FindDuplicate(mevcut, d => d.Id, d => d.Name, name, id) is { } ayni)
             return Fail(DuplicateMessage("birim", ayni.Name, ayni.IsActive));
+
+        // Boş = birim SLA politikasının takvimine döner (TicketSlaService)
+        if (businessCalendarId is 0) businessCalendarId = null;
+        if (businessCalendarId != null &&
+            !await _db.BusinessCalendars.AnyAsync(c => c.Id == businessCalendarId))
+            return Fail("Geçerli bir mesai takvimi seçin.");
 
         var birim = id > 0 ? await _db.Departments.FirstOrDefaultAsync(d => d.Id == id) : null;
         if (id > 0 && birim == null) return NotFound();
@@ -143,6 +152,7 @@ public class CatalogController : Controller
 
         birim!.Name = name;
         birim.IsActive = isActive;
+        birim.BusinessCalendarId = businessCalendarId;
 
         return await SaveAsync(birim.Name, "birim", isNew, isActive);
     }

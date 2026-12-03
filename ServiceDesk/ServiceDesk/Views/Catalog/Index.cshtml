@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Katalog Yönetimi";
     var birimler = (List<Department>)ViewBag.Departments;
+    var takvimler = (List<BusinessCalendar>)(ViewBag.Calendars ?? new List<BusinessCalendar>());
     var ekipler = (List<Team>)ViewBag.Teams;
     var hizmetler = (List<ServiceItem>)ViewBag.ServiceItems;
     var sayilar = (Dictionary<int, int>)ViewBag.TicketCounts;
@@ -261,18 +262,47 @@
 
 <div class="row g-3">
     @* ── Birimler ────────────────────────────────────────────────────── *@
-    <div class="col-lg-5">
-        <div class="panel h-100">
-            <div class="panel-head">Birimler</div>
+    <div class="col-12">
+        <div class="panel">
+            <div class="panel-head">
+                Birimler
+                <span class="text-muted small fw-normal">mesai takvimi boşsa SLA politikasının takvimi kullanılır</span>
+            </div>
             <div class="table-responsive">
                 <table class="table table-sm mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ad</th>
+                            <th scope="col">Mesai takvimi</th>
+                            <th scope="col">Durum</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
                     <tbody>
                         @foreach (var d in birimler)
                         {
                             <tr>
                                 <form asp-action="SaveDepartment" method="post">
                                     <input type="hidden" name="id" value="@d.Id" />
-                                    <td><input name="name" value="@d.Name" class="form-control form-control-sm" required maxlength="@CatalogRules.MaxNameLength" /></td>
+                                    <td style="min-width:160px">
+                                        <input name="name" value="@d.Name" class="form-control form-control-sm" required maxlength="@CatalogRules.MaxNameLength" />
+                                    </td>
+                                    <td style="min-width:200px">
+                                        <select name="businessCalendarId" class="form-select form-select-sm" aria-label="@d.Name mesai takvimi">
+                                            <option value="">Politika varsayılanı</option>
+                                            @foreach (var c in takvimler)
+                                            {
+                                                if (d.BusinessCalendarId == c.Id)
+                                                {
+                                                    <option value="@c.Id" selected>@c.Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@c.Id">@c.Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    </td>
                                     <td style="width:90px">
                                         <div class="form-check mb-0">
                                             <input class="form-check-input" type="checkbox" name="isActive" value="true"
@@ -290,7 +320,18 @@
                             <form asp-action="SaveDepartment" method="post">
                                 <input type="hidden" name="id" value="0" />
                                 <input type="hidden" name="isActive" value="true" />
-                                <td><input name="name" class="form-control form-control-sm" placeholder="Yeni birim" required maxlength="@CatalogRules.MaxNameLength" /></td>
+                                <td>
+                                    <input name="name" class="form-control form-control-sm" placeholder="Yeni birim" required maxlength="@CatalogRules.MaxNameLength" />
+                                </td>
+                                <td>
+                                    <select name="businessCalendarId" class="form-select form-select-sm" aria-label="Yeni birim mesai takvimi">
+                                        <option value="">Politika varsayılanı</option>
+                                        @foreach (var c in takvimler)
+                                        {
+                                            <option value="@c.Id">@c.Name</option>
+                                        }
+                                    </select>
+                                </td>
                                 <td></td>
                                 <td class="text-end"><button class="btn btn-sm btn-primary">Ekle</button></td>
                             </form>
@@ -302,7 +343,7 @@
     </div>
 
     @* ── Ekipler ─────────────────────────────────────────────────────── *@
-    <div class="col-lg-7">
+    <div class="col-12">
         <div class="panel h-100">
             <div class="panel-head">
                 Ekipler

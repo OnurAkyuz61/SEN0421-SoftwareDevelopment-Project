@@ -156,9 +156,11 @@ public class AdminSmokeTests : IClassFixture<ServiceDeskFactory>
         var birimAd = $"Lojistik {Ek()}";
 
         var r = await admin.PostFormAsync("/Catalog/SaveDepartment", "/Catalog",
-            ("id", "0"), ("name", birimAd), ("isActive", "true"));
+            ("id", "0"), ("name", birimAd), ("isActive", "true"), ("businessCalendarId", "1"));
         Assert.Equal("/Catalog", r.Location());
-        var birimId = _f.Query(db => db.Departments.AsNoTracking().Single(d => d.Name == birimAd).Id);
+        var birim = _f.Query(db => db.Departments.AsNoTracking().Single(d => d.Name == birimAd));
+        Assert.Equal(1, birim.BusinessCalendarId); // mesai takvimi atandı
+        var birimId = birim.Id;
 
         // Yinelenen birim adı engellenir
         await admin.PostFormAsync("/Catalog/SaveDepartment", "/Catalog",
