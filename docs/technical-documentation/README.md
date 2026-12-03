@@ -2,7 +2,7 @@
 
 | File | Content |
 |---|---|
-| [ServiceDesk-Technical-Documentation.docx](ServiceDesk-Technical-Documentation.docx) | Source code technical documentation (Word, Times New Roman, 42 pages) |
+| [ServiceDesk-Technical-Documentation.docx](ServiceDesk-Technical-Documentation.docx) | Source code technical documentation (Word, Times New Roman, 43 pages) |
 | [ServiceDesk-Technical-Documentation.pdf](ServiceDesk-Technical-Documentation.pdf) | The same document as PDF |
 | [diagrams/](diagrams/) | Sources of the figures: Mermaid diagrams (`*.mmd`, theme in `cfg.json`), charts (`charts.py`, matplotlib) and the document generator (`build-docx.js`, docx npm package) |
 
