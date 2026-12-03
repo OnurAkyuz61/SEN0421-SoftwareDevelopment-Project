@@ -34,7 +34,7 @@ Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT
 
 ### Bilinen kısıtlar (kapsam dışı)
 
-> **Simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek sağlayıcıya bağlı değildir; mesaj / tarama uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı: [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md)
+> **Simülasyon:** SMS, WhatsApp ve antivirüs taraması gerçek sağlayıcıya bağlı değildir; mesaj / tarama uygulama günlüğüne yazılır, Development'ta OTP kodu ekranda "Demo kod" olarak görünür. Arayüzler gerçek sağlayıcıya hazırdır. **E-posta gerçek SMTP ile gönderebilir** (`Messaging:Email:Mode = Smtp`). Ayrıntı: [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md)
 
 - **SSO / Active Directory yok** — kimlik doğrulama yerel hesap + OTP
 - **Gerçek SMS / WhatsApp yok** — yalnızca simülasyon (Development demo kod / log)
@@ -183,26 +183,26 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Entegrasyon testleri** (`ServiceDesk.Tests/Integration`): uygulama `WebApplicationFactory` ile bellekte ayağa kalkar, veritabanı bellekte SQLite'tır (SQL Server gerekmez). Giriş + OTP akışı, yetki matrisi, talep yaşam döngüsü, chatbot akışı
 - **Güvenlik denetimi:** tüm POST uçlarının antiforgery ya da JSON gövde kuralıyla korunduğu otomatik kontrol edilir
 - **Kapsam raporu:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
-- **Chatbot cevap kalitesi (SDS-258):** [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md)
-- **Kullanıcı kabul testi (SDS-356):** [`docs/uat-kabul-testi.md`](docs/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
-- **Yönetim gözden geçirme demo senaryosu (SDS-265):** [`docs/yonetim-gozden-gecirme-demo.md`](docs/yonetim-gozden-gecirme-demo.md) — md. 9.3 paketinin sunum akışı ve ekran ↔ CSV eşleşmesi
-- **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/performans-raporu.md`](docs/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
+- **Chatbot cevap kalitesi (SDS-258):** [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md)
+- **Kullanıcı kabul testi (SDS-356):** [`docs/test/uat-kabul-testi.md`](docs/test/uat-kabul-testi.md) — rol bazlı kabul senaryoları ve sonuç tablosu
+- **Yönetim gözden geçirme demo senaryosu (SDS-265):** [`docs/sunum/yonetim-gozden-gecirme-demo.md`](docs/sunum/yonetim-gozden-gecirme-demo.md) — md. 9.3 paketinin sunum akışı ve ekran ↔ CSV eşleşmesi
+- **Performans ve indeksler (SDS-354 / SDS-355):** [`docs/raporlar/performans-raporu.md`](docs/raporlar/performans-raporu.md) — 1000 taleplik ölçüm, sorgu sayıları, indeks kararları
 
 ### Sprint 4 teslim belgeleri
 
 | Belge | İçerik |
 |---|---|
-| [docs/uploads-saklama-politikasi.md](docs/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan yapılandırması |
-| [docs/e2e-sunum-checklist.md](docs/e2e-sunum-checklist.md) | Manuel E2E sunum kontrol listesi |
-| [docs/kullanici-kilavuzu.md](docs/kullanici-kilavuzu.md) | Portal / Destek / Yönetici — ne nerede |
-| [docs/sunum-senaryosu.md](docs/sunum-senaryosu.md) | 8–10 dk demo senaryosu (sabit ekran sırası) |
-| [docs/surum-notlari-sprint1-4.md](docs/surum-notlari-sprint1-4.md) | Sprint 1–4 sürüm notları |
-| [docs/rtm-final.md](docs/rtm-final.md) | Gereksinim izlenebilirlik matrisi (FR/NFR) |
-| [docs/ieee-1016-tasarim.md](docs/ieee-1016-tasarim.md) | IEEE 1016 tarzı yazılım tasarım belgesi |
-| [docs/ieee-1012-vv-raporu.md](docs/ieee-1012-vv-raporu.md) | IEEE 1012 tarzı V&V / test raporu |
-| [docs/sprint4-ilerleme-ve-final-rapor.md](docs/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 ilerleme + final proje raporu |
-| [docs/sunum-slaytlari.md](docs/sunum-slaytlari.md) | Sunum slayt taslağı |
-| [docs/retrospektif-lessons-learned.md](docs/retrospektif-lessons-learned.md) | Retrospektif ve lessons learned |
+| [docs/kilavuzlar/uploads-saklama-politikasi.md](docs/kilavuzlar/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan yapılandırması |
+| [docs/sunum/e2e-sunum-checklist.md](docs/sunum/e2e-sunum-checklist.md) | Manuel E2E sunum kontrol listesi |
+| [docs/kilavuzlar/kullanici-kilavuzu.md](docs/kilavuzlar/kullanici-kilavuzu.md) | Portal / Destek / Yönetici — ne nerede |
+| [docs/sunum/sunum-senaryosu.md](docs/sunum/sunum-senaryosu.md) | 8–10 dk demo senaryosu (sabit ekran sırası) |
+| [docs/raporlar/surum-notlari-sprint1-4.md](docs/raporlar/surum-notlari-sprint1-4.md) | Sprint 1–4 sürüm notları |
+| [docs/standartlar/rtm-final.md](docs/standartlar/rtm-final.md) | Gereksinim izlenebilirlik matrisi (FR/NFR) |
+| [docs/standartlar/ieee-1016-tasarim.md](docs/standartlar/ieee-1016-tasarim.md) | IEEE 1016 tarzı yazılım tasarım belgesi |
+| [docs/standartlar/ieee-1012-vv-raporu.md](docs/standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 tarzı V&V / test raporu |
+| [docs/raporlar/sprint4-ilerleme-ve-final-rapor.md](docs/raporlar/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 ilerleme + final proje raporu |
+| [docs/sunum/sunum-slaytlari.md](docs/sunum/sunum-slaytlari.md) | Sunum slayt taslağı |
+| [docs/raporlar/retrospektif-lessons-learned.md](docs/raporlar/retrospektif-lessons-learned.md) | Retrospektif ve lessons learned |
 
 ### Kalite güvencesi (QA) — tek komut
 
@@ -225,8 +225,8 @@ Derleme → bütün testler → NuGet güvenlik açığı taraması → eski pak
 | [docs/qa/smoke-testleri.md](docs/qa/smoke-testleri.md) | Giriş, şifre, oturum, kuyruk, onay, eskalasyon, katalog, bildirim smoke'ları ↔ testler |
 | [docs/qa/tarayici-uyumlulugu.md](docs/qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge taraması: kırık link, 404, konsol hatası, CSP |
 | [docs/qa/bug-bash-sureci.md](docs/qa/bug-bash-sureci.md) | Önceliklendirme, dağıtma, regresyon, kapatma |
-| [docs/canliya-cikis-kontrol-listesi.md](docs/canliya-cikis-kontrol-listesi.md) | DevLogin / seed kapalı, HTTPS / HSTS, gizli bilgi, yedekleme |
-| [docs/smtp-ve-simulasyon.md](docs/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP sunucusu, simülasyon kapsamı |
+| [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](docs/kilavuzlar/canliya-cikis-kontrol-listesi.md) | DevLogin / seed kapalı, HTTPS / HSTS, gizli bilgi, yedekleme |
+| [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP sunucusu, simülasyon kapsamı |
 
 **Güvenlik başlıkları:** Her yanıtta `Content-Security-Policy` (istek başına nonce), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` gönderilir (`Services/SecurityHeaders.cs`). Satır içi `onclick` / `onsubmit` **kullanılmaz**; onay pencereleri `data-confirm="…"` ile yazılır (`wwwroot/js/ui-actions.js`). Yeni bir satır içi `<script>` gerekiyorsa `nonce="@Context.CspNonce()"` eklenmelidir.
 
@@ -290,7 +290,7 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
 
 ### Kapsam ve kısıtlar
 - Cevaplar yalnızca **yayındaki** bilgi bankası makalelerine dayanır; taslak makale kullanılmaz.
-- Makale araması anahtar kelime eşleşmesidir (SQL Server full-text yok): ek almış kelimeler kaçabilir, genel kelimeler ilgisiz makale getirebilir. Ölçüm: [`docs/chatbot-cevap-kalitesi.md`](docs/chatbot-cevap-kalitesi.md).
+- Makale araması anahtar kelime eşleşmesidir (SQL Server full-text yok): ek almış kelimeler kaçabilir, genel kelimeler ilgisiz makale getirebilir. Ölçüm: [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md).
 - Günlük sınır sayaçları sunucu belleğindedir; uygulama yeniden başlayınca sıfırlanır.
 - Gerçek sağlayıcıda soru metni dış servise gider; kişisel veri yazılmaması kullanıcıya bırakılmıştır (maskeleme loglar ve cevapsız soru kaydı içindir).
 - Dosya eki chatbot'a gönderilemez.

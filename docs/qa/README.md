@@ -28,9 +28,9 @@
 | 14 | Eşzamanlı oturum (1) ve ForceLogout | ✅ test | `GirisVeOturumSmokeTests` |
 | 15 | macOS / Linux: Docker SQL Server + README | ✅ · 👤 Mac'te doğrulama | `docker-compose.sqlserver.yml`, README → macOS / Linux |
 | 16 | Test projesi ↔ uygulama hedef framework | ✅ | **Kontrol edildi:** ikisi de `net8.0` + `RollForward=Major` (görev listesindeki "net10.0" bu sürümde düzeltilmiş). `global.json` eklendi: 8.0 ve üstü her SDK'da (9, 10 önizleme dahil) aynı derleme |
-| 17 | `appsettings.Production.json`, AllowedHosts, user-secrets / ortam değişkeni | ✅ | `appsettings.Production.json` · `ProductionReadiness` · [canlıya çıkış listesi §4](../canliya-cikis-kontrol-listesi.md) |
+| 17 | `appsettings.Production.json`, AllowedHosts, user-secrets / ortam değişkeni | ✅ | `appsettings.Production.json` · `ProductionReadiness` · [canlıya çıkış listesi §4](../kilavuzlar/canliya-cikis-kontrol-listesi.md) |
 | 18 | Production'da DevDataSeeder ve DevLogin kapalı: otomatik test | ✅ **1 hata bulundu ve düzeltildi** | `CanliOrtamTests` (Production ortamında gerçek Program.cs) |
-| 19 | Production checklist | ✅ | [docs/canliya-cikis-kontrol-listesi.md](../canliya-cikis-kontrol-listesi.md) |
+| 19 | Production checklist | ✅ | [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](../kilavuzlar/canliya-cikis-kontrol-listesi.md) |
 | 20 | Günlüğü dosyaya yazma + hata sayfası takip no ↔ günlük | ✅ | `Services/FileLogging.cs` · `HataIzlemeKoduTests` |
 | 21 | `/health` (DB + migration) | ✅ | `Services/HealthEndpoint.cs` · `HealthUcuTests` |
 | 22 | Migration zinciri boş DB'de + `has-pending-model-changes` | ✅ script · 🧪 | `qa-kontrol.bat` 6. adım (asıl DB'ye dokunmaz) |
@@ -38,7 +38,7 @@
 | 24 | Katalog: `applyServiceItem` + pasif / silinmiş kalem | ✅ **mesaj iyileştirildi** | `KatalogSmokeTests` · `CatalogRules.ServiceItemError` |
 | 25 | Bildirim tercihleri ↔ NotificationDispatcher | ✅ test | `BildirimSmokeTests` |
 | 26 | Kritik bildirimler kapatılamıyor mu? | ✅ **kapatılamıyor**, düzeltme gerekmedi | `Kritik_bildirim_tercihle_kapatilamaz_…` |
-| 27 | SMTP: Logging ↔ Smtp, test SMTP, retry | ✅ belge · 👤 Mailpit ile 10 dk deneme | [docs/smtp-ve-simulasyon.md](../smtp-ve-simulasyon.md) |
+| 27 | SMTP: Logging ↔ Smtp, test SMTP, retry | ✅ belge · 👤 Mailpit ile 10 dk deneme | [docs/kilavuzlar/smtp-ve-simulasyon.md](../kilavuzlar/smtp-ve-simulasyon.md) |
 | 28 | SMS / WhatsApp / e-posta stub'ları "kapsam dışı – simülasyon" | ✅ | README + aynı belge (sunum cümlesi hazır) |
 | 29 | DailyDigestService + UnreadCountCache | ✅ test | `BildirimSmokeTests` |
 
@@ -69,4 +69,4 @@ Ayrıntılar, adımlar ve kanıtlar Sheets'te ve [guvenlik-incelemesi.md](guvenl
 **Uygulama:** `Program.cs`, `appsettings.json`, `appsettings.Production.json` (yeni), `Services/SecurityHeaders.cs` (yeni), `Services/HealthEndpoint.cs` (yeni), `Services/FileLogging.cs` (yeni), `Services/ProductionReadiness.cs` (yeni), `Services/CatalogRules.cs`, `Services/SlaMonitorService.cs` (`RunOnceAsync`), `Controllers/PortalController.cs`, `Filters/DevelopmentOnlyAttribute.cs`, `wwwroot/js/ui-actions.js` (yeni), `wwwroot/js/validation-tr.js`, 23 view (nonce, `data-confirm`, `ui-actions.js`)  
 **Testler:** `QaOrtak`, `GuvenlikTaramasiTests`, `GirisVeOturumSmokeTests` (+ `OtpGonderimSiniriTests`, `MutlakOturumSuresiTests`), `SifrePolitikasiSmokeTests`, `BildirimSmokeTests` (+ `MesajKuyruguSmokeTests`), `EskalasyonSmokeTests`, `KatalogSmokeTests`, `CanliOrtamTests` (+ `HealthUcuTests`), `HataIzlemeKoduTests`, `QaBirimTests`, `DemoVeriSabitlemeTests`. `ServiceDeskFactory`'de tek satır: testlerde dosya günlüğü kapalı  
 **Araç / kurulum:** `ServiceDesk/qa-kontrol.bat|.sh`, `tools/tarayici-testi/`, `docker-compose.sqlserver.yml`, `global.json`  
-**Belge:** `README.md`, `docs/qa/*`, `docs/canliya-cikis-kontrol-listesi.md`, `docs/smtp-ve-simulasyon.md`
+**Belge:** `README.md`, `docs/qa/*`, `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`, `docs/kilavuzlar/smtp-ve-simulasyon.md`

@@ -54,6 +54,6 @@ Uploads__Retention__Days=90
 | Sahipsiz tarama | `Services/OrphanAttachmentScanService.cs` |
 | Kayıt | `Program.cs` (`AddHostedService`) |
 | Test | `AttachmentSmokeTests` (E06 / E07*) |
-| UAT | `docs/uat-kabul-testi.md` → K-15, K-16 |
+| UAT | `docs/test/uat-kabul-testi.md` → K-15, K-16 |
 
 Yönetim gözden geçirme ekranı (`/Reports/ManagementReview`) depolama bölümünde Retention / OrphanScan durumunu gösterir.

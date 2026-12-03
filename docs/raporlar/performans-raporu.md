@@ -170,7 +170,7 @@ Her `Ticket` sorgusunun üstünde global soft-delete süzgeci (`!IsDeleted`) old
 
 3. **`AuditLogs(CreatedAt)` indeksi eklenmedi.** Süzgeçsiz `/Audit` ekranı `ORDER BY CreatedAt DESC` yapıyor; mevcut indeksler `Action` ve `UserId` ile başlıyor. `AuditLogs` her işlemde büyüyen en hızlı tablo olduğu için orta vadede gerekecek. Şu anki hacimde ekran 7,2–7,5 ms.
 
-4. **Talep araması `LIKE '%...%'` ile çalışıyor.** `/Tickets?q=...` ölçümde 21–32 ms; hiçbir indeks bu deseni hızlandırmaz (SQL Server full-text yok). Aynı kısıt bilgi bankası aramasında da var (`docs/chatbot-cevap-kalitesi.md`). Full-text arama ayrı bir iş.
+4. **Talep araması `LIKE '%...%'` ile çalışıyor.** `/Tickets?q=...` ölçümde 21–32 ms; hiçbir indeks bu deseni hızlandırmaz (SQL Server full-text yok). Aynı kısıt bilgi bankası aramasında da var (`docs/raporlar/chatbot-cevap-kalitesi.md`). Full-text arama ayrı bir iş.
 
 5. **Döngü içinde sorgu açan iki yer** (liste ekranı değil, yazma / arka plan yolu):
    - `DepartmentTransferReassignment`: taşınan her açık talep için `TeamRoundRobin.AssignAsync` çağrılıyor. Çok talepli bir personelin birimi değişirse talep sayısı kadar sorgu çalışır.

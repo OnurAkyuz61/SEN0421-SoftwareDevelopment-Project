@@ -8,7 +8,7 @@
 
 ## 1. Amaç
 
-Gereksinimlerin (RTM: `docs/rtm-final.md`) kodda karşılandığını (doğrulama) ve paydaş kabul senaryolarının sağlandığını (geçerleme) kaydetmek.
+Gereksinimlerin (RTM: `docs/standartlar/rtm-final.md`) kodda karşılandığını (doğrulama) ve paydaş kabul senaryolarının sağlandığını (geçerleme) kaydetmek.
 
 ## 2. Strateji
 
@@ -18,9 +18,9 @@ Gereksinimlerin (RTM: `docs/rtm-final.md`) kodda karşılandığını (doğrulam
 | Entegrasyon | `WebApplicationFactory` + bellek SQLite | `ServiceDesk.Tests/Integration/*` |
 | Smoke | Kritik uçtan uca akışlar | `docs/qa/smoke-testleri.md` + karşılık test sınıfları |
 | Güvenlik | OWASP odaklı otomatik + inceleme | `GuvenlikTaramasiTests`, `docs/qa/guvenlik-incelemesi.md` |
-| Performans | 1000 talep seed ölçümü | `docs/performans-raporu.md` |
-| UAT / kabul | Rol bazlı manuel + otomatik eşleme | `docs/uat-kabul-testi.md` |
-| Canlı hazırlık | Checklist + Production testleri | `docs/canliya-cikis-kontrol-listesi.md`, `CanliOrtamTests` |
+| Performans | 1000 talep seed ölçümü | `docs/raporlar/performans-raporu.md` |
+| UAT / kabul | Rol bazlı manuel + otomatik eşleme | `docs/test/uat-kabul-testi.md` |
+| Canlı hazırlık | Checklist + Production testleri | `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`, `CanliOrtamTests` |
 
 Tek komut paket: `ServiceDesk/qa-kontrol.bat` | `./qa-kontrol.sh`  
 (derleme → test → NuGet tarama → migration zinciri → `/health`)
@@ -36,7 +36,7 @@ Tek komut paket: `ServiceDesk/qa-kontrol.bat` | `./qa-kontrol.sh`
 | ISO NC / anket / KB | `NonconformityFlowTests`, `SurveySmokeTests`, `KnowledgeSmokeTests` |
 | Rapor / CSV | `ReportCsvTests`, `ManagementReviewTests` |
 | Upload Retention | `AttachmentSmokeTests` E06/E07 |
-| Chatbot | `ChatbotTests`, `ChatbotFlowTests`, `docs/chatbot-cevap-kalitesi.md` |
+| Chatbot | `ChatbotTests`, `ChatbotFlowTests`, `docs/raporlar/chatbot-cevap-kalitesi.md` |
 | CSRF / XSS / başlıklar | `AntiforgeryCoverageTests`, `GuvenlikTaramasiTests` |
 
 > UAT belgesi: otomatik pakette **1145** test, 0 başarısız (belge tarihindeki durum). Güncel sayı için `dotnet test` çalıştırın.
@@ -45,11 +45,11 @@ Tek komut paket: `ServiceDesk/qa-kontrol.bat` | `./qa-kontrol.sh`
 
 | Kaynak | Sonuç |
 |---|---|
-| `docs/uat-kabul-testi.md` | **96 / 96 geçti** (19’u düzeltme sonrası) |
+| `docs/test/uat-kabul-testi.md` | **96 / 96 geçti** (19’u düzeltme sonrası) |
 | `docs/qa/README.md` | QA haftası görevleri teslim; bulgular kapatıldı |
 | `docs/qa/smoke-testleri.md` | Giriş, kuyruk, onay, eskalasyon, katalog, bildirim smoke’ları |
-| `docs/yonetim-gozden-gecirme-demo.md` | md. 9.3 demo senaryosu |
-| `docs/e2e-sunum-checklist.md` | Sunum E2E kontrol listesi |
+| `docs/sunum/yonetim-gozden-gecirme-demo.md` | md. 9.3 demo senaryosu |
+| `docs/sunum/e2e-sunum-checklist.md` | Sunum E2E kontrol listesi |
 
 ## 5. Bilinen kısıtlar (kabul ile)
 

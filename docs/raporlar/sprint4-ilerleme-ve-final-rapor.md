@@ -24,21 +24,21 @@
 - S3: NC, anket, KB, chatbot RAG, yönetim gözden geçirme  
 - S4: operasyon UI, uyumluluk, QA/UAT, dokümantasyon
 
-Ayrıntı: `docs/surum-notlari-sprint1-4.md`
+Ayrıntı: `docs/raporlar/surum-notlari-sprint1-4.md`
 
 ## 3. Mimari özet
 
-MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesaj kuyruğu); isteğe bağlı SMTP ve LLM. Tasarım: `docs/ieee-1016-tasarim.md`.
+MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesaj kuyruğu); isteğe bağlı SMTP ve LLM. Tasarım: `docs/standartlar/ieee-1016-tasarim.md`.
 
 ## 4. Kalite metrikleri
 
 | Metrik | Değer / referans |
 |---|---|
-| UAT | 96/96 geçti — `docs/uat-kabul-testi.md` |
+| UAT | 96/96 geçti — `docs/test/uat-kabul-testi.md` |
 | Otomatik test | `ServiceDesk.Tests` (UAT belgesinde 1145) |
 | QA paketi | `qa-kontrol.*` + `docs/qa/` |
-| Performans | 1000 talep ölçümü — `docs/performans-raporu.md` |
-| V&V | `docs/ieee-1012-vv-raporu.md` — kabul |
+| Performans | 1000 talep ölçümü — `docs/raporlar/performans-raporu.md` |
+| V&V | `docs/standartlar/ieee-1012-vv-raporu.md` — kabul |
 
 ## 5. ISO 9001 eşlemesi (özet)
 
@@ -53,7 +53,7 @@ MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesa
 
 ## 6. Efor
 
-Takım eforu Google Sheets Task Manager’da izlenir (kök README bağlantısı). Sunum slaytlarında özetlenir: `docs/sunum-slaytlari.md`.
+Takım eforu Google Sheets Task Manager’da izlenir (kök README bağlantısı). Sunum slaytlarında özetlenir: `docs/sunum/sunum-slaytlari.md`.
 
 ## 7. Kısıtlar ve sonraki iş (kapsam dışı bırakılanlar)
 

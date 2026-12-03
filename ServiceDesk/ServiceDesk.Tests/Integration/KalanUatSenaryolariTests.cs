@@ -11,7 +11,7 @@ namespace ServiceDesk.Tests.Integration;
 
 // UAT TABLOSUNDA AÇIK KALAN SENARYOLAR
 //
-// docs/uat-kabul-testi.md haftanın tek teslim belgesi; "Yapılmadı" satırı
+// docs/test/uat-kabul-testi.md haftanın tek teslim belgesi; "Yapılmadı" satırı
 // bırakmamak için kalan senaryolar burada otomatikleştirildi:
 //   G-03 OTP deneme sınırı · G-04 tekrar gönderme bekleme süresi
 //   G-05 kod ömrü · G-07 şifre sıfırlama · G-08 bağlantının tek kullanımı

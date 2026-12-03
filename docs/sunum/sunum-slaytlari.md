@@ -1,6 +1,6 @@
 # Sunum slayt taslağı — ServiceDesk (SDS-07)
 
-Kısa metinler; slayt başına bir fikir. Demo akışı: `docs/sunum-senaryosu.md`.
+Kısa metinler; slayt başına bir fikir. Demo akışı: `docs/sunum/sunum-senaryosu.md`.
 
 ---
 

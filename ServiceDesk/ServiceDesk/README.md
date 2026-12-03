@@ -129,7 +129,7 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 - **Soft-delete:** Talep silinmez; arşivlenir. Normal listelerde görünmez; `/Tickets/Archived` ve detayda salt okunur açılır.
 - **Sayfalama:** Talepler, kullanıcılar, bilgi bankası, anketler — sayfa başına 20 (`Paging` / `_Pager`).
 - **Dosya yükleme:** Uzantı + içerik imzası (`UploadPolicy`); görseller güvenli başlıklarla sunulur.
-- **Uploads saklama:** Kaldırılan ek soft-delete edilir; `Uploads:Retention` süresi dolunca `AttachmentRetentionService` kalıcı siler. Sahipsiz tarama: `OrphanScan` (varsayılan yalnızca rapor). Ayrıntı: [`docs/uploads-saklama-politikasi.md`](../../docs/uploads-saklama-politikasi.md).
+- **Uploads saklama:** Kaldırılan ek soft-delete edilir; `Uploads:Retention` süresi dolunca `AttachmentRetentionService` kalıcı siler. Sahipsiz tarama: `OrphanScan` (varsayılan yalnızca rapor). Ayrıntı: [`docs/kilavuzlar/uploads-saklama-politikasi.md`](../../docs/kilavuzlar/uploads-saklama-politikasi.md).
 - **SLA yönetimi:** Admin ekranları `/SlaPolicies` (politika sürümleri) ve `/SlaCalendars` (mesai / tatil).
 - **Eşzamanlı düzenleme:** `Ticket.RowVersion` + `TicketConcurrency`.
 - **Katalog:** Kategori / birim / ekip adları benzersiz; ekip lideri yalnızca aktif Agent/Admin.

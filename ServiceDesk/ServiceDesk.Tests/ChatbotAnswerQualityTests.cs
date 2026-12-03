@@ -19,7 +19,7 @@ namespace ServiceDesk.Tests;
 //   YP  yanlış pozitif : ilgisiz bir makale cevap olarak geldi
 //   YN  yanlış negatif : karşılığı olan makale vardı ama eşik geçilemedi
 //
-// Ölçülen sonuçlar ve yorumları: docs/chatbot-cevap-kalitesi.md
+// Ölçülen sonuçlar ve yorumları: docs/raporlar/chatbot-cevap-kalitesi.md
 // Eşik ya da skor kuralı değişirse bu test hangi sorunun sonucunun
 // değiştiğini gösterir; kayıt ve beklentiler birlikte güncellenmelidir.
 //
@@ -146,7 +146,7 @@ public class ChatbotAnswerQualityTests
     [Fact]
     public void Ozet_kayitla_uyumlu()
     {
-        // docs/chatbot-cevap-kalitesi.md'deki tablo
+        // docs/raporlar/chatbot-cevap-kalitesi.md'deki tablo
         var sayilar = Ornekler.GroupBy(o => o.Olculen).ToDictionary(g => g.Key, g => g.Count());
 
         Assert.Equal(7, sayilar[Sonuc.DP]);

@@ -97,4 +97,4 @@ erDiagram
 
 ## 6. Dağıtım görünümü
 
-Development: LocalDB (Windows) veya Docker SQL Server (macOS/Linux). Production: `appsettings.Production.json`, DevLogin/seed kapalı, HTTPS/HSTS — `docs/canliya-cikis-kontrol-listesi.md`.
+Development: LocalDB (Windows) veya Docker SQL Server (macOS/Linux). Production: `appsettings.Production.json`, DevLogin/seed kapalı, HTTPS/HSTS — `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`.

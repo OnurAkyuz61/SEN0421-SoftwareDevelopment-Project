@@ -8,7 +8,7 @@ namespace ServiceDesk.Services;
 // başlarken net bir hata vermesi daha güvenli. Diğer maddeler uyarı olarak
 // günlüğe yazılır.
 //
-// Kontrol listesinin tamamı: docs/canliya-cikis-kontrol-listesi.md
+// Kontrol listesinin tamamı: docs/kilavuzlar/canliya-cikis-kontrol-listesi.md
 //
 // Saf sınıf: yapılandırma sözlüğü alır, bulgu listesi döner (birim testi).
 public static class ProductionReadiness

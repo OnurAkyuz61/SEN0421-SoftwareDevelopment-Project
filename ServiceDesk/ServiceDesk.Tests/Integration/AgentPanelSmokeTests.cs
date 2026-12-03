@@ -10,7 +10,7 @@ namespace ServiceDesk.Tests.Integration;
 // ekranından (/Tickets) gerçek form gönderimiyle koşulur. Dahili notun
 // sızmaması kritik kontrol olduğu için ayrı dosyada: InternalNoteLeakTests.
 //
-// UAT tablosu: docs/uat-kabul-testi.md C bölümü (D-01…D-06).
+// UAT tablosu: docs/test/uat-kabul-testi.md C bölümü (D-01…D-06).
 public class AgentPanelSmokeTests : IClassFixture<ServiceDeskFactory>
 {
     private readonly ServiceDeskFactory _f;

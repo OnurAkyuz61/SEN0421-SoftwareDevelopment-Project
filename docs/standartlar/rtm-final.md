@@ -1,6 +1,6 @@
 # Gereksinim izlenebilirlik matrisi (RTM) — final
 
-Yüksek düzey: işlevsel (FR) / işlevsel olmayan (NFR) ↔ kod ↔ test. Detaylı UAT satırları: `docs/uat-kabul-testi.md`.
+Yüksek düzey: işlevsel (FR) / işlevsel olmayan (NFR) ↔ kod ↔ test. Detaylı UAT satırları: `docs/test/uat-kabul-testi.md`.
 
 | ID | Gereksinim | Kod (özet) | Test / kanıt |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Yüksek düzey: işlevsel (FR) / işlevsel olmayan (NFR) ↔ kod ↔ test. Detay
 | **FR-SEC-04** | Denetim kaydı | `Audit` controller + `AuditService` | `CriticalAuditTests`, `AdminCriticalAuditTests` |
 | **FR-BOT-01** | Chatbot RAG + cevapsız sorular | `ChatbotController`, `Services/Chatbot/` | `ChatbotTests`, `ChatbotFlowTests` |
 | **FR-UPL-01** | Upload doğrulama + Retention/Orphan | `UploadPolicy`, `AttachmentRetentionService` | `UploadPolicyTests`, `AttachmentSmokeTests` E06/E07 |
-| **NFR-PERF-01** | Liste performansı / indeksler | EF indeksleri, sayfalama | `ListPerformanceTests`, `docs/performans-raporu.md` |
+| **NFR-PERF-01** | Liste performansı / indeksler | EF indeksleri, sayfalama | `ListPerformanceTests`, `docs/raporlar/performans-raporu.md` |
 | **NFR-REL-01** | `/health`, Production readiness | `HealthEndpoint`, `ProductionReadiness` | `HealthUcuTests`, `CanliOrtamTests` |
 | **NFR-OPS-01** | Cross-platform kurulum | `kurulum.*`, Docker compose | README doğrulama tablosu |
 | **NFR-QA-01** | Otomatik regresyon paketi | `ServiceDesk.Tests` | `qa-kontrol.*`, UAT 96/96 |

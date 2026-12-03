@@ -60,4 +60,4 @@ cd ServiceDesk && ./qa-kontrol.sh    # veya qa-kontrol.bat
 dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 ```
 
-UAT: `docs/uat-kabul-testi.md` · QA: `docs/qa/README.md`
+UAT: `docs/test/uat-kabul-testi.md` · QA: `docs/qa/README.md`

@@ -11,7 +11,7 @@ namespace ServiceDesk.Tests.Integration;
 // (zorunlu alan, varsayılan öncelik, ek dosya), yorum, yeniden açma, iptal
 // isteği, memnuniyet anketi ve kendi talebi dışına erişememe.
 //
-// Her senaryo UAT tablosundaki bir satıra karşılık gelir (docs/uat-kabul-testi.md
+// Her senaryo UAT tablosundaki bir satıra karşılık gelir (docs/test/uat-kabul-testi.md
 // B bölümü, P-01…P-14); test adlarında satır numarası yazılı.
 public class PortalSmokeTests : IClassFixture<ServiceDeskFactory>
 {

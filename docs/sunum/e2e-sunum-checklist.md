@@ -68,4 +68,4 @@ dotnet run
 ## Sunum sonrası
 
 - [ ] Demo hesaplarla çıkış yapıldı
-- [ ] Canlı ortamda DevLogin kapalı olduğu hatırlatıldı (bkz. `docs/canliya-cikis-kontrol-listesi.md`)
+- [ ] Canlı ortamda DevLogin kapalı olduğu hatırlatıldı (bkz. `docs/kilavuzlar/canliya-cikis-kontrol-listesi.md`)
