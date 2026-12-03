@@ -12,7 +12,22 @@ Ardından:
 dotnet run
 ```
 
-> `kurulum.sh` aynı adımları yapar (restore → `dotnet-ef` 8.0.10 → bekleyen model değişikliği kontrolü → `database update`). LocalDB Windows'a özgü olduğu için macOS / Linux'ta bağlantı dizesi değiştirilmelidir: Docker içinde SQL Server ya da SQLite. İki seçeneğin adımları `kurulum.sh` dosyasının başındaki açıklamada yazılı.
+> `kurulum.sh` aynı adımları yapar (restore → `dotnet-ef` 8.0.10 → bekleyen model değişikliği kontrolü → `database update`). LocalDB Windows'a özgü olduğu için macOS / Linux'ta bağlantı dizesi değiştirilmelidir: Docker içinde SQL Server ya da SQLite. İki seçeneğin adımları `kurulum.sh` dosyasının başındaki açıklamada yazılı. Kök README’deki Docker SQL Server bölümü adım adım yolu verir.
+
+## Kurulum doğrulama (Windows + macOS)
+
+Kurulumdan sonra uygulamanın ayakta ve veritabanına bağlı olduğunu doğrulayın:
+
+| Adım | Windows | macOS / Linux |
+|---|---|---|
+| 1. Kurulum | `kurulum.bat` | `chmod +x kurulum.sh && ./kurulum.sh` |
+| 2. DB (gerekirse) | LocalDB varsayılan | `docker compose -f ../../docker-compose.sqlserver.yml up -d` + `ConnectionStrings__DefaultConnection` (kök README) |
+| 3. Çalıştır | `dotnet run` | `dotnet run` |
+| 4. Sağlık | Tarayıcı: `http://localhost:5220/health` | Aynı adres |
+| 5. Beklenen JSON | `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0` | Aynı |
+| 6. Giriş | Demo hesaplarla `/Account/Login` (Development) | Aynı |
+
+`Unhealthy` / `Degraded` anlamları kök `README.md` → *Kurulum doğrulama: `/health`* tablosunda.
 
 ## Kurulum (elle)
 ```
@@ -70,11 +85,13 @@ Entegrasyon testleri (`ServiceDesk.Tests/Integration`) uygulamayı `WebApplicati
 | Şifre sıfırlama | `/Account/ForgotPassword` | Herkes |
 | Kullanıcı Portalı | `/Portal` | Son kullanıcı: talep açar, dosya / ekran görüntüsü yükler, takip eder, anket doldurur |
 | Bilgi Bankası | `/Knowledge` | Herkes (yazma: Destek/Yönetici) |
-| Yönetim Paneli | `/Dashboard` | Yönetici / Destek: KPI, onaylar, atama, SLA, anketler, kullanıcılar |
-| Talepler | `/Tickets` | Destek / Yönetici (filtre + sayfalama) |
+| Yönetim Paneli | `/Dashboard` | Yönetici / Destek: KPI, onaylar, atama, anketler |
+| Talepler | `/Tickets` | Destek / Yönetici (filtre + sayfalama + toplu atama) |
 | Arşiv | `/Tickets/Archived` | Destek / Yönetici (soft-delete edilmiş talepler) |
+| SLA politikaları | `/SlaPolicies` | Yalnızca Yönetici |
+| Mesai takvimleri | `/SlaCalendars` | Yalnızca Yönetici |
 | Profil | `/Profile` | Oturum açmış herkes |
-| Destek Asistanı (chatbot) | sağ alttaki düğme · `/Chatbot/Ask` | Oturum açmış herkes |
+| Destek Asistanı (chatbot) | sağ alttaki düğme · `ChatbotController` (`/Chatbot/Ask`) | Oturum açmış herkes |
 | Cevapsız sorular | `/Chatbot/Unanswered` | Destek / Yönetici |
 
 ## Auth ve roller
@@ -112,9 +129,11 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 - **Soft-delete:** Talep silinmez; arşivlenir. Normal listelerde görünmez; `/Tickets/Archived` ve detayda salt okunur açılır.
 - **Sayfalama:** Talepler, kullanıcılar, bilgi bankası, anketler — sayfa başına 20 (`Paging` / `_Pager`).
 - **Dosya yükleme:** Uzantı + içerik imzası (`UploadPolicy`); görseller güvenli başlıklarla sunulur.
+- **Uploads saklama:** Kaldırılan ek soft-delete edilir; `Uploads:Retention` süresi dolunca `AttachmentRetentionService` kalıcı siler. Sahipsiz tarama: `OrphanScan` (varsayılan yalnızca rapor). Ayrıntı: [`docs/uploads-saklama-politikasi.md`](../../docs/uploads-saklama-politikasi.md).
+- **SLA yönetimi:** Admin ekranları `/SlaPolicies` (politika sürümleri) ve `/SlaCalendars` (mesai / tatil).
 - **Eşzamanlı düzenleme:** `Ticket.RowVersion` + `TicketConcurrency`.
 - **Katalog:** Kategori / birim / ekip adları benzersiz; ekip lideri yalnızca aktif Agent/Admin.
-- **Chatbot:** bilgi bankası destekli yapay zekâ cevabı (RAG), hata / zaman aşımında anahtar kelime aramasına geri düşer. Ayrıntılar ve ayarlar: kök `README.md` → *Yapay zekâ destek asistanı*.
+- **Chatbot:** `ChatbotController` + `Services/Chatbot/` — bilgi bankası destekli RAG cevabı; hata / zaman aşımında anahtar kelime aramasına geri düşer. Üretim LLM için API anahtarı gerekir (`Chatbot:ApiKey`). Ayrıntılar: kök `README.md` → *Yapay zekâ destek asistanı*.
 
 ## Klasör yapısı
 | Dosya / klasör | İçerik |
