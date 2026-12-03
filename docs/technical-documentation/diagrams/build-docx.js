@@ -52,10 +52,6 @@ function table(headers, rows, widths, caption) {
   const total = widths.reduce((a, b) => a + b, 0);
   const border = { style: BorderStyle.SINGLE, size: 4, color: RULE };
   const out = [];
-  if (caption) {
-    tabNo++;
-    out.push(new Paragraph({ style: "Caption", keepNext: true, children: [new TextRun({ text: `Table ${tabNo}. `, bold: true }), new TextRun(caption)] }));
-  }
   out.push(new Table({
     width: { size: total, type: WidthType.DXA },
     columnWidths: widths,
@@ -65,7 +61,11 @@ function table(headers, rows, widths, caption) {
       ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((c, i) => cell(c, widths[i], { shade: ri % 2 ? ALT_BG : undefined })) })),
     ],
   }));
-  out.push(new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
+  if (caption) {
+    tabNo++;
+    out.push(new Paragraph({ style: "Caption", alignment: AlignmentType.CENTER, spacing: { before: 100, after: 240 },
+      children: [new TextRun({ text: `Table ${tabNo}. `, bold: true }), ...runs(caption)] }));
+  } else out.push(new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
   return out;
 }
 function figure(file, caption, { maxW = 6.3, maxH = 8.2 } = {}) {
@@ -98,18 +98,18 @@ const cover = [
   new Paragraph({ alignment: AlignmentType.CENTER, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: TEAL, space: 14 } }, spacing: { after: 600 }, children: [new TextRun({ text: "Source Code Technical Documentation", italics: true, size: 30, color: MUTED })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [new TextRun({ text: "Project Team", bold: true, size: 26 })] }),
 ];
-const teamW = [2400, 4400];
+const teamW = [1900, 3300, 1800];
 const team = [
-  ["2100005226", "Emirhan Mollahüseyinoğlu"],
-  ["2200005590", "Onur Akyüz (Team Lead)"],
-  ["2300006496", "Rana Neslihan Kurt"],
-  ["2300007578", "Zeynep Avcı"],
+  ["2200005590", "Onur Akyüz", "Team Lead"],
+  ["2100005226", "Emirhan Mollahüseyinoğlu", "Team Member"],
+  ["2300006496", "Rana Neslihan Kurt", "Team Member"],
+  ["2300007578", "Zeynep Avcı", "Team Member"],
 ];
 cover.push(new Table({
-  width: { size: 6800, type: WidthType.DXA }, columnWidths: teamW, alignment: AlignmentType.CENTER,
+  width: { size: 7000, type: WidthType.DXA }, columnWidths: teamW, alignment: AlignmentType.CENTER,
   borders: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE }, bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE }, left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: RULE }, insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" } },
-  rows: [new TableRow({ children: [cell("Student ID", teamW[0], { head: true }), cell("Name", teamW[1], { head: true })] }),
-    ...team.map((r) => new TableRow({ children: [cell(r[0], teamW[0]), cell(r[1], teamW[1])] }))],
+  rows: [new TableRow({ children: [cell("Student ID", teamW[0], { head: true }), cell("Name", teamW[1], { head: true }), cell("Role", teamW[2], { head: true })] }),
+    ...team.map((r) => new TableRow({ children: [cell(r[0], teamW[0], { bold: r[2] === "Team Lead" }), cell(r[1], teamW[1], { bold: r[2] === "Team Lead" }), cell(r[2], teamW[2], { bold: r[2] === "Team Lead" })] }))],
 }));
 cover.push(
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 700, after: 40 }, children: [new TextRun({ text: "Document version 1.0 · December 2026", size: 24 })] }),
