@@ -1,114 +1,116 @@
-# Yönetim gözden geçirme — demo senaryosu (SDS-265)
+# Management review — demo scenario (SDS-265)
 
-ISO 9001 md. 9.3 "yönetimin gözden geçirmesi" paketinin sunumda nasıl gösterileceği, hangi sayının nereden geldiği ve ekran ile CSV çıktısının nasıl eşleştiği.
+How to show the ISO 9001 cl. 9.3 "management review" package in the presentation, where each number comes from, and how the screen and the CSV output match.
 
-**Ekran:** `/Reports/ManagementReview` · **CSV:** `/Reports/ManagementReviewCsv`
-**Yetki:** yalnızca Destek / Yönetici. Son kullanıcı her iki adrese de erişemez (test: `ReportCsvTests.Rapor_csv_uclari_son_kullaniciya_kapali`).
+**Screen:** `/Reports/ManagementReview` · **CSV:** `/Reports/ManagementReviewCsv`
+**Authorization:** Agent / Administrator only. End users cannot access either address (test: `ReportCsvTests.Rapor_csv_uclari_son_kullaniciya_kapali`).
 
 ---
 
-## Demo öncesi hazırlık
+## Preparation before the demo
 
 ```bash
 cd ServiceDesk/ServiceDesk
-demo-sifirla.bat            # Windows   (macOS/Linux: ./demo-sifirla.sh)
+reset-demo.bat            # Windows   (macOS/Linux: ./reset-demo.sh)
 dotnet run
 ```
 
-Paket salt okunur: hiçbir kayıt üretmez, şema değiştirmez. Aynı dönemi istediğin kadar açabilirsin.
+The package is read-only: it creates no records and does not change the schema. You can open the same period as many times as you like.
 
-> Rapor dolu görünsün istiyorsan sıfırlamayı daha çok taleple yap: `demo-sifirla.bat 300`. Örnek veri SLA ihlali, düşük puanlı anket, uygunsuzluk ve eskalasyon da üretir.
+> If you want the report to look full, reset with more requests: `reset-demo.bat 300`. The sample data also produces SLA breaches, low-rated surveys, nonconformities and escalations.
 
-## Adım adım senaryo
+## Step-by-step scenario
 
-| # | Adım | Ne söylenir |
+| # | Step | What to say |
 |---|---|---|
-| 1 | `admin@servicedesk.local` / `admin123` ile gir, OTP kanalı **SMS** seç, kodu giriş ekranındaki demo kutusundan al | Yönetici rolü gerekiyor; paket yönetimin gözden geçirme girdisi |
-| 2 | Sol menü → **Raporlar → Yönetim gözden geçirme** | Dağınık ekranlardaki md. 9.3 girdileri tek dönemsel sayfada |
-| 3 | Dönemi boş bırak, **Uygula** | Varsayılan dönem: içinde bulunulan ay ile birlikte **son 3 ay** (çeyrek). Gözden geçirme günlük bir ekran değil |
-| 4 | Üstteki **1 · Göstergeler** bölümünü göster | Her göstergenin yanında **önceki eşit uzunlukta dönem** ve değişim oku var. Yön göstergeye göre: SLA uyumunun artması iyi, ortalama çözüm süresinin artması kötü |
-| 5 | **2 · Uygunsuzluk ve düzeltici faaliyetler** | Kaynak bazlı kırılım (SLA ihlali / düşük memnuniyet / manuel) + termin uyumu + **etkinlik doğrulama oranı** (md. 10.2.1 d) |
-| 6 | **3 · Anket sonuçları ve CSAT eğilimi** | Ortalamanın yanında ölçümün kendi kalitesi: kaç yanıt geldi, yanıt oranı, eşik altı yanıt. İki yanıttan gelen 4,8 dönemi temsil etmez |
-| 7 | **4 · Bilgi bankası ve cevaplanamayan sorular** | Sürekli iyileştirme girdisi (md. 10.3): hiç kullanılmayan / eskimiş / olumsuz oy almış makaleler ve chatbot'un cevaplayamadığı sorular |
-| 8 | **5 · Depolama ve saklama** | Kaynakların yeterliliği (md. 9.3.2 d): dosya hacmi, saklama süresi dolanlar, taramadan geçmeyenler |
-| 9 | **6 · Eskalasyon** ve **Değişiklik onayları** | Süreç performansı: eskalasyon seviyeleri, onay oranı, ortalama karar süresi |
-| 10 | **CSV indir** düğmesine bas | Ekrandaki dönem CSV'ye aynen taşınır (bağlantı `From`/`To` parametrelerini taşıyor). Dosya Türkçe Excel'de çift tıkla açılır |
-| 11 | **Yazdır** düğmesine bas | Menü, üst bar ve süzgeç formu kâğıda çıkmaz; bölümler sayfa ortasından bölünmez |
+| 1 | Sign in with `admin@servicedesk.local` / `admin123`, choose the **SMS** OTP channel, take the code from the demo box on the sign-in screen | The administrator role is required; the package is the input to the management review |
+| 2 | Left menu → **Reports → Management review** | The cl. 9.3 inputs from scattered screens on a single periodic page |
+| 3 | Leave the period empty, **Apply** | Default period: the **last 3 months** including the current month (a quarter). The review is not a daily screen |
+| 4 | Show the **1 · Indicators** section at the top | Next to each indicator there is the **previous period of equal length** and a change arrow. The direction depends on the indicator: an increase in SLA compliance is good, an increase in mean resolution time is bad |
+| 5 | **2 · Nonconformities and corrective actions** | Breakdown by source (SLA breach / low satisfaction / manual) + on-time rate + **effectiveness verification rate** (cl. 10.2.1 d) |
+| 6 | **3 · Survey results and CSAT trend** | Next to the average, the quality of the measurement itself: how many responses came in, response rate, below-threshold responses. A 4.8 from two responses does not represent the period |
+| 7 | **4 · Knowledge base and unanswered questions** | Continual improvement input (cl. 10.3): articles never used / outdated / with negative votes, and the questions the chatbot couldn't answer |
+| 8 | **5 · Storage and retention** | Adequacy of resources (cl. 9.3.2 d): file volume, files past retention, files that did not pass the scan |
+| 9 | **6 · Escalation** and **Change approvals** | Process performance: escalation levels, approval rate, mean decision time |
+| 10 | Press **Download CSV** | The period on screen is carried to the CSV as is (the link carries the `From`/`To` parameters). The file opens with a double click in Turkish Excel |
+| 11 | Press **Print** | The menu, top bar and filter form are not printed; sections are not split in the middle of a page |
 
-## Dönem mantığı
+> The screen can be shown in English with the **TR / EN** button; the CSV content stays in Turkish because it is meant for Turkish Excel.
 
-| Kavram | Kural |
+## Period logic
+
+| Concept | Rule |
 |---|---|
-| Dönem | `From` – `To`, **bitiş günü dönemin içinde** (30 Kasım seçilirse o gün de sayılır) |
-| Varsayılan | İçinde bulunulan ayın 1'i eksi 2 ay → bugün |
-| Önceki dönem | Aynı uzunlukta, bitişi bu dönemin başlangıcının bir gün öncesi |
-| Ters aralık | `From > To` verilirse sessizce boş rapor üretmez, aralığı çevirir |
+| Period | `From` – `To`, **the end day is inside the period** (if 30 November is selected, that day counts too) |
+| Default | The 1st of the current month minus 2 months → today |
+| Previous period | Same length, ending the day before this period's start |
+| Reversed range | If `From > To` is given, it does not silently produce an empty report; it swaps the range |
 
 ---
 
-## Ekran ↔ CSV eşleşmesi
+## Screen ↔ CSV mapping
 
-CSV uzun biçimde: `Bölüm;Gösterge;Değer;Önceki Dönem;Değişim`. Ekran ve CSV **aynı kaynaktan** beslenir — ikisi de `ManagementReviewService.BuildAsync(dönem)` çağırır, CSV satırları `ManagementReviewPolicy.CsvRows` ile aynı rapor nesnesinden üretilir. Bu yüzden ikisi birbirinden ayrı düşemez.
+The CSV is in long format: `Bölüm;Gösterge;Değer;Önceki Dönem;Değişim` (Section;Indicator;Value;Previous Period;Change). The screen and the CSV are fed **from the same source** — both call `ManagementReviewService.BuildAsync(period)`, and the CSV rows are produced from the same report object by `ManagementReviewPolicy.CsvRows`. So the two cannot drift apart.
 
-| Ekran bölümü | Ekrandaki gösterge | CSV `Bölüm` | CSV `Gösterge` | Değer nereden geliyor |
+| Screen section | Indicator on screen | CSV `Bölüm` | CSV `Gösterge` | Where the value comes from |
 |---|---|---|---|---|
-| (başlık) | Seçili dönem | `Dönem` | Gözden geçirme dönemi / Gün sayısı / KPI snapshot günü / Rapor zamanı | `ManagementReviewPeriod` |
-| 1 · Göstergeler | Toplam talep, Çözülen | `KPI` | Toplam talep, Çözülen talep | `KpiSnapshot` (günlük snapshot'ların dönem toplamı) |
-| 1 · Göstergeler | SLA uyumu %, SLA ihlali | `KPI` | SLA uyumu (%), SLA ihlali | `KpiService`: `100 × (toplam − ihlal) / toplam` |
-| 1 · Göstergeler | İlk yanıt SLA uyumu % | `KPI` | İlk yanıt SLA uyumu (%) | Yalnızca ilk yanıt hedefi olan talepler sayılır |
-| 1 · Göstergeler | Ortalama çözüm / ilk yanıt (saat) | `KPI` | Ortalama çözüm (saat), Ortalama ilk yanıt (saat) | `ResolvedAt − CreatedAt` ortalaması |
-| 1 · Göstergeler | Yeniden açılma | `KPI` | Yeniden açılma | `Ticket.ReopenCount` toplamı |
-| 1 · Göstergeler | CSAT, anket yanıtı, yanıt oranı, düşük puanlı | `KPI` | Memnuniyet (CSAT), Anket yanıtı, Anket yanıt oranı (%), Düşük puanlı yanıt | `SurveyAnswer.Score` ortalaması; düşük puanlı = yanıt ortalaması `Quality:LowSatisfactionThreshold` altında |
-| 2 · Uygunsuzluk | Kaynak satırları + TOPLAM | `Uygunsuzluk` | `<kaynak> · toplam / açık / işlemde / kapalı` | `Nonconformity` kayıtları, `DetectedAt` döneme göre |
-| 2 · Uygunsuzluk | Ortalama kapanış, termin uyumu | `Uygunsuzluk` | `<kaynak> · ortalama kapanış (gün)`, `· termin uyumu (%)`, `· termini geçen açık` | `ClosedAt − DetectedAt`; termin uyumu = `ClosedAt ≤ DueAt` oranı |
-| 2 · Uygunsuzluk | Etkinlik doğrulama % | `Uygunsuzluk` | `<kaynak> · etkinlik doğrulama (%)` | Kapalı kayıtlardan `EffectivenessVerified = true` oranı (md. 10.2.1 d) |
-| 3 · Anket | Yanıt sayısı, ortalama, eşik altı, yanıt oranı, yorum | `Anket` | Yanıt sayısı, Ortalama puan, Eşik altı yanıt, Yanıt oranı (%), Yorum yazan | `SurveyResponse` + `SurveyAnswer` |
-| 3 · Anket | Soru bazlı ortalama (zayıf boyut) | `Anket` | `Soru · <soru metni>` | Soru bazında ortalama; `Değişim` kolonunda cevap sayısı |
-| 3 · Anket | CSAT eğilimi (aylık) | `Anket eğilimi` | `<ay>` | Yanıt ortalamalarının ay bazında ortalaması |
-| 4 · Bilgi bankası | Yayında / taslak / onay bekleyen | `Bilgi bankası` | Yayında makale, Taslak / onay bekleyen / reddedilen | `KnowledgeArticle.Status` |
-| 4 · Bilgi bankası | Makaleyle çözülen talep | `Bilgi bankası` | Makaleyle çözülen talep | `Ticket.ResolvedByArticleId` |
-| 4 · Bilgi bankası | Hiç kullanılmamış / eskimiş / olumsuz | `Bilgi bankası` | Hiç kullanılmamış, Kullanımı eskimiş, Olumsuz geri bildirimli | `KnowledgeUsagePolicy` eşikleri |
-| 4 · Bilgi bankası | En çok kullanılan / gözden geçir listeleri | `Bilgi bankası · en çok kullanılan`, `· gözden geçir` | makale başlığı | `UsedCount`, `LastUsedAt`, oylar |
-| 4 · Bilgi bankası | Cevaplanamayan sorular | `Chatbot`, `Chatbot · en çok sorulan` | Cevaplanamayan soru / sorulma sayısı | `ChatbotQuestion` (`IsResolved = false`) |
-| 5 · Depolama | Talep eki / kanıt / toplam (dosya, bayt) | `Depolama` | Talep eki, Uygunsuzluk kanıtı, Toplam, Dönemde yüklenen | `Attachment` + `NonconformityAttachment` |
-| 5 · Depolama | Temizlik bekleyen, süresi dolmuş | `Depolama` | Kaldırılmış temizlik bekleyen, Saklama süresi dolmuş | Soft-delete + `Uploads:Retention:Days` |
-| 5 · Depolama | Şüpheli / taranamamış | `Depolama` | Şüpheli / taranamamış / taranmamış | `Attachment.ScanStatus` |
-| 5 · Depolama | Saklama politikası özeti | `Saklama politikası` | Temizlik açık, Saklama süresi (gün), Sahipsiz dosya taraması | `appsettings.json → Uploads` |
-| 6 · Eskalasyon | Toplam, manuel/otomatik, etkilenen talep, yedek, ortalama gecikme | `Eskalasyon` | aynı adlar | `EscalationRecord`, `OccurredAt` döneme göre |
-| 6 · Eskalasyon | Seviye kırılımı | `Eskalasyon` | `Seviye <n>` | `EscalationRecord.Level` |
-| 6 · Değişiklik onayları | Değişiklik talebi, bekleyen, onaylanan/reddedilen, onay oranı | `Onay` | aynı adlar | Dönemde **açılan** değişiklik talepleri |
-| 6 · Değişiklik onayları | Verilen karar, vekaleten, yeniden gönderilen, ortalama karar süresi | `Onay` | aynı adlar | `ChangeApproval.DecidedAt` döneme göre |
+| (header) | Selected period | `Dönem` | Review period / Number of days / KPI snapshot day / Report time | `ManagementReviewPeriod` |
+| 1 · Indicators | Total requests, Resolved | `KPI` | Total requests, Resolved requests | `KpiSnapshot` (period total of daily snapshots) |
+| 1 · Indicators | SLA compliance %, SLA breaches | `KPI` | SLA compliance (%), SLA breaches | `KpiService`: `100 × (total − breaches) / total` |
+| 1 · Indicators | First response SLA compliance % | `KPI` | First response SLA compliance (%) | Only requests with a first response target are counted |
+| 1 · Indicators | Mean resolution / first response (hours) | `KPI` | Mean resolution (hours), Mean first response (hours) | Average of `ResolvedAt − CreatedAt` |
+| 1 · Indicators | Reopened | `KPI` | Reopened | Sum of `Ticket.ReopenCount` |
+| 1 · Indicators | CSAT, survey responses, response rate, low-rated | `KPI` | Satisfaction (CSAT), Survey responses, Survey response rate (%), Low-rated responses | Average of `SurveyAnswer.Score`; low-rated = response average below `Quality:LowSatisfactionThreshold` |
+| 2 · Nonconformity | Source rows + TOTAL | `Uygunsuzluk` | `<source> · total / open / in progress / closed` | `Nonconformity` records, by `DetectedAt` within the period |
+| 2 · Nonconformity | Average closing, on-time rate | `Uygunsuzluk` | `<source> · average closing (days)`, `· on-time rate (%)`, `· overdue open` | `ClosedAt − DetectedAt`; on-time rate = share of `ClosedAt ≤ DueAt` |
+| 2 · Nonconformity | Effectiveness verification % | `Uygunsuzluk` | `<source> · effectiveness verification (%)` | Share of closed records with `EffectivenessVerified = true` (cl. 10.2.1 d) |
+| 3 · Survey | Responses, average, below threshold, response rate, comments | `Anket` | Responses, Average score, Below-threshold responses, Response rate (%), Commented | `SurveyResponse` + `SurveyAnswer` |
+| 3 · Survey | Per-question average (weak dimension) | `Anket` | `Soru · <question text>` | Average per question; answer count in the `Değişim` column |
+| 3 · Survey | CSAT trend (monthly) | `Anket eğilimi` | `<month>` | Monthly average of response averages |
+| 4 · Knowledge base | Published / draft / awaiting approval | `Bilgi bankası` | Published articles, Draft / awaiting approval / rejected | `KnowledgeArticle.Status` |
+| 4 · Knowledge base | Requests resolved with an article | `Bilgi bankası` | Requests resolved with an article | `Ticket.ResolvedByArticleId` |
+| 4 · Knowledge base | Never used / outdated / negative | `Bilgi bankası` | Never used, Outdated usage, With negative feedback | `KnowledgeUsagePolicy` thresholds |
+| 4 · Knowledge base | Most used / to review lists | `Bilgi bankası · en çok kullanılan`, `· gözden geçir` | article title | `UsedCount`, `LastUsedAt`, votes |
+| 4 · Knowledge base | Unanswered questions | `Chatbot`, `Chatbot · en çok sorulan` | Unanswered question / times asked | `ChatbotQuestion` (`IsResolved = false`) |
+| 5 · Storage | Request attachment / evidence / total (files, bytes) | `Depolama` | Request attachment, Nonconformity evidence, Total, Uploaded in the period | `Attachment` + `NonconformityAttachment` |
+| 5 · Storage | Awaiting cleanup, retention expired | `Depolama` | Removed awaiting cleanup, Retention expired | Soft delete + `Uploads:Retention:Days` |
+| 5 · Storage | Suspicious / could not scan | `Depolama` | Suspicious / could not scan / not scanned | `Attachment.ScanStatus` |
+| 5 · Storage | Retention policy summary | `Saklama politikası` | Cleanup on, Retention period (days), Orphan file scan | `appsettings.json → Uploads` |
+| 6 · Escalation | Total, manual/automatic, affected requests, backup, average delay | `Eskalasyon` | same names | `EscalationRecord`, by `OccurredAt` within the period |
+| 6 · Escalation | Level breakdown | `Eskalasyon` | `Seviye <n>` (Level n) | `EscalationRecord.Level` |
+| 6 · Change approvals | Change requests, pending, approved/rejected, approval rate | `Onay` | same names | Change requests **opened** in the period |
+| 6 · Change approvals | Decisions made, as delegate, resubmitted, mean decision time | `Onay` | same names | `ChangeApproval.DecidedAt` within the period |
 
-**Eksik bölüm yok:** ekranın 6 bölümü CSV'nin 14 bölüm etiketiyle tamamen karşılanıyor. Test: `ReportCsvTests.ManagementReviewCsv_bom_ayirici_turkce_karakter_ve_ondalik` zorunlu bölümlerin hepsini arıyor.
+**No missing section:** the 6 sections on screen are fully covered by the 14 section labels in the CSV. Test: `ReportCsvTests.ManagementReviewCsv_bom_ayirici_turkce_karakter_ve_ondalik` looks for all required sections.
 
-### Sunumda söylenecek tek cümle
+### One sentence to say in the presentation
 
-> Ekran ve CSV aynı hesaptan beslenir: ikisi de `ManagementReviewService.BuildAsync(dönem)` çağırır, CSV yalnızca aynı rapor nesnesini uzun biçime çevirir. Bir göstergeyi tek yerde düzeltmek ikisini birlikte düzeltir.
+> The screen and the CSV are fed by the same calculation: both call `ManagementReviewService.BuildAsync(period)`, and the CSV only turns the same report object into long format. Fixing an indicator in one place fixes both.
 
 ---
 
-## CSV biçimi (doğrulanmış)
+## CSV format (verified)
 
-`ReportCsvTests` her maddeyi gerçek HTTP indirmesiyle, bayt düzeyinde kontrol ediyor:
+`ReportCsvTests` checks each item at byte level with a real HTTP download:
 
-| Özellik | Değer | Neden |
+| Property | Value | Why |
 |---|---|---|
-| Kodlama | UTF-8 + **BOM** (`EF BB BF`) | BOM olmadan Excel dosyayı sistem kod sayfasıyla açar, Türkçe karakterler bozulur |
-| Alan ayırıcı | **`;`** | Türkçe yerel ayarda Excel'in liste ayırıcısı; dosya çift tıkla kolonlara bölünür |
-| Ondalık ayırıcı | **`,`** (virgül) | `;` ile ondalık virgül birlikte gelir. Nokta ile yazılsa Excel noktayı binlik ayırıcı sanıp hücreyi **metin** bırakır; toplama ve grafik çalışmaz |
-| Tırnaklama | Hücre `;` `"` CR veya LF içeriyorsa tırnaklanır, içteki tırnak ikizlenir | Makale başlığı / chatbot sorusu kullanıcı verisi; satır kaydırmamalı |
-| Formül koruması | `=` `+` `-` `@` ile başlayan **sayı olmayan** hücrenin başına `'` | CSV formula injection. Negatif sayılar (`-5,2`) sayı sayılır, kesme işareti almaz |
-| Satır sonu | `\r\n` | Excel uyumu |
+| Encoding | UTF-8 + **BOM** (`EF BB BF`) | Without a BOM, Excel opens the file with the system code page and Turkish characters break |
+| Field separator | **`;`** | Excel's list separator in the Turkish locale; the file splits into columns with a double click |
+| Decimal separator | **`,`** (comma) | `;` goes together with the decimal comma. Written with a dot, Excel takes the dot for a thousands separator and leaves the cell as **text**; sums and charts don't work |
+| Quoting | A cell containing `;` `"` CR or LF is quoted, inner quotes are doubled | Article titles / chatbot questions are user data; they must not shift rows |
+| Formula protection | A `'` is prepended to a **non-numeric** cell starting with `=` `+` `-` `@` | CSV formula injection. Negative numbers (`-5,2`) count as numbers and don't get the apostrophe |
+| Line ending | `\r\n` | Excel compatibility |
 
-### Türkçe Excel'de açılış kontrolü (demo sırasında gösterilebilir)
+### Opening check in Turkish Excel (can be shown during the demo)
 
-1. CSV indir → dosyaya **çift tıkla** (içe aktarma sihirbazı gerekmez).
-2. Kolonların `Bölüm / Gösterge / Değer / Önceki Dönem / Değişim` olarak ayrıldığını göster.
-3. `Değer` kolonundaki bir orana tıkla: formül çubuğunda sayı görünür, hücre **sağa yatık** (sayı) hizalanır — metin değil.
-4. Türkçe karakterli bir makale başlığının (ör. "Yazıcı kağıt sıkışması giderme") doğru göründüğünü göster.
+1. Download the CSV → **double-click** the file (no import wizard needed).
+2. Show that the columns are split as `Bölüm / Gösterge / Değer / Önceki Dönem / Değişim`.
+3. Click a rate in the `Değer` column: the formula bar shows a number, and the cell is **right-aligned** (a number) — not text.
+4. Show that an article title with Turkish characters (e.g. "Yazıcı kağıt sıkışması giderme") appears correctly.
 
 ---
 
-## Bilinen kısıt
+## Number format note
 
-**Ekranın sayı biçimi işletim sisteminin diline bağlı.** `Program.cs` içinde kültür sabitlenmemiş, bu yüzden Razor görünümleri sunucunun kültürünü kullanıyor: Türkçe bir makinede ekran da virgüllü gösterir (CSV ile aynı), İngilizce bir makinede ekran noktalı gösterirken CSV virgüllü kalır. CSV tarafı artık **her makinede** Türkçe Excel biçiminde; ekranın da deterministik olması için uygulama kültürünün `tr-TR` olarak sabitlenmesi gerekiyor — bu **SDS-350**'nin (tarih/saat ve biçim taraması) kapsamında.
+The application culture is pinned to `tr-TR` in `Program.cs` (SDS-350), so the screen and the CSV use the same Turkish number format on every machine. In the English interface, numbers on screen are shown with a decimal point (e.g. `36.8%`); the CSV keeps the Turkish format because it is meant for Turkish Excel.
