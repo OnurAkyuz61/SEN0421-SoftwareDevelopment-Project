@@ -101,7 +101,7 @@ const cover = [
 const teamW = [2400, 4400];
 const team = [
   ["2100005226", "Emirhan Mollahüseyinoğlu"],
-  ["2200005590", "Onur Akyüz"],
+  ["2200005590", "Onur Akyüz (Team Lead)"],
   ["2300006496", "Rana Neslihan Kurt"],
   ["2300007578", "Zeynep Avcı"],
 ];
@@ -504,11 +504,11 @@ add(H1("12. Project Management"),
   H2("12.1 Team"),
   ...table(["Student ID", "Name", "Role", "Tasks", "Hours"], [
     ["2100005226", "Emirhan Mollahüseyinoğlu", "Developer", "84", "179"],
-    ["2200005590", "Onur Akyüz", "Developer", "106", "213"],
+    ["2200005590", "Onur Akyüz", "Team Lead, Business Analyst, Developer", "106", "213"],
     ["2300006496", "Rana Neslihan Kurt", "Developer", "91", "174"],
     ["2300007578", "Zeynep Avcı", "Developer", "101", "180"],
     ["", "**Total**", "", "**382**", "**746**"],
-  ], [1600, 3400, 2238, 1200, 1200], "Team members and recorded effort"),
+  ], [1500, 2900, 2838, 1200, 1200], "Team members and recorded effort"),
   note("Every member worked across the stack (code, tests and documentation); the task-level distribution is recorded in the effort tracker."),
   H2("12.2 Sprints and Effort"),
   ...table(["Sprint", "Focus", "Tasks", "Hours"], [
@@ -622,7 +622,7 @@ const doc = new Document({
         first: new Header({ children: [new Paragraph({ children: [] })] }),
       },
       footers: {
-        default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Page ", size: 18, color: MUTED }), new TextRun({ children: [PageNumber.CURRENT], size: 18, color: MUTED }), new TextRun({ text: " of ", size: 18, color: MUTED }), new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, color: MUTED })] })] }),
+        default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: "Page ", size: 18, color: MUTED }), new TextRun({ children: [PageNumber.CURRENT], size: 18, color: MUTED }), new TextRun({ text: " of ", size: 18, color: MUTED }), new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, color: MUTED })] })] }),
         first: new Footer({ children: [new Paragraph({ children: [] })] }),
       },
       children: [...cover, ...front, ...body] },
