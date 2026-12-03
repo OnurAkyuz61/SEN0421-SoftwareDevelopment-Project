@@ -38,12 +38,16 @@ public class AccountController : Controller
     private readonly SessionRegistry _sessions;
     private readonly PasswordHistoryService _passwordHistory;
 
+    private readonly PasswordResetService _passwordReset;
+    private readonly OtpLoginSession _otpSession;
+
     public AccountController(AppDbContext db, IPasswordHasher<AppUser> hasher,
                              CurrentUser current, IWebHostEnvironment env,
                              LoginAuditService audit, IEmailSender email,
                              IOptions<AuthSettings> cfg, OtpDeliveryService otp,
                              AuditService auditLog, SessionRegistry sessions,
-                             PasswordHistoryService passwordHistory)
+                             PasswordHistoryService passwordHistory,
+                             PasswordResetService passwordReset, OtpLoginSession otpSession)
     {
         _db = db;
         _hasher = hasher;
@@ -56,6 +60,8 @@ public class AccountController : Controller
         _auditLog = auditLog;
         _sessions = sessions;
         _passwordHistory = passwordHistory;
+        _passwordReset = passwordReset;
+        _otpSession = otpSession;
     }
 
     private ISession Session => HttpContext.Session;
@@ -560,30 +566,12 @@ public class AccountController : Controller
         if (!ModelState.IsValid) return View(vm);
 
         vm.Email = vm.Email.Trim();
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == vm.Email && u.IsActive);
+        var (user, raw) = await _passwordReset.IssueTokenAsync(vm.Email);
 
         // Kullanıcı yoksa da aynı başarı sayfasına gideriz; süre farkı sızdırmaz
         string? demoLink = null;
-        if (user is not null)
+        if (user is not null && raw is not null)
         {
-            // Aynı hesabın eski (kullanılmamış) token'larını geçersiz kıl
-            var eski = await _db.PasswordResetTokens
-                .Where(t => t.UserId == user.Id && t.UsedAt == null)
-                .ToListAsync();
-            foreach (var t in eski) t.UsedAt = AppTime.UtcNow;
-
-            var raw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
-                .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-
-            _db.PasswordResetTokens.Add(new PasswordResetToken
-            {
-                UserId = user.Id,
-                TokenHash = HashToken(raw),
-                ExpiresAt = AppTime.UtcNow.AddHours(_cfg.PasswordResetHours),
-                CreatedAt = AppTime.UtcNow
-            });
-            await _db.SaveChangesAsync();
-
             var link = Url.Action(nameof(ResetPassword), "Account",
                 new { token = raw }, Request.Scheme)!;
 
@@ -596,7 +584,6 @@ public class AccountController : Controller
                 $"Merhaba {user.FirstName},\n\nŞifrenizi sıfırlamak için:\n{link}\n\n" +
                 $"Bağlantı {_cfg.PasswordResetHours} saat geçerlidir.");
 
-            // SMTP bağlanana kadar geliştirmede bağlantıyı ekranda göster
             if (_env.IsDevelopment()) demoLink = link;
         }
 
@@ -612,7 +599,7 @@ public class AccountController : Controller
     {
         if (_current.User is { } signedIn) return RedirectAfterLogin(signedIn.Role, null);
 
-        if (string.IsNullOrWhiteSpace(token) || await FindUsableTokenAsync(token) is null)
+        if (string.IsNullOrWhiteSpace(token) || await _passwordReset.FindUsableAsync(token) is null)
         {
             TempData["Err"] = "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeniden isteyin.";
             return RedirectToAction(nameof(ForgotPassword));
@@ -628,55 +615,30 @@ public class AccountController : Controller
         if (_current.User is { } signedIn) return RedirectAfterLogin(signedIn.Role, null);
         if (!ModelState.IsValid) return View(vm);
 
-        var entry = await FindUsableTokenAsync(vm.Token);
+        var entry = await _passwordReset.FindUsableAsync(vm.Token);
         if (entry is null)
         {
             TempData["Err"] = "Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeniden isteyin.";
             return RedirectToAction(nameof(ForgotPassword));
         }
 
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == entry.UserId && u.IsActive);
-        if (user is null)
+        if (await _passwordReset.CompleteAsync(entry, vm.Password) is { } err)
         {
-            TempData["Err"] = "Hesap bulunamadı veya pasif durumda.";
-            return RedirectToAction(nameof(Login));
-        }
-
-        if (await _passwordHistory.ReuseErrorAsync(user, vm.Password) is { } reuseErr)
-        {
-            ModelState.AddModelError(nameof(vm.Password), reuseErr);
+            if (err.Contains("pasif", StringComparison.OrdinalIgnoreCase) ||
+                err.Contains("bulunamadı", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Err"] = err;
+                return RedirectToAction(nameof(Login));
+            }
+            ModelState.AddModelError(nameof(vm.Password), err);
             return View(vm);
         }
-
-        await _passwordHistory.SetPasswordAsync(user, vm.Password);
-        entry.UsedAt = AppTime.UtcNow;
-
-        // Diğer açık sıfırlama token'larını da kapat
-        var diger = await _db.PasswordResetTokens
-            .Where(t => t.UserId == user.Id && t.UsedAt == null && t.Id != entry.Id)
-            .ToListAsync();
-        foreach (var t in diger) t.UsedAt = AppTime.UtcNow;
-
-        await _db.SaveChangesAsync();
 
         TempData["Ok"] = "Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.";
         return RedirectToAction(nameof(Login));
     }
 
-    private async Task<PasswordResetToken?> FindUsableTokenAsync(string rawToken)
-    {
-        var hash = HashToken(rawToken);
-        var entry = await _db.PasswordResetTokens
-            .FirstOrDefaultAsync(t => t.TokenHash == hash && t.UsedAt == null);
-        if (entry is null) return null;
-        return AppTime.UtcNow <= entry.ExpiresAt ? entry : null;
-    }
-
-    private static string HashToken(string raw)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(raw));
-        return Convert.ToHexString(bytes);
-    }
+    private static string HashToken(string raw) => PasswordResetService.HashToken(raw);
 
     // ───── Yardımcılar ───────────────────────────────────────────────────
 
@@ -686,34 +648,12 @@ public class AccountController : Controller
     // Bekleyen giriş var mı? Süresi dolduysa temizler ve kullanıcıya söyler.
     private bool HasPendingLogin()
     {
-        if (Session.GetInt32(SessionKeys.PendingUserId) is null ||
-            string.IsNullOrEmpty(Session.GetString(SessionKeys.PendingPhone)))
-            return false;
-
-        if (GetTime(SessionKeys.PendingStartedAt) is not { } started ||
-            AppTime.UtcNow - started > TimeSpan.FromMinutes(_cfg.PendingLoginMinutes))
-        {
-            ClearPendingLogin();
-            TempData["Err"] = "Doğrulama adımı zaman aşımına uğradı. Lütfen yeniden giriş yapın.";
-            return false;
-        }
-        return true;
+        if (_otpSession.HasPending(out var timeoutMessage)) return true;
+        if (timeoutMessage != null) TempData["Err"] = timeoutMessage;
+        return false;
     }
 
-    private void FillVerifyVm(OtpVerifyVm vm)
-    {
-        var now = AppTime.UtcNow;
-        Enum.TryParse<OtpDeliveryChannel>(Session.GetString(SessionKeys.Channel), out var channel);
-
-        vm.MaskedPhone = MaskPhone(Session.GetString(SessionKeys.PendingPhone)!);
-        vm.Channel = channel;
-        vm.SecondsLeft = GetTime(SessionKeys.ExpiresAt) is { } exp ? Math.Max(0, (int)(exp - now).TotalSeconds) : 0;
-        vm.ResendInSeconds = GetTime(SessionKeys.SentAt) is { } sent
-            ? Math.Max(0, (int)Math.Ceiling((sent.AddSeconds(_cfg.OtpResendCooldownSeconds) - now).TotalSeconds))
-            : 0;
-        vm.SendsLeft = Math.Max(0, _cfg.OtpMaxSends - (Session.GetInt32(SessionKeys.SendCount) ?? 0));
-        vm.AttemptsLeft = Math.Max(0, _cfg.OtpMaxAttempts - (Session.GetInt32(SessionKeys.Attempts) ?? 0));
-    }
+    private void FillVerifyVm(OtpVerifyVm vm) => _otpSession.FillVerifyVm(vm);
 
     // Oturumu sıfırdan açar: bekleyen girişe ait tüm anahtarlar silinir.
     // SessionRegistry limit aşımında eski oturumları düşürür.
@@ -733,16 +673,7 @@ public class AccountController : Controller
         SetTime(SessionKeys.IssuedAt, now);
     }
 
-    private void ClearPendingLogin()
-    {
-        foreach (var key in new[]
-                 {
-                     SessionKeys.PendingUserId, SessionKeys.PendingPhone, SessionKeys.PendingStartedAt,
-                     SessionKeys.ReturnUrl, SessionKeys.Code, SessionKeys.Channel, SessionKeys.ExpiresAt,
-                     SessionKeys.SentAt, SessionKeys.SendCount, SessionKeys.Attempts
-                 })
-            Session.Remove(key);
-    }
+    private void ClearPendingLogin() => _otpSession.ClearPending();
 
     // Yönetici ve destek yönetim paneline, son kullanıcı portala düşer.
     // Güvenli bir dönüş adresi varsa oraya gidilir.
@@ -764,17 +695,9 @@ public class AccountController : Controller
             ? url
             : null;
 
-    private void SetTime(string key, DateTime utc) =>
-        Session.SetString(key, utc.ToString("O", CultureInfo.InvariantCulture));
+    private void SetTime(string key, DateTime utc) => _otpSession.SetTime(key, utc);
 
-    private DateTime? GetTime(string key) =>
-        DateTime.TryParse(Session.GetString(key), CultureInfo.InvariantCulture,
-                          DateTimeStyles.RoundtripKind, out var t) ? t : null;
+    private DateTime? GetTime(string key) => _otpSession.GetTime(key);
 
-    private static string MaskPhone(string phone)
-    {
-        var digits = new string(phone.Where(char.IsDigit).ToArray());
-        if (digits.Length < 7) return "***";
-        return $"{digits[..4]} *** ** {digits[^2..]}";
-    }
+    private static string MaskPhone(string phone) => OtpLoginSession.MaskPhone(phone);
 }
