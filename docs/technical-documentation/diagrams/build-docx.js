@@ -543,8 +543,25 @@ add(H1("13. Limitations and Future Work"),
 
 // AI usage statement
 add(H1("14. AI Usage Statement"),
-  P("In accordance with İstanbul Kültür University regulations, we declare the use of generative AI tools in this project. **Claude (Anthropic)** was used as a programming assistant during development: for generating and reviewing code, writing automated tests, finding and fixing defects, preparing the CI/CD workflow, translating the user interface into English and drafting parts of the documentation, including this document and its diagrams."),
-  P("All AI-generated output was reviewed, run and tested by the team members before it was accepted into the repository. The requirements, design decisions, task planning and acceptance of the results are the team's own work, and the team takes full responsibility for the delivered source code and documents. AI-assisted commits are marked with a co-author line in the Git history."),
+  P("In accordance with İstanbul Kültür University regulations, the project team declares the use of generative artificial intelligence (AI) tools during this project. AI tools were used as assistants; they did not replace the team's own analysis, design decisions or responsibility for the delivered work."),
+  H2("14.1 Tools Used"),
+  ...table(["Tool", "Provider", "Area of use"], [
+    ["Claude Opus 5.5", "Anthropic", "General assistance and coding: generating and reviewing code, writing automated tests, finding and fixing defects, preparing the CI/CD workflow, translating the user interface into English, drafting documentation (including this document, its diagrams and charts)"],
+    ["Google Gemini 3.1 Pro", "Google", "General assistance: answering technical questions, explaining concepts and standards, drafting and reviewing texts"],
+    ["Google Gemini 4 Neon", "Google", "General assistance: answering technical questions, explaining concepts and standards, drafting and reviewing texts"],
+    ["Grok Build (formerly Cursor IDE)", "—", "AI-assisted code editor used during coding: code completion, in-editor code generation and refactoring"],
+  ], [2400, 1300, 5938], "AI tools used in the project"),
+  P("In summary, **Claude Opus 5.5** and **Grok Build** were used in the coding work, while **Claude Opus 5.5**, **Google Gemini 3.1 Pro** and **Google Gemini 4 Neon** were used for general support such as research, explanations and text work."),
+  H2("14.2 How AI Output Was Controlled"),
+  ...bullets([
+    "Every piece of AI-generated code was read, built and run by a team member before it was committed; the automated test suite (1266 tests) and the CI pipeline had to pass.",
+    "Requirements, task planning, architectural decisions and the acceptance of results were made by the team; the team lead approved the scope of each sprint.",
+    "Figures, numbers and statements in the documents were checked against the source code, the test results and the effort tracker.",
+    "No personal data of real people and no secrets (passwords, keys) were shared with AI tools; the demo data is fictional.",
+    "AI-assisted commits made with Claude are marked with a `Co-Authored-By` line in the Git history.",
+  ]),
+  H2("14.3 Responsibility"),
+  P("The project team takes full responsibility for the delivered source code, tests and documents, including all parts produced with the help of the AI tools listed above."),
 );
 
 // Appendices
