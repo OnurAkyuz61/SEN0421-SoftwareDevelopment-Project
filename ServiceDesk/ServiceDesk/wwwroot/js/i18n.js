@@ -142,7 +142,7 @@
     // Parça parça çeviri. Önce cümlelere bölünür ("Talep 5 dakikadır
     // gecikmede. Atanan: Ayşe."), her cümle sözlükte aranır; bulunamayan cümle
     // ayraçlardan ("Kritik · Yüksek risk", "• Orta: ilk yanıt 30 dk") bölünür.
-    var SENTENCE = /((?<=[.;!?])\s+)/;
+    var SENTENCE = /((?<=[.!?])\s+)/;
     var SPLIT = /(\s+·\s+|:\s+|,\s+|\s+—\s+|\s+–\s+|\s+→\s+|\s*\/\s*|\s*\(\s*|\s*\)\s*|^\s*[•\-]\s+|\n)/;
     function bySplit(s, re, inner) {
         var parts = s.split(re);
