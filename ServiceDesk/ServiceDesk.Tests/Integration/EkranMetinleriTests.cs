@@ -221,7 +221,7 @@ public class EkranMetinleriTests : IClassFixture<ServiceDeskFactory>
         Assert.Contains("Seçtiğiniz filtrelere uyan talep bulunamadı.", html);
         Assert.Contains("Filtreleri temizle", html);
         // Blok tablonun GÖVDESİNE doğru yerleşiyor (satır + tüm sütunlar)
-        Assert.Contains("<td colspan=\"7\"", html);
+        Assert.Contains("<td colspan=\"8\"", html);   // seçim kutusu + 7 sütun
         // "Hiç talep yok" metni bu durumda GÖSTERİLMEZ
         Assert.DoesNotContain("Henüz açılmış talep yok.", html);
     }

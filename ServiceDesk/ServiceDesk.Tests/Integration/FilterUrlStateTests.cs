@@ -132,11 +132,13 @@ public class FilterUrlStateTests : IClassFixture<ServiceDeskFactory>
         // İki şey karşılaştırmadan çıkarılır, ikisi de her istekte meşru
         // olarak değişir:
         //   • antiforgery belirteci
+        //   • CSP nonce'u (satır içi <script nonce="…">, istek başına üretilir)
         //   • sayfanın bastığı O ANKİ saat (ör. rapor üretim zamanı) —
         //     iki istek saniye sınırını aşarsa farklı görünür
         static string Sadelestir(string h)
         {
             h = Regex.Replace(h, "name=\"__RequestVerificationToken\"[^>]*", "");
+            h = Regex.Replace(h, "nonce=\"[^\"]*\"", "nonce=\"#\"");
             h = Regex.Replace(h, @"\d{2}:\d{2}(:\d{2})?", "SAAT");
             return h;
         }

@@ -351,8 +351,11 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
                      TakipNumarasiz(await yetkisiz.Content.ReadAsStringAsync()));
     }
 
+    // Takip numarası ve CSP nonce'u her istekte farklıdır
     private static string TakipNumarasiz(string html) =>
-        System.Text.RegularExpressions.Regex.Replace(html, "<code>[^<]*</code>", "<code>#</code>");
+        System.Text.RegularExpressions.Regex.Replace(
+            System.Text.RegularExpressions.Regex.Replace(html, "<code>[^<]*</code>", "<code>#</code>"),
+            "nonce=\"[^\"]*\"", "nonce=\"#\"");
 
     [Fact]
     public async Task Kullanici_kendi_talebindeki_ic_notu_ve_ekini_goremez()
