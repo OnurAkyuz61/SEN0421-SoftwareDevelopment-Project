@@ -1,0 +1,5 @@
+# Windows betikleri CRLF, Unix betikleri LF ile çıkar (cmd.exe LF satır sonlarında
+# goto/etiket hatası verebilir; bash CRLF ile hiç çalışmaz).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh  text eol=lf
