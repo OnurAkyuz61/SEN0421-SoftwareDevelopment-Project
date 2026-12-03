@@ -1,6 +1,6 @@
 # Sprint 4 ilerleme ve final proje raporu
 
-**Ders:** SEN0421 · **Proje:** ServiceDesk (SDS-07) · **Dönem:** 2026–2027 Bahar  
+**Ders:** SEN0421 · **Proje:** ServiceDesk (SDS-07) · **Dönem:** 2026–2027 Güz  
 **Durum:** Sprint 1–4 tamamlandı · **teslime hazır**
 
 ---

@@ -4,7 +4,7 @@
 
 **Üniversite:** İstanbul Kültür Üniversitesi  
 **Ders:** SEN0421 - Software Development with Standards  
-**Dönem:** 2026-2027 Bahar Dönemi  
+**Dönem:** 2026-2027 Güz Dönemi  
 **Proje Konusu:** IT Service Desk / Servis Masası (ISO 9001 odaklı)  
 **Teknoloji:** ASP.NET Core 8 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
 **Proje Durumu:** Final / teslime hazır (Sprint 1–4 tamamlandı)  
