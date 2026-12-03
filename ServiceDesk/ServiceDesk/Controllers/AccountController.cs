@@ -137,7 +137,7 @@ public class AccountController : Controller
         Session.Clear();
         Session.SetInt32(SessionKeys.PendingUserId, user.Id);
         Session.SetString(SessionKeys.PendingPhone, user.PhoneNumber);
-        SetTime(SessionKeys.PendingStartedAt, DateTime.UtcNow);
+        SetTime(SessionKeys.PendingStartedAt, AppTime.UtcNow);
         if (vm.ReturnUrl != null) Session.SetString(SessionKeys.ReturnUrl, vm.ReturnUrl);
 
         return RedirectToAction(nameof(OtpChannel));
@@ -257,7 +257,7 @@ public class AccountController : Controller
     // butonu devre dışı bırakmak yalnızca görsel kolaylıktır.
     private async Task<IActionResult> SendCodeAsync(OtpDeliveryChannel channel)
     {
-        var now = DateTime.UtcNow;
+        var now = AppTime.UtcNow;
         var sendCount = Session.GetInt32(SessionKeys.SendCount) ?? 0;
         var pendingId = Session.GetInt32(SessionKeys.PendingUserId)!.Value;
         var email = await PendingEmailAsync(pendingId);
@@ -349,7 +349,7 @@ public class AccountController : Controller
         Enum.TryParse<OtpDeliveryChannel>(Session.GetString(SessionKeys.Channel), out var usedChannel);
 
         // Süresi dolan kod bir daha kullanılamaz
-        if (GetTime(SessionKeys.ExpiresAt) is not { } expires || DateTime.UtcNow > expires)
+        if (GetTime(SessionKeys.ExpiresAt) is not { } expires || AppTime.UtcNow > expires)
         {
             await _audit.RecordAsync(email, LoginResult.OtpExpired, pendingId);
             await _auditLog.WriteAsync(AuditAction.OtpExpired, pendingId, email,
@@ -570,7 +570,7 @@ public class AccountController : Controller
             var eski = await _db.PasswordResetTokens
                 .Where(t => t.UserId == user.Id && t.UsedAt == null)
                 .ToListAsync();
-            foreach (var t in eski) t.UsedAt = DateTime.UtcNow;
+            foreach (var t in eski) t.UsedAt = AppTime.UtcNow;
 
             var raw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
                 .TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -579,8 +579,8 @@ public class AccountController : Controller
             {
                 UserId = user.Id,
                 TokenHash = HashToken(raw),
-                ExpiresAt = DateTime.UtcNow.AddHours(_cfg.PasswordResetHours),
-                CreatedAt = DateTime.UtcNow
+                ExpiresAt = AppTime.UtcNow.AddHours(_cfg.PasswordResetHours),
+                CreatedAt = AppTime.UtcNow
             });
             await _db.SaveChangesAsync();
 
@@ -649,13 +649,13 @@ public class AccountController : Controller
         }
 
         await _passwordHistory.SetPasswordAsync(user, vm.Password);
-        entry.UsedAt = DateTime.UtcNow;
+        entry.UsedAt = AppTime.UtcNow;
 
         // Diğer açık sıfırlama token'larını da kapat
         var diger = await _db.PasswordResetTokens
             .Where(t => t.UserId == user.Id && t.UsedAt == null && t.Id != entry.Id)
             .ToListAsync();
-        foreach (var t in diger) t.UsedAt = DateTime.UtcNow;
+        foreach (var t in diger) t.UsedAt = AppTime.UtcNow;
 
         await _db.SaveChangesAsync();
 
@@ -669,7 +669,7 @@ public class AccountController : Controller
         var entry = await _db.PasswordResetTokens
             .FirstOrDefaultAsync(t => t.TokenHash == hash && t.UsedAt == null);
         if (entry is null) return null;
-        return DateTime.UtcNow <= entry.ExpiresAt ? entry : null;
+        return AppTime.UtcNow <= entry.ExpiresAt ? entry : null;
     }
 
     private static string HashToken(string raw)
@@ -691,7 +691,7 @@ public class AccountController : Controller
             return false;
 
         if (GetTime(SessionKeys.PendingStartedAt) is not { } started ||
-            DateTime.UtcNow - started > TimeSpan.FromMinutes(_cfg.PendingLoginMinutes))
+            AppTime.UtcNow - started > TimeSpan.FromMinutes(_cfg.PendingLoginMinutes))
         {
             ClearPendingLogin();
             TempData["Err"] = "Doğrulama adımı zaman aşımına uğradı. Lütfen yeniden giriş yapın.";
@@ -702,7 +702,7 @@ public class AccountController : Controller
 
     private void FillVerifyVm(OtpVerifyVm vm)
     {
-        var now = DateTime.UtcNow;
+        var now = AppTime.UtcNow;
         Enum.TryParse<OtpDeliveryChannel>(Session.GetString(SessionKeys.Channel), out var channel);
 
         vm.MaskedPhone = MaskPhone(Session.GetString(SessionKeys.PendingPhone)!);
