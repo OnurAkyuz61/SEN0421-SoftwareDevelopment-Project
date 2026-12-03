@@ -365,6 +365,20 @@ code, kbd, pre, samp { font-family: var(--sd-mono); }
 .bg-white { background-color: var(--sd-surface) !important; }
 .text-dark { color: var(--sd-text) !important; }
 .border { border-color: var(--sd-border) !important; }
+/* Bootstrap 5.1'in sabit renkli metin yardımcıları ve 5.3'e ait sınıflar
+   (text-body, text-success, text-warning-emphasis, code ...) temaya bağlanır.
+   Önceki değerler koyu temada 1.05:1 – 4.07:1 arasında kalıyordu. */
+.text-body { color: var(--sd-text) !important; }
+.text-secondary { color: var(--sd-muted) !important; }
+.text-success { color: var(--sd-success) !important; }
+.text-warning { color: var(--sd-warning) !important; }
+.text-info { color: var(--sd-info) !important; }
+.text-warning-emphasis { color: var(--sd-alert-warning-fg) !important; }
+.text-success-emphasis { color: var(--sd-alert-success-fg) !important; }
+.text-danger-emphasis { color: var(--sd-alert-danger-fg) !important; }
+.text-info-emphasis { color: var(--sd-alert-info-fg) !important; }
+.border-primary-subtle { border-color: var(--sd-accent-ring) !important; }
+code { color: var(--sd-tag-red-fg); }
 hr { border-color: var(--sd-border); opacity: 1; }
 
 /* ---------- Odak göstergesi (SDS-300) ----------
@@ -452,6 +466,9 @@ hr { border-color: var(--sd-border); opacity: 1; }
 /* ---------- Dropdown ---------- */
 .dropdown-menu {
     background-color: var(--sd-surface);
+    /* Bootstrap 5.1 menüye sabit #212529 yazar: koyu temada başlıklar ve
+       kullanıcı adı 1.05:1 kontrastla görünmez oluyordu */
+    color: var(--sd-text);
     border: 1px solid var(--sd-border);
     border-radius: var(--sd-radius);
     box-shadow: var(--sd-shadow);
