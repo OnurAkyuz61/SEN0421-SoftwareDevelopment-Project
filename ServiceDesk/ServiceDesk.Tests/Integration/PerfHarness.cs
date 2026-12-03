@@ -153,6 +153,10 @@ public class PerfFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
+            // EF Core 9+: AddDbContext yapılandırması (Program.cs'teki UseSqlServer)
+            // ayrı bir IDbContextOptionsConfiguration olarak da kayıtlı; o da
+            // silinmezse iki sağlayıcı birden kayıtlı kalır ve DbContext açılmaz.
+            services.RemoveAll<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>(o => o
                 .UseSqlServer(PerfSettings.ConnectionString)
                 .AddInterceptors(Counter));
