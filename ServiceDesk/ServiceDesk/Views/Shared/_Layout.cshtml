@@ -73,6 +73,8 @@
                     <a class="nav-link @Act("Users")" aria-current="@Cur("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i><span>Kullanıcılar</span></a>
                     @if (Me.Role == UserRole.Admin)
                     {
+                        <a class="nav-link @Act("SlaPolicies")" aria-current="@Cur("SlaPolicies")" asp-controller="SlaPolicies" asp-action="Index"><i class="bi bi-hourglass-split"></i><span>SLA politikaları</span></a>
+                        <a class="nav-link @Act("SlaCalendars")" aria-current="@Cur("SlaCalendars")" asp-controller="SlaCalendars" asp-action="Index"><i class="bi bi-calendar3"></i><span>Mesai takvimleri</span></a>
                         <a class="nav-link @Act("EscalationRules")" aria-current="@Cur("EscalationRules")" asp-controller="EscalationRules" asp-action="Index"><i class="bi bi-arrow-up-circle"></i><span>Eskalasyon</span></a>
                         <a class="nav-link @Act("Catalog")" aria-current="@Cur("Catalog")" asp-controller="Catalog" asp-action="Index"><i class="bi bi-tags"></i><span>Katalog</span></a>
                         <a class="nav-link @Act("MessageQueue")" aria-current="@Cur("MessageQueue")" asp-controller="MessageQueue" asp-action="Index"><i class="bi bi-envelope-exclamation"></i><span>E-posta / SMS kuyruğu</span></a>

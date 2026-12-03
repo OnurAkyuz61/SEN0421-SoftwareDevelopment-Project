@@ -49,6 +49,10 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
         ("/Users/ImportCsvTemplate",         302, 302, 302, 200),
         ("/Users/Edit",                      302, 302, 302, 200),
         ("/Catalog",                         302, 302, 302, 200),
+        ("/SlaPolicies",                     302, 302, 302, 200),
+        ("/SlaPolicies/Edit",                302, 302, 302, 200),
+        ("/SlaCalendars",                    302, 302, 302, 200),
+        ("/SlaCalendars/Edit",               302, 302, 302, 200),
         ("/EscalationRules",                 302, 302, 302, 200),
         ("/EscalationRules/Edit",            302, 302, 302, 200),
         ("/ApprovalChainRules",              302, 302, 302, 200),
@@ -130,6 +134,8 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
 
         Assert.Equal("/Portal", (await user.Client.GetAsync("/Dashboard")).Location());
         Assert.Equal("/Dashboard", (await agent.Client.GetAsync("/Catalog")).Location());
+        Assert.Equal("/Dashboard", (await agent.Client.GetAsync("/SlaPolicies")).Location());
+        Assert.Equal("/Dashboard", (await agent.Client.GetAsync("/SlaCalendars")).Location());
     }
 
     [Fact]
@@ -185,6 +191,7 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
                  {
                      "/Dashboard", "/Tickets", "/Users", "/Catalog", "/Audit",
                      "/MessageQueue", "/EscalationRules", "/ApprovalChainRules",
+                     "/SlaPolicies", "/SlaCalendars",
                      "/Approvals", "/Nonconformities", "/Surveys", "/Reports"
                  })
             Assert.DoesNotContain($"href=\"{yasak}", portal);
@@ -204,7 +211,7 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
             Assert.Contains($"href=\"{olmali}", panel);
 
         // Yalnızca yöneticide olanlar menüde görünmemeli
-        foreach (var yasak in new[] { "/Catalog", "/Audit", "/MessageQueue", "/EscalationRules" })
+        foreach (var yasak in new[] { "/Catalog", "/Audit", "/MessageQueue", "/EscalationRules", "/SlaPolicies", "/SlaCalendars" })
             Assert.DoesNotContain($"href=\"{yasak}", panel);
 
         // Giriş denemeleri (hassas güvenlik verisi) listede de görünmemeli
@@ -227,7 +234,8 @@ public class AuthorizationMatrixTests : IClassFixture<ServiceDeskFactory>
         foreach (var olmali in new[]
                  {
                      "/Dashboard", "/Tickets", "/Approvals", "/Users", "/Catalog",
-                     "/Audit", "/MessageQueue", "/EscalationRules", "/Knowledge"
+                     "/Audit", "/MessageQueue", "/EscalationRules", "/SlaPolicies",
+                     "/SlaCalendars", "/Knowledge"
                  })
             Assert.Contains($"href=\"{olmali}", panel);
 
