@@ -12,10 +12,10 @@
 >
 > Tablodaki her satırın karşılığı otomatik testtir; tamamı
 > `dotnet test ServiceDesk.Tests\ServiceDesk.Tests.csproj` ile koşar
-> (1261 test: 1256 geçti, 0 başarısız, 5 atlandı — atlananlar yalnızca `SERVICEDESK_PERF=1` ile koşan SQL Server performans ölçümleri; macOS + .NET 10, 3 Aralık 2026). Düzeltilen hataların listesi belgenin sonundaki
+> (1263 test: 1258 geçti, 0 başarısız, 5 atlandı — atlananlar yalnızca `SERVICEDESK_PERF=1` ile koşan SQL Server performans ölçümleri; macOS + .NET 10, 3 Aralık 2026). Düzeltilen hataların listesi belgenin sonundaki
 > **Bulgular ve açık maddeler** tablosundadır.
 
-Rol bazlı kabul senaryoları ve sonuç tablosu. Senaryolar `Controllers/` ve `Views/` taranarak koddaki gerçek akışlardan türetildi; her senaryonun karşılığı olan uç nokta **Not** kolonunda yazılı.
+Rol bazlı kabul senaryoları ve sonuç tablosu. Senaryoların gerçek uygulamada elle koşulması (macOS + Docker SQL Server, 3 Aralık 2026) ve orada bulunan 4 hata: [uat-manuel-kosu-macos.md](uat-manuel-kosu-macos.md). Senaryolar `Controllers/` ve `Views/` taranarak koddaki gerçek akışlardan türetildi; her senaryonun karşılığı olan uç nokta **Not** kolonunda yazılı.
 
 ## Nasıl doldurulur
 

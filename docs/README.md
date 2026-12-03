@@ -20,11 +20,12 @@ ServiceDesk (SDS-07) projesinin bütün belgeleri bu klasörde, amaca göre grup
 | [ieee-1012-vv-raporu.md](standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 tarzı doğrulama ve geçerleme (V&V) raporu |
 | [rtm-final.md](standartlar/rtm-final.md) | Gereksinim izlenebilirlik matrisi (FR / NFR) |
 
-## test/ — kabul testi
+## test/ — kabul testleri
 
 | Belge | İçerik |
 |---|---|
 | [uat-kabul-testi.md](test/uat-kabul-testi.md) | Rol bazlı kullanıcı kabul testi (UAT, 96 senaryo) ve bulgular (SDS-356) |
+| [uat-manuel-kosu-macos.md](test/uat-manuel-kosu-macos.md) | UAT'nin gerçek uygulamada elle koşulması (macOS, 3 Aralık 2026): 22 senaryo, 4 bulgu ve düzeltmeleri |
 
 ## qa/ — kalite güvencesi haftası
 
@@ -58,4 +59,4 @@ ServiceDesk (SDS-07) projesinin bütün belgeleri bu klasörde, amaca göre grup
 
 ## screenshots/
 
-Sunum ve README için ekran görüntüleri: [screenshots/README.md](screenshots/README.md)
+19 ekranlık galeri (giriş, portal, destek paneli, yönetim ve raporlar): [screenshots/README.md](screenshots/README.md)
