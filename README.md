@@ -1,5 +1,7 @@
 # ServiceDesk – ISO 9001 IT Servis Masası (SDS-07)
 
+**Dil:** Türkçe · [English](README.en.md)
+
 ## Proje Bilgileri
 
 **Üniversite:** İstanbul Kültür Üniversitesi  
@@ -30,6 +32,8 @@ Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT
 - **KVKK** kullanıcı anonimleştirme; denetim kaydı (`/Audit`)
 - Raporlar + **CSV dışa aktarım:** birim SLA uyumu, eskalasyon, uygunsuzluk, personel efor, makale kullanımı, yönetim gözden geçirme
 - Yapay zekâ destek asistanı (chatbot): `ChatbotController` + RAG, talep taslağı, cevapsız soru akışı
+- **Arayüz dili: Türkçe / İngilizce** — üst bardaki **TR / EN** düğmesi bütün ekranları değiştirir; seçim tarayıcıda hatırlanır
+- Açık / koyu tema (metinlerde WCAG kontrastı ≥ 4.5:1)
 - Birim + entegrasyon testleri (`ServiceDesk.Tests`, WebApplicationFactory), QA kontrol betiği, kapsam raporu
 
 ### Bilinen kısıtlar (kapsam dışı)
@@ -42,6 +46,7 @@ Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT
 - **Antivirüs stub** — `Uploads:Scanner:Provider = Logging` (gerçek ClamAV/Defender bağlı değil)
 - **Chatbot üretim LLM** — varsayılan `Logging` sağlayıcısı; gerçek model için `Chatbot:ApiKey` (user-secrets / ortam değişkeni) gerekir
 - SMTP canlıda yapılandırılmalıdır; varsayılan geliştirme modu log’a yazar
+- **İngilizce arayüz** tarayıcıda sözlükle (`wwwroot/i18n/en.json`) uygulanır; e-posta, SMS metinleri ve CSV dışa aktarımları Türkçe kalır, kullanıcının girdiği içerik (talep başlıkları, yorumlar, makaleler) çevrilmez
 
 ---
 
@@ -256,6 +261,17 @@ Development’ta giriş sayfasında şifresiz **DevLogin** ve OTP demo kodu yaln
 
 ---
 
+## Arayüz dili (TR / EN)
+
+Uygulama sunucuda Türkçe üretilir. Tema düğmesinin yanındaki **TR / EN** düğmesi arayüzü değiştirir:
+
+- Seçim tarayıcıda (`localStorage["sd-lang"]`) saklanır; yönetim paneli, portal ve giriş ekranlarında geçerlidir.
+- `wwwroot/js/i18n.js` metinleri, placeholder'ları, ipuçlarını, onay pencerelerini, doğrulama mesajlarını, grafik etiketlerini ve sonradan eklenen içeriği (chatbot, modallar) `wwwroot/i18n/en.json` sözlüğünden çevirir (birebir metin + `{0}` kalıpları).
+- Kullanıcının yazdığı değerler (form alanları, talep başlıkları, yorumlar, bilgi bankası makaleleri) **çevrilmez**; veri değişmez.
+- Sunucu çıktısı değişmediği için mevcut testlerin hepsi geçerlidir. Yeni bir arayüz metni `en.json`'a `"Türkçe metin": "English text"` olarak eklenir.
+
+---
+
 ## Yapay zekâ destek asistanı (chatbot)
 
 Sağ alttaki **Destek Asistanı** yalnızca oturum açmış kullanıcıya görünür (portal ve yönetim paneli).
@@ -321,7 +337,7 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
 
 ```
 SEN0421-SoftwareDevelopment-Project/
-├── README.md                     Proje bilgisi, kurulum, test, chatbot (bu dosya)
+├── README.md / README.en.md      Proje bilgisi, kurulum, test, chatbot (Türkçe / İngilizce)
 ├── ServiceDesk.sln               Çözüm dosyası: uygulama + test projesi (Visual Studio / Rider)
 ├── global.json                   .NET SDK sürümü (10.0 ve üstü)
 ├── docker-compose.sqlserver.yml  macOS / Linux için SQL Server 2022 (Docker)
@@ -330,7 +346,7 @@ SEN0421-SoftwareDevelopment-Project/
 │   ├── ServiceDesk.Tests/        Birim + entegrasyon testleri (xUnit, WebApplicationFactory)
 │   ├── qa-kontrol.bat / .sh      Tek komutla QA: derleme, testler, paket taraması, migration, /health
 │   └── kapsam-raporu.bat         Kod kapsamı raporu
-├── docs/                         Teslim belgeleri — dizin: docs/README.md
+├── docs/                         Teslim belgeleri (her birinin .en.md İngilizcesi var) — dizin: docs/README.md
 │   ├── raporlar/                 Final rapor, sürüm notları, retrospektif, performans, chatbot kalitesi
 │   ├── standartlar/              IEEE 1016 tasarım, IEEE 1012 V&V, gereksinim izlenebilirlik matrisi
 │   ├── test/                     Kullanıcı kabul testi (UAT)
@@ -355,6 +371,7 @@ Belgelerin tam listesi: [docs/README.md](docs/README.md)
 | `Services/Chatbot/` | Yapay zekâ destek asistanı (LLM soyutlaması, RAG, limit, maskeleme) |
 | `Filters/` | `AuthorizeRole`, `DevelopmentOnly`, şifre süresi süzgeci |
 | `Views/` | Yönetim / portal / auth Razor görünümleri |
+| `wwwroot/i18n/en.json` | İngilizce arayüz sözlüğü |
 | `Migrations/` | EF Core migration’ları |
 | `../ServiceDesk.Tests/` | Birim ve entegrasyon testleri |
 

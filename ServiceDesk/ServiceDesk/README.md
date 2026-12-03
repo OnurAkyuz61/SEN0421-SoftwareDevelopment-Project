@@ -1,5 +1,7 @@
 # ServiceDesk – ISO 9001 IT Servis Masası (SDS-07)
 
+**Dil:** Türkçe · [English](README.en.md)
+
 .NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5
 
 ## Kurulum (tek tık)
@@ -176,6 +178,8 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 | `wwwroot/css/theme.css` | Ortak tema değişkenleri |
 | `wwwroot/css/site.css` / `auth.css` | Panel, portal, giriş stilleri |
 | `wwwroot/js/site.js` / `auth.js` / `upload.js` | Menü, OTP UI, sürükle-bırak yükleme |
+| `wwwroot/js/i18n.js` + `wwwroot/i18n/en.json` | İngilizce arayüz (çevirici + sözlük) |
+| `Views/Shared/_ThemeToggle.cshtml` | Tema ve dil (TR / EN) düğmeleri |
 | `Uploads/` | Yüklenen dosyalar (git’e eklenmez) |
 
 ## Demo hesaplar (Development)
