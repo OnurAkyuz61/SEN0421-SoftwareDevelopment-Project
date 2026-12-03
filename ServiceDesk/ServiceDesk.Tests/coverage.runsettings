@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kapsam (coverage) ayarları: ../kapsam-raporu.bat kullanır.
+<!-- Kapsam (coverage) ayarları: ../coverage-report.bat kullanır.
      Migration'lar ve Razor'ın ürettiği view sınıfları elle yazılmış kod
      olmadığı için orana katılmaz. -->
 <RunSettings>

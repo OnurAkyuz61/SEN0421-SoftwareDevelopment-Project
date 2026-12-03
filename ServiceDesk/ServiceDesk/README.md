@@ -4,8 +4,8 @@
 .NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5
 
 ## Setup (one click)
-**Windows:** double-click `kurulum.bat`.
-**macOS / Linux:** `chmod +x kurulum.sh` and `./kurulum.sh`
+**Windows:** double-click `setup.bat`.
+**macOS / Linux:** `chmod +x setup.sh` and `./setup.sh`
 
 Then:
 
@@ -13,7 +13,7 @@ Then:
 dotnet run
 ```
 
-> `kurulum.sh` does the same steps (restore → `dotnet-ef` 10.0.14 → pending model change check → `database update`). LocalDB is Windows-specific, so on macOS / Linux the connection string must be changed: SQL Server in Docker or SQLite. The steps for both options are written in the comment at the top of `kurulum.sh`. The Docker SQL Server section in the root README gives the step-by-step path.
+> `setup.sh` does the same steps (restore → `dotnet-ef` 10.0.14 → pending model change check → `database update`). LocalDB is Windows-specific, so on macOS / Linux the connection string must be changed: SQL Server in Docker or SQLite. The steps for both options are written in the comment at the top of `setup.sh`. The Docker SQL Server section in the root README gives the step-by-step path.
 
 ## Setup verification (Windows + macOS)
 
@@ -21,7 +21,7 @@ After setup, verify that the application is up and connected to the database:
 
 | Step | Windows | macOS / Linux |
 |---|---|---|
-| 1. Setup | `kurulum.bat` | `chmod +x kurulum.sh && ./kurulum.sh` |
+| 1. Setup | `setup.bat` | `chmod +x setup.sh && ./setup.sh` |
 | 2. DB (if needed) | LocalDB by default | `docker compose -f ../../docker-compose.sqlserver.yml up -d` + `ConnectionStrings__DefaultConnection` (root README) |
 | 3. Run | `dotnet run` | `dotnet run` |
 | 4. Health | Browser: `http://localhost:5220/health` | Same address |
@@ -43,8 +43,8 @@ dotnet run
 To run the demo or a test scenario again from scratch with clean data: the database is deleted, migrations are applied from the beginning and the sample data is generated again.
 
 ```
-demo-sifirla.bat            # Windows
-./demo-sifirla.sh           # macOS / Linux (first: chmod +x demo-sifirla.sh)
+reset-demo.bat            # Windows
+./reset-demo.sh           # macOS / Linux (first: chmod +x reset-demo.sh)
 ```
 
 > ⚠️ **All data in the database is permanently deleted** (requests, users, attachments, audit records). It cannot be undone. The script asks for confirmation first; without confirmation the database is not touched.
@@ -52,8 +52,8 @@ demo-sifirla.bat            # Windows
 For a load test, the target number of requests is given as a parameter:
 
 ```
-demo-sifirla.bat 1000       # Windows
-./demo-sifirla.sh 1000      # macOS / Linux
+reset-demo.bat 1000       # Windows
+./reset-demo.sh 1000      # macOS / Linux
 ```
 
 | Setting | Where | Default |
@@ -76,7 +76,7 @@ This switch never starts the web server; it generates the data and exits, and on
 cd ..
 dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 ```
-The integration tests (`ServiceDesk.Tests/Integration`) run the application with `WebApplicationFactory` on in-memory SQLite; no SQL Server is needed. Coverage report: `..\kapsam-raporu.bat`.
+The integration tests (`ServiceDesk.Tests/Integration`) run the application with `WebApplicationFactory` on in-memory SQLite; no SQL Server is needed. Coverage report: `..\coverage-report.bat`.
 
 ## Application sections
 | Section | Address | Who uses it |
@@ -130,7 +130,7 @@ Values can be changed in `appsettings.json` → `Auth`.
 - **Soft delete:** a request is not deleted; it is archived. It does not appear in normal lists; it opens read-only in `/Tickets/Archived` and in the details.
 - **Pagination:** requests, users, knowledge base, surveys — 20 per page (`Paging` / `_Pager`).
 - **File upload:** extension + content signature (`UploadPolicy`); images are served with safe headers.
-- **Uploads retention:** a removed attachment is soft-deleted; when the `Uploads:Retention` period ends, `AttachmentRetentionService` deletes it permanently. Orphan scan: `OrphanScan` (report only by default). Details: [`docs/kilavuzlar/uploads-saklama-politikasi.md`](../../docs/kilavuzlar/uploads-saklama-politikasi.md).
+- **Uploads retention:** a removed attachment is soft-deleted; when the `Uploads:Retention` period ends, `AttachmentRetentionService` deletes it permanently. Orphan scan: `OrphanScan` (report only by default). Details: [`docs/guides/uploads-retention-policy.md`](../../docs/guides/uploads-retention-policy.md).
 - **SLA management:** admin screens `/SlaPolicies` (policy versions) and `/SlaCalendars` (business hours / holidays).
 - **Concurrent editing:** `Ticket.RowVersion` + `TicketConcurrency`.
 - **Catalog:** category / department / team names are unique; a team lead can only be an active Agent/Admin.
@@ -144,8 +144,8 @@ Values can be changed in `appsettings.json` → `Auth`.
 | `Models/Ui.cs` | Label colors and Turkish texts |
 | `Data/AppDbContext.cs` | DbContext, relationships, seed, soft-delete query filter |
 | `Data/DevDataSeeder.cs` | Development demo users / sample data (scalable: `DevData:SeedTicketCount`) |
-| `kurulum.bat` / `kurulum.sh` | One-click setup (Windows / macOS-Linux) |
-| `demo-sifirla.bat` / `demo-sifirla.sh` | Reset the demo database (drop + migrate + seed) |
+| `setup.bat` / `setup.sh` | One-click setup (Windows / macOS-Linux) |
+| `reset-demo.bat` / `reset-demo.sh` | Reset the demo database (drop + migrate + seed) |
 | `Services/SlaMonitorService.cs` | SLA scan + escalation (background) |
 | `Services/SlaCalculator.cs` / `TicketSlaService.cs` | SLA times with the business calendar |
 | `Services/UploadPolicy.cs` / `FileStorage.cs` | File validation and storage |

@@ -3,60 +3,60 @@
 
 All documents of the ServiceDesk (SDS-07) project are in this folder, grouped by purpose. For project information, setup and running, see the root [README.md](../README.md).
 
-## raporlar/ — project reports
+## reports/ — project reports
 
 | Document | Content |
 |---|---|
-| [sprint4-ilerleme-ve-final-rapor.md](raporlar/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 progress + final project report |
-| [surum-notlari-sprint1-4.md](raporlar/surum-notlari-sprint1-4.md) | Sprint 1–4 release notes |
-| [retrospektif-lessons-learned.md](raporlar/retrospektif-lessons-learned.md) | Retrospective and lessons learned |
-| [performans-raporu.md](raporlar/performans-raporu.md) | Measurement with 1000 requests, query counts, index decisions (SDS-354 / 355) |
-| [chatbot-cevap-kalitesi.md](raporlar/chatbot-cevap-kalitesi.md) | Chatbot answer quality measurement (SDS-258) |
+| [sprint4-progress-and-final-report.md](reports/sprint4-progress-and-final-report.md) | Sprint 4 progress + final project report |
+| [release-notes-sprint1-4.md](reports/release-notes-sprint1-4.md) | Sprint 1–4 release notes |
+| [retrospective-lessons-learned.md](reports/retrospective-lessons-learned.md) | Retrospective and lessons learned |
+| [performance-report.md](reports/performance-report.md) | Measurement with 1000 requests, query counts, index decisions (SDS-354 / 355) |
+| [chatbot-answer-quality.md](reports/chatbot-answer-quality.md) | Chatbot answer quality measurement (SDS-258) |
 
-## standartlar/ — IEEE documents and traceability
+## standards/ — IEEE documents and traceability
 
 | Document | Content |
 |---|---|
-| [ieee-1016-tasarim.md](standartlar/ieee-1016-tasarim.md) | IEEE 1016 style software design description |
-| [ieee-1012-vv-raporu.md](standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 style verification and validation (V&V) report |
-| [rtm-final.md](standartlar/rtm-final.md) | Requirements traceability matrix (FR / NFR) |
+| [ieee-1016-design.md](standards/ieee-1016-design.md) | IEEE 1016 style software design description |
+| [ieee-1012-vv-report.md](standards/ieee-1012-vv-report.md) | IEEE 1012 style verification and validation (V&V) report |
+| [rtm-final.md](standards/rtm-final.md) | Requirements traceability matrix (FR / NFR) |
 
 ## test/ — acceptance tests
 
 | Document | Content |
 |---|---|
-| [uat-kabul-testi.md](test/uat-kabul-testi.md) | Role-based user acceptance test (UAT, 96 scenarios) and findings (SDS-356) |
-| [uat-manuel-kosu-macos.md](test/uat-manuel-kosu-macos.md) | Manual UAT run on the real application (macOS, 3 December 2026): 24 scenarios, 5 findings and their fixes |
+| [uat-acceptance-test.md](test/uat-acceptance-test.md) | Role-based user acceptance test (UAT, 96 scenarios) and findings (SDS-356) |
+| [manual-uat-run-macos.md](test/manual-uat-run-macos.md) | Manual UAT run on the real application (macOS, 3 December 2026): 24 scenarios, 5 findings and their fixes |
 
 ## qa/ — quality assurance week
 
 | Document | Content |
 |---|---|
 | [README.md](qa/README.md) | QA week summary, tools, file map |
-| [guvenlik-incelemesi.md](qa/guvenlik-incelemesi.md) | OWASP Top 10: IDOR, XSS, CSRF, open redirect |
-| [kutuphane-taramasi.md](qa/kutuphane-taramasi.md) | jQuery / Bootstrap / jquery-validation / NuGet version and CVE scan |
-| [smoke-testleri.md](qa/smoke-testleri.md) | Smoke scenarios ↔ automated tests |
-| [tarayici-uyumlulugu.md](qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge scan |
-| [bug-bash-sureci.md](qa/bug-bash-sureci.md) | Prioritization, distribution, regression, closing |
-| [hata-listesi-sablonu.csv](qa/hata-listesi-sablonu.csv) | Bug list template |
+| [security-review.md](qa/security-review.md) | OWASP Top 10: IDOR, XSS, CSRF, open redirect |
+| [library-scan.md](qa/library-scan.md) | jQuery / Bootstrap / jquery-validation / NuGet version and CVE scan |
+| [smoke-tests.md](qa/smoke-tests.md) | Smoke scenarios ↔ automated tests |
+| [browser-compatibility.md](qa/browser-compatibility.md) | Chrome / Firefox / Safari (WebKit) / Edge scan |
+| [bug-bash-process.md](qa/bug-bash-process.md) | Prioritization, distribution, regression, closing |
+| [bug-list-template.csv](qa/bug-list-template.csv) | Bug list template |
 
-## sunum/ — final presentation
-
-| Document | Content |
-|---|---|
-| [sunum-slaytlari.md](sunum/sunum-slaytlari.md) | Presentation slide outline |
-| [sunum-senaryosu.md](sunum/sunum-senaryosu.md) | 8–10 min demo scenario (fixed screen order) |
-| [e2e-sunum-checklist.md](sunum/e2e-sunum-checklist.md) | Manual end-to-end checklist before the presentation |
-| [yonetim-gozden-gecirme-demo.md](sunum/yonetim-gozden-gecirme-demo.md) | Management review (ISO 9001 cl. 9.3) demo flow (SDS-265) |
-
-## kilavuzlar/ — usage and operations
+## presentation/ — final presentation
 
 | Document | Content |
 |---|---|
-| [kullanici-kilavuzu.md](kilavuzlar/kullanici-kilavuzu.md) | Portal / Agent / Administrator — what is where |
-| [canliya-cikis-kontrol-listesi.md](kilavuzlar/canliya-cikis-kontrol-listesi.md) | Go-live: DevLogin / seed off, HTTPS / HSTS, secrets, backup |
-| [smtp-ve-simulasyon.md](kilavuzlar/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, simulation scope |
-| [uploads-saklama-politikasi.md](kilavuzlar/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan configuration |
+| [slides.md](presentation/slides.md) | Presentation slide outline |
+| [demo-script.md](presentation/demo-script.md) | 8–10 min demo scenario (fixed screen order) |
+| [e2e-presentation-checklist.md](presentation/e2e-presentation-checklist.md) | Manual end-to-end checklist before the presentation |
+| [management-review-demo.md](presentation/management-review-demo.md) | Management review (ISO 9001 cl. 9.3) demo flow (SDS-265) |
+
+## guides/ — usage and operations
+
+| Document | Content |
+|---|---|
+| [user-guide.md](guides/user-guide.md) | Portal / Agent / Administrator — what is where |
+| [go-live-checklist.md](guides/go-live-checklist.md) | Go-live: DevLogin / seed off, HTTPS / HSTS, secrets, backup |
+| [smtp-and-simulation.md](guides/smtp-and-simulation.md) | SMTP Logging ↔ Smtp, simulation scope |
+| [uploads-retention-policy.md](guides/uploads-retention-policy.md) | Uploads Retention / OrphanScan configuration |
 
 ## screenshots/
 

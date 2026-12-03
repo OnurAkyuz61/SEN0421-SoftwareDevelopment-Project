@@ -13,7 +13,7 @@ namespace ServiceDesk.Tests;
 // sıfırlama" tablosu) bu veriye dayanıyor. Biri DevDataSeeder'ı değiştirip
 // demo hesabı, rolü, şifresi ya da örnek veri dağılımını bozarsa bu test kırılır.
 //
-// Boş bir (bellekte) veritabanına, demo-sifirla script'inin yaptığı gibi,
+// Boş bir (bellekte) veritabanına, reset-demo script'inin yaptığı gibi,
 // seed uygulanır.
 public class DemoVeriSabitlemeTests : IDisposable
 {

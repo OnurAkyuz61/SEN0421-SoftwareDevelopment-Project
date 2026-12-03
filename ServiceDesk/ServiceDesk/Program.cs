@@ -12,7 +12,7 @@ using ServiceDesk.Services.Notifications;
 
 // ───── "--seed" ANAHTARI ────────────────────────────────────────────────
 // "dotnet run -- --seed" uygulamayı başlatmadan yalnızca örnek veriyi üretir
-// ve çıkar; demo-sifirla script'i bu yolu kullanır. Bayrak host'un
+// ve çıkar; reset-demo script'i bu yolu kullanır. Bayrak host'un
 // yapılandırma sağlayıcısına geçmesin diye argümanlardan ayıklanır.
 var seedOnly = args.Contains("--seed");
 var hostArgs = args.Where(a => a != "--seed").ToArray();

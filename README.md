@@ -15,7 +15,7 @@
 
 ## Project Status
 
-Sprints 1–4 are complete; the application is in its **ready-for-delivery** final version. UAT passed 96/96; it was also run manually on macOS ([24 scenarios, 5 findings fixed](docs/test/uat-manuel-kosu-macos.md)). The QA package and delivery documents are under `docs/`.
+Sprints 1–4 are complete; the application is in its **ready-for-delivery** final version. UAT passed 96/96; it was also run manually on macOS ([24 scenarios, 5 findings fixed](docs/test/manual-uat-run-macos.md)). The QA package and delivery documents are under `docs/`.
 
 ### What is ready
 - Sign-in: email + password → OTP channel selection → 6-digit code; role-based redirect (`Admin`/`Agent` → Dashboard, `User` → Portal)
@@ -37,7 +37,7 @@ Sprints 1–4 are complete; the application is in its **ready-for-delivery** fin
 
 ### Known limitations (out of scope)
 
-> **Simulation:** SMS, WhatsApp and antivirus scanning are not connected to a real provider; messages / scans are written to the application log, and in Development the OTP code appears on screen as a "Demo code". The interfaces are ready for a real provider. **Email can be sent through real SMTP** (`Messaging:Email:Mode = Smtp`). Details: [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md)
+> **Simulation:** SMS, WhatsApp and antivirus scanning are not connected to a real provider; messages / scans are written to the application log, and in Development the OTP code appears on screen as a "Demo code". The interfaces are ready for a real provider. **Email can be sent through real SMTP** (`Messaging:Email:Mode = Smtp`). Details: [docs/guides/smtp-and-simulation.md](docs/guides/smtp-and-simulation.md)
 
 - **No SSO / Active Directory** — authentication is a local account + OTP
 - **No real SMS / WhatsApp** — simulation only (Development demo code / log)
@@ -79,9 +79,9 @@ ServiceDesk is an IT service desk application aligned with ISO 9001 processes. U
 
 | | |
 |---|---|
-| ![Support dashboard overview](docs/screenshots/04-dashboard.jpg) | ![Request details](docs/screenshots/06-talep-detay.jpg) |
+| ![Support dashboard overview](docs/screenshots/04-dashboard.jpg) | ![Request details](docs/screenshots/06-request-details.jpg) |
 | Support dashboard: KPI, SLA, CSAT | Request details: escalation, assignment, priority |
-| ![User portal](docs/screenshots/03-portal-taleplerim.jpg) | ![Management review](docs/screenshots/18-yonetim-gozden-gecirme.jpg) |
+| ![User portal](docs/screenshots/03-portal-my-requests.jpg) | ![Management review](docs/screenshots/18-management-review.jpg) |
 | User portal | Management review (ISO 9001 cl. 9.3) |
 
 All screens (19): [docs/screenshots/README.md](docs/screenshots/README.md)
@@ -93,7 +93,7 @@ All screens (19): [docs/screenshots/README.md](docs/screenshots/README.md)
 Project folder: `ServiceDesk/ServiceDesk`
 
 ### One click (Windows)
-Double-click `kurulum.bat` ("setup"), then:
+Double-click `setup.bat`, then:
 
 ```bash
 dotnet run
@@ -102,12 +102,12 @@ dotnet run
 ### One click (macOS / Linux)
 ```bash
 cd ServiceDesk/ServiceDesk
-chmod +x kurulum.sh
-./kurulum.sh
+chmod +x setup.sh
+./setup.sh
 dotnet run
 ```
 
-> `kurulum.sh` is the counterpart of `kurulum.bat`: it downloads the packages, prepares `dotnet-ef` 10.0.14, generates a migration if there is a pending model change and updates the database. LocalDB only runs on Windows, so on macOS / Linux the connection string must be changed; the two options (SQL Server in Docker or SQLite) are described step by step in the comment at the top of `kurulum.sh`. The script does not silently skip the Windows-specific LocalDB step: it reports the platform and warns if no connection string is set.
+> `setup.sh` is the counterpart of `setup.bat`: it downloads the packages, prepares `dotnet-ef` 10.0.14, generates a migration if there is a pending model change and updates the database. LocalDB only runs on Windows, so on macOS / Linux the connection string must be changed; the two options (SQL Server in Docker or SQLite) are described step by step in the comment at the top of `setup.sh`. The script does not silently skip the Windows-specific LocalDB step: it reports the platform and warns if no connection string is set.
 
 ### macOS / Linux: running SQL Server in Docker
 
@@ -127,15 +127,15 @@ LocalDB only exists on Windows. On macOS and Linux the same engine (SQL Server 2
 4. Setup and run:
    ```bash
    cd ServiceDesk/ServiceDesk
-   chmod +x kurulum.sh && ./kurulum.sh
+   chmod +x setup.sh && ./setup.sh
    dotnet run
    ```
 5. **Verify the setup:** in the browser `http://localhost:5220/health` → `"status": "Healthy"`, `"databaseConnected": true`, `"pending": 0`.
 
 | Platform | Verified | Note |
 |---|---|---|
-| Windows 11 + LocalDB | `kurulum.bat` + `/health` | Default path |
-| macOS / Linux + Docker SQL Server 2022 | `kurulum.sh` + `/health` | **Verified** (3 December 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migrations, none pending · [manual UAT run](docs/test/uat-manuel-kosu-macos.md) |
+| Windows 11 + LocalDB | `setup.bat` + `/health` | Default path |
+| macOS / Linux + Docker SQL Server 2022 | `setup.sh` + `/health` | **Verified** (3 December 2026, macOS Apple Silicon, .NET 10): `Healthy`, 37 migrations, none pending · [manual UAT run](docs/test/manual-uat-run-macos.md) |
 
 To stop: `docker compose -f docker-compose.sqlserver.yml down` (add `-v` to delete the data as well).
 
@@ -168,8 +168,8 @@ Used to run the demo or a test scenario again from scratch with clean data: the 
 
 ```bash
 cd ServiceDesk/ServiceDesk
-demo-sifirla.bat            # Windows
-./demo-sifirla.sh           # macOS / Linux (first: chmod +x demo-sifirla.sh)
+reset-demo.bat            # Windows
+./reset-demo.sh           # macOS / Linux (first: chmod +x reset-demo.sh)
 ```
 
 > ⚠️ **All data in the database is permanently deleted** (requests, users, attachments, audit records). It cannot be undone. The script asks for confirmation before running; if you don't confirm, it does not touch the database.
@@ -177,8 +177,8 @@ demo-sifirla.bat            # Windows
 **1000+ requests for a load test** (SDS-354 performance measurement) — the target number of requests is given as a parameter:
 
 ```bash
-demo-sifirla.bat 1000       # Windows
-./demo-sifirla.sh 1000      # macOS / Linux
+reset-demo.bat 1000       # Windows
+./reset-demo.sh 1000      # macOS / Linux
 ```
 
 The same setting can be given without the script: `appsettings.Development.json` → `DevData:SeedTicketCount` or the environment variable `DevData__SeedTicketCount`. If the value is `0` (default) today's volume is generated: 18 requests. Because the sample data `Random` seed is fixed, the same number of requests produces the same data on every reset.
@@ -199,27 +199,27 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 - **Unit tests:** pure rule classes, chatbot (with a fake LLM client), time rules of the background services
 - **Integration tests** (`ServiceDesk.Tests/Integration`): the application starts in memory with `WebApplicationFactory`, the database is in-memory SQLite (no SQL Server needed). Sign-in + OTP flow, authorization matrix, request lifecycle, chatbot flow
 - **Security audit:** it is checked automatically that every POST endpoint is protected by antiforgery or the JSON body rule
-- **Coverage report:** `ServiceDesk/kapsam-raporu.bat` → `ServiceDesk/TestResults/KapsamRaporu/index.html`
-- **Chatbot answer quality (SDS-258):** [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md)
-- **User acceptance test (SDS-356):** [`docs/test/uat-kabul-testi.md`](docs/test/uat-kabul-testi.md) — role-based acceptance scenarios and the results table
-- **Management review demo scenario (SDS-265):** [`docs/sunum/yonetim-gozden-gecirme-demo.md`](docs/sunum/yonetim-gozden-gecirme-demo.md) — presentation flow of the cl. 9.3 package and screen ↔ CSV mapping
-- **Performance and indexes (SDS-354 / SDS-355):** [`docs/raporlar/performans-raporu.md`](docs/raporlar/performans-raporu.md) — measurement with 1000 requests, query counts, index decisions
+- **Coverage report:** `ServiceDesk/coverage-report.bat` → `ServiceDesk/TestResults/CoverageReport/index.html`
+- **Chatbot answer quality (SDS-258):** [`docs/reports/chatbot-answer-quality.md`](docs/reports/chatbot-answer-quality.md)
+- **User acceptance test (SDS-356):** [`docs/test/uat-acceptance-test.md`](docs/test/uat-acceptance-test.md) — role-based acceptance scenarios and the results table
+- **Management review demo scenario (SDS-265):** [`docs/presentation/management-review-demo.md`](docs/presentation/management-review-demo.md) — presentation flow of the cl. 9.3 package and screen ↔ CSV mapping
+- **Performance and indexes (SDS-354 / SDS-355):** [`docs/reports/performance-report.md`](docs/reports/performance-report.md) — measurement with 1000 requests, query counts, index decisions
 
 ### Sprint 4 delivery documents
 
 | Document | Content |
 |---|---|
-| [docs/kilavuzlar/uploads-saklama-politikasi.md](docs/kilavuzlar/uploads-saklama-politikasi.md) | Uploads Retention / OrphanScan configuration |
-| [docs/sunum/e2e-sunum-checklist.md](docs/sunum/e2e-sunum-checklist.md) | Manual E2E presentation checklist |
-| [docs/kilavuzlar/kullanici-kilavuzu.md](docs/kilavuzlar/kullanici-kilavuzu.md) | Portal / Agent / Administrator — what is where |
-| [docs/sunum/sunum-senaryosu.md](docs/sunum/sunum-senaryosu.md) | 8–10 min demo scenario (fixed screen order) |
-| [docs/raporlar/surum-notlari-sprint1-4.md](docs/raporlar/surum-notlari-sprint1-4.md) | Sprint 1–4 release notes |
-| [docs/standartlar/rtm-final.md](docs/standartlar/rtm-final.md) | Requirements traceability matrix (FR/NFR) |
-| [docs/standartlar/ieee-1016-tasarim.md](docs/standartlar/ieee-1016-tasarim.md) | IEEE 1016 style software design description |
-| [docs/standartlar/ieee-1012-vv-raporu.md](docs/standartlar/ieee-1012-vv-raporu.md) | IEEE 1012 style V&V / test report |
-| [docs/raporlar/sprint4-ilerleme-ve-final-rapor.md](docs/raporlar/sprint4-ilerleme-ve-final-rapor.md) | Sprint 4 progress + final project report |
-| [docs/sunum/sunum-slaytlari.md](docs/sunum/sunum-slaytlari.md) | Presentation slide outline |
-| [docs/raporlar/retrospektif-lessons-learned.md](docs/raporlar/retrospektif-lessons-learned.md) | Retrospective and lessons learned |
+| [docs/guides/uploads-retention-policy.md](docs/guides/uploads-retention-policy.md) | Uploads Retention / OrphanScan configuration |
+| [docs/presentation/e2e-presentation-checklist.md](docs/presentation/e2e-presentation-checklist.md) | Manual E2E presentation checklist |
+| [docs/guides/user-guide.md](docs/guides/user-guide.md) | Portal / Agent / Administrator — what is where |
+| [docs/presentation/demo-script.md](docs/presentation/demo-script.md) | 8–10 min demo scenario (fixed screen order) |
+| [docs/reports/release-notes-sprint1-4.md](docs/reports/release-notes-sprint1-4.md) | Sprint 1–4 release notes |
+| [docs/standards/rtm-final.md](docs/standards/rtm-final.md) | Requirements traceability matrix (FR/NFR) |
+| [docs/standards/ieee-1016-design.md](docs/standards/ieee-1016-design.md) | IEEE 1016 style software design description |
+| [docs/standards/ieee-1012-vv-report.md](docs/standards/ieee-1012-vv-report.md) | IEEE 1012 style V&V / test report |
+| [docs/reports/sprint4-progress-and-final-report.md](docs/reports/sprint4-progress-and-final-report.md) | Sprint 4 progress + final project report |
+| [docs/presentation/slides.md](docs/presentation/slides.md) | Presentation slide outline |
+| [docs/reports/retrospective-lessons-learned.md](docs/reports/retrospective-lessons-learned.md) | Retrospective and lessons learned |
 
 ### Quality assurance (QA) — single command
 
@@ -227,23 +227,23 @@ Windows:
 
 ```bat
 cd ServiceDesk
-qa-kontrol.bat
+qa-check.bat
 ```
 
-macOS / Linux: `cd ServiceDesk && ./qa-kontrol.sh`
+macOS / Linux: `cd ServiceDesk && ./qa-check.sh`
 
-Build → all tests → NuGet vulnerability scan → outdated packages → **running the migration chain from scratch on an empty database + model/migration diff** → `/health`. Everything is written to a single `qa-sonuc-DATE.txt` file.
+Build → all tests → NuGet vulnerability scan → outdated packages → **running the migration chain from scratch on an empty database + model/migration diff** → `/health`. Everything is written to a single `qa-result-DATE.txt` file.
 
 | Document | Content |
 |---|---|
 | [docs/qa/README.md](docs/qa/README.md) | QA week summary, tools, file map |
-| [docs/qa/guvenlik-incelemesi.md](docs/qa/guvenlik-incelemesi.md) | OWASP Top 10: IDOR, XSS, CSRF, open redirect; vulnerabilities found and fixed |
-| [docs/qa/kutuphane-taramasi.md](docs/qa/kutuphane-taramasi.md) | jQuery / Bootstrap / jquery-validation / NuGet version and CVE scan |
-| [docs/qa/smoke-testleri.md](docs/qa/smoke-testleri.md) | Sign-in, password, session, queue, approval, escalation, catalog, notification smokes ↔ tests |
-| [docs/qa/tarayici-uyumlulugu.md](docs/qa/tarayici-uyumlulugu.md) | Chrome / Firefox / Safari (WebKit) / Edge scan: broken links, 404, console errors, CSP |
-| [docs/qa/bug-bash-sureci.md](docs/qa/bug-bash-sureci.md) | Prioritization, distribution, regression, closing |
-| [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](docs/kilavuzlar/canliya-cikis-kontrol-listesi.md) | DevLogin / seed off, HTTPS / HSTS, secrets, backup |
-| [docs/kilavuzlar/smtp-ve-simulasyon.md](docs/kilavuzlar/smtp-ve-simulasyon.md) | SMTP Logging ↔ Smtp, test SMTP server, simulation scope |
+| [docs/qa/security-review.md](docs/qa/security-review.md) | OWASP Top 10: IDOR, XSS, CSRF, open redirect; vulnerabilities found and fixed |
+| [docs/qa/library-scan.md](docs/qa/library-scan.md) | jQuery / Bootstrap / jquery-validation / NuGet version and CVE scan |
+| [docs/qa/smoke-tests.md](docs/qa/smoke-tests.md) | Sign-in, password, session, queue, approval, escalation, catalog, notification smokes ↔ tests |
+| [docs/qa/browser-compatibility.md](docs/qa/browser-compatibility.md) | Chrome / Firefox / Safari (WebKit) / Edge scan: broken links, 404, console errors, CSP |
+| [docs/qa/bug-bash-process.md](docs/qa/bug-bash-process.md) | Prioritization, distribution, regression, closing |
+| [docs/guides/go-live-checklist.md](docs/guides/go-live-checklist.md) | DevLogin / seed off, HTTPS / HSTS, secrets, backup |
+| [docs/guides/smtp-and-simulation.md](docs/guides/smtp-and-simulation.md) | SMTP Logging ↔ Smtp, test SMTP server, simulation scope |
 
 **Security headers:** every response sends `Content-Security-Policy` (per-request nonce), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (`Services/SecurityHeaders.cs`). Inline `onclick` / `onsubmit` are **not used**; confirmation dialogs are written with `data-confirm="…"` (`wwwroot/js/ui-actions.js`). If a new inline `<script>` is needed, `nonce="@Context.CspNonce()"` must be added.
 
@@ -318,7 +318,7 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # development
 
 ### Scope and limitations
 - Answers are based only on **published** knowledge base articles; draft articles are not used.
-- Article search is keyword matching (no SQL Server full-text): inflected words may be missed, generic words may bring unrelated articles. Measurement: [`docs/raporlar/chatbot-cevap-kalitesi.md`](docs/raporlar/chatbot-cevap-kalitesi.md).
+- Article search is keyword matching (no SQL Server full-text): inflected words may be missed, generic words may bring unrelated articles. Measurement: [`docs/reports/chatbot-answer-quality.md`](docs/reports/chatbot-answer-quality.md).
 - Daily limit counters are in server memory; they reset when the application restarts.
 - With a real provider, the question text goes to an external service; not writing personal data is left to the user (masking is for logs and the unanswered-question record).
 - Attachments cannot be sent to the chatbot.
@@ -341,20 +341,20 @@ SEN0421-SoftwareDevelopment-Project/
 ├── global.json                   .NET SDK version (10.0 and above)
 ├── docker-compose.sqlserver.yml  SQL Server 2022 (Docker) for macOS / Linux
 ├── ServiceDesk/
-│   ├── ServiceDesk/              Application (ASP.NET Core 10 MVC) — kurulum.* and demo-sifirla.* scripts are here
+│   ├── ServiceDesk/              Application (ASP.NET Core 10 MVC) — setup.* and reset-demo.* scripts are here
 │   ├── ServiceDesk.Tests/        Unit + integration tests (xUnit, WebApplicationFactory)
-│   ├── qa-kontrol.bat / .sh      One-command QA: build, tests, package scan, migration, /health
-│   └── kapsam-raporu.bat         Code coverage report
+│   ├── qa-check.bat / .sh      One-command QA: build, tests, package scan, migration, /health
+│   └── coverage-report.bat         Code coverage report
 ├── docs/                         Delivery documents — index: docs/README.md
-│   ├── raporlar/                 Final report, release notes, retrospective, performance, chatbot quality
-│   ├── standartlar/              IEEE 1016 design, IEEE 1012 V&V, requirements traceability matrix
+│   ├── reports/                 Final report, release notes, retrospective, performance, chatbot quality
+│   ├── standards/              IEEE 1016 design, IEEE 1012 V&V, requirements traceability matrix
 │   ├── test/                     User acceptance test (UAT)
 │   ├── qa/                       QA week: security, libraries, smoke, browsers, bug bash
-│   ├── sunum/                    Slide outline, demo scenario, E2E checklist
-│   ├── kilavuzlar/               User guide, go-live, SMTP, uploads retention
+│   ├── presentation/                    Slide outline, demo scenario, E2E checklist
+│   ├── guides/               User guide, go-live, SMTP, uploads retention
 │   └── screenshots/              Presentation / README screenshots
 └── tools/
-    └── tarayici-testi/           Whole-site scan with Playwright (4 browsers × 4 roles)
+    └── browser-test/           Whole-site scan with Playwright (4 browsers × 4 roles)
 ```
 
 Full list of documents: [docs/README.md](docs/README.md)

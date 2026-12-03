@@ -1,0 +1,84 @@
+@echo off
+rem ───── DEMO VERITABANINI SIFIRLAMA (Windows) ─────────────────────────────
+rem Veritabanini siler, migration'lari bastan uygular ve ornek veriyi uretir.
+rem Kullanim:
+rem   reset-demo.bat          -> varsayilan hacim (yaklasik 18 talep)
+rem   reset-demo.bat 1000     -> 1000 talep (yuk denemesi, SDS-354)
+rem DIKKAT: veritabanindaki butun veri kalici olarak silinir.
+
+cd /d "%~dp0"
+
+set TALEP=%~1
+if "%TALEP%"=="" set TALEP=0
+
+echo.
+echo ==========================================================
+echo  DEMO VERITABANI SIFIRLAMA
+echo ==========================================================
+echo  Veritabani: ServiceDeskDb (localdb\MSSQLLocalDB)
+if "%TALEP%"=="0" (
+    echo  Uretilecek talep sayisi: varsayilan hacim
+) else (
+    echo  Uretilecek talep sayisi: %TALEP%
+)
+echo.
+echo  Bu islem veritabanindaki BUTUN veriyi kalici olarak siler:
+echo  talepler, kullanicilar, ekler, denetim kayitlari.
+echo  Geri alinamaz.
+echo ==========================================================
+echo.
+
+set ONAY=
+set /p ONAY="Devam etmek icin E yazip Enter'a bas (iptal icin Enter): "
+if /i not "%ONAY%"=="E" goto :iptal
+
+echo.
+echo [1/5] dotnet-ef araci kontrol ediliyor...
+dotnet tool restore
+if errorlevel 1 (
+    echo Yerel arac yuklenemedi, dotnet-ef global olarak kuruluyor...
+    dotnet tool install --global dotnet-ef --version 10.0.14 >nul 2>&1
+    dotnet tool update --global dotnet-ef --version 10.0.14 >nul 2>&1
+)
+dotnet ef --version >nul 2>&1 || goto :arac_yok
+
+echo [2/5] LocalDB baslatiliyor...
+sqllocaldb start MSSQLLocalDB
+
+echo [3/5] Veritabani siliniyor...
+dotnet ef database drop --force || goto :hata
+
+echo [4/5] Migration'lar uygulaniyor...
+dotnet ef database update || goto :hata
+
+echo [5/5] Ornek veri uretiliyor (bu adim 1000+ talepte biraz surebilir)...
+set DevData__SeedTicketCount=%TALEP%
+set ASPNETCORE_ENVIRONMENT=Development
+rem "--seed" web sunucusunu baslatmaz: veriyi uretip cikar
+dotnet run -- --seed || goto :hata
+
+echo.
+echo TAMAM! Demo veritabani sifirlandi.
+echo Uygulamayi baslatmak icin:  dotnet run
+pause
+exit /b 0
+
+:iptal
+echo.
+echo Iptal edildi. Veritabanina dokunulmadi.
+pause
+exit /b 0
+
+:arac_yok
+echo.
+echo HATA: dotnet-ef bulunamadi.
+echo Elle kurmak icin:  dotnet tool install --global dotnet-ef --version 10.0.14
+echo Surum 10.0.14 olmali: uygulamadaki EF Core ile ayni surum.
+pause
+exit /b 1
+
+:hata
+echo.
+echo HATA olustu. Yukaridaki ciktiyi kopyalayip gonder.
+pause
+exit /b 1
