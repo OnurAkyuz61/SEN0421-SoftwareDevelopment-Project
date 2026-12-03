@@ -126,7 +126,7 @@
                 // "Kapanan talep" gibi düz metin yanlış eşleşmesin
                 if (!p.loose) {
                     // Yer tutucu başka bir cümle parçasını yutmasın
-                    if (v.length > 60 || v.indexOf(' · ') >= 0) { ok = false; break; }
+                    if (v.length > 60 || v.indexOf(' · ') >= 0 || /[.:;!?]\s/.test(v)) { ok = false; break; }
                     // Kısa kalıplarda ("{0} talep") yer tutucu sayı / kod ya da
                     // sözlükteki bir değer olmalı: "Kapanan talep" yanlış eşleşmesin
                     if (p.short && !/[\d#%]/.test(v) && !/^[A-Z]{2,}-\d/.test(v) && exactOrMonth(v) == null) { ok = false; break; }
@@ -139,47 +139,56 @@
         return null;
     }
 
-    // Parça parça çeviri: "Kritik · Yüksek risk", "• Orta: ilk yanıt 30 dk"
-    var SPLIT = /((?<=[.;!?])\s+|\s+·\s+|:\s+|,\s+|\s+—\s+|\s+–\s+|\s+→\s+|\s*\/\s*|\s*\(\s*|\s*\)\s*|^\s*[•\-]\s+|\n)/;
-    function byPieces(s) {
-        var parts = s.split(SPLIT);
+    // Parça parça çeviri. Önce cümlelere bölünür ("Talep 5 dakikadır
+    // gecikmede. Atanan: Ayşe."), her cümle sözlükte aranır; bulunamayan cümle
+    // ayraçlardan ("Kritik · Yüksek risk", "• Orta: ilk yanıt 30 dk") bölünür.
+    var SENTENCE = /((?<=[.;!?])\s+)/;
+    var SPLIT = /(\s+·\s+|:\s+|,\s+|\s+—\s+|\s+–\s+|\s+→\s+|\s*\/\s*|\s*\(\s*|\s*\)\s*|^\s*[•\-]\s+|\n)/;
+    function bySplit(s, re, inner) {
+        var parts = s.split(re);
         if (parts.length < 2) { return null; }
         var changed = false;
         for (var i = 0; i < parts.length; i += 2) {
             var piece = parts[i];
             if (!piece || !LETTERS.test(piece)) { continue; }
-            var t = exactOrMonth(piece) || byPattern(piece, 2);
+            var t = exactOrMonth(piece) || byPattern(piece, 1) || (inner ? inner(piece) : null);
             if (t) { parts[i] = t; changed = true; }
         }
         return changed ? parts.join('') : null;
+    }
+    function byPieces(s) {
+        return bySplit(s, SENTENCE, function (sent) { return bySplit(sent, SPLIT); }) || bySplit(s, SPLIT);
     }
 
     var cache = Object.create(null);
     function translate(s, depth) {
         if (!s || !LETTERS.test(s)) { return null; }
-        if (depth === undefined && s in cache) { return cache[s]; }
-        var r = exactOrMonth(s) || byPattern(s, depth || 0) || (depth ? null : byPieces(s));
-        if (depth === undefined) { cache[s] = r; }
-        return r;
+        return exactOrMonth(s) || byPattern(s, depth || 0) || (depth ? null : byPieces(s));
     }
 
     function translateLoose(raw) {
         var key = raw.replace(/\s+/g, ' ').trim();
-        if (!key) { return null; }
-        var t = translate(key);
-        if (t == null && raw.indexOf('\n') >= 0) {
-            // Çok satırlı metin (sohbet cevapları): satır satır
-            var lines = raw.split('\n');
-            var any = false;
-            for (var i = 0; i < lines.length; i++) {
-                var lt = translate(lines[i].trim());
-                if (lt != null) { lines[i] = lines[i].replace(lines[i].trim(), lt); any = true; }
-            }
-            return any ? lines.join('\n') : null;
-        }
-        if (t == null) { return null; }
+        if (!key || !LETTERS.test(key)) { return null; }
         var lead = /^\s*/.exec(raw)[0], trail = /\s*$/.exec(raw)[0];
-        return lead + t + trail;
+        var t = key in cache ? cache[key] : null;
+        if (t == null) { t = exactOrMonth(key) || byPattern(key, 0); }
+        if (t == null) {
+            // Görünümde birkaç satıra yayılmış metin: satır satır (sözlük de
+            // satır satır çıkarıldı), sonra cümle / parça
+            var lines = raw.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+            if (lines.length > 1) {
+                var any = false;
+                lines = lines.map(function (l) {
+                    var lt = translate(l);
+                    if (lt != null) { any = true; return lt; }
+                    return l;
+                });
+                if (any) { t = lines.join(raw.indexOf('\n\n') >= 0 || /\n\s*[•\-\d]/.test(raw) ? '\n' : ' '); }
+            }
+        }
+        if (t == null) { t = byPieces(key); }
+        cache[key] = t;
+        return t == null ? null : lead + t + trail;
     }
 
     window.sdT = function (s) { return translateLoose(String(s)) || s; };
@@ -230,12 +239,15 @@
 
     function walk(rootNode) {
         if (rootNode.nodeType === 3) { doText(rootNode); return; }
-        if (rootNode.nodeType !== 1 || SKIP[rootNode.tagName]) { return; }
+        if (rootNode.nodeType !== 1) { return; }
+        if (SKIP[rootNode.tagName]) { if (!skipped(rootNode.parentElement || rootNode)) { doAttrs(rootNode); } return; }
         if (skipped(rootNode)) { return; }
         doAttrs(rootNode);
         var w = document.createTreeWalker(rootNode, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
                 if (n.nodeType === 1) {
+                    // TEXTAREA içeriği çevrilmez ama placeholder / title çevrilir
+                    if (SKIP[n.tagName] && !n.hasAttribute('data-no-i18n')) { doAttrs(n); }
                     return (SKIP[n.tagName] || n.hasAttribute('data-no-i18n')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
                 }
                 return NodeFilter.FILTER_ACCEPT;
