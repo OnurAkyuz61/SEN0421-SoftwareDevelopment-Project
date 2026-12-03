@@ -76,7 +76,7 @@ public class PortalSmokeTests : IClassFixture<ServiceDeskFactory>
 
         // Hatalar TÜRKÇE: alan adı zaten [Display] ile Türkçeydi ama .NET'in
         // varsayılan metinleri İngilizce geliyordu (bkz. TurkishValidation)
-        Assert.Contains("Başlık alanı zorunludur", html);
+        Assert.Contains("Konu alanı zorunludur", html);       // etiket "Konu"
         Assert.Contains("Açıklama alanı zorunludur", html);
         Assert.Contains("Bu alan boş bırakılamaz", html);          // kategori seçilmedi
 

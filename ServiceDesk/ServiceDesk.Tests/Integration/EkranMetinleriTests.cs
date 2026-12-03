@@ -120,7 +120,7 @@ public class EkranMetinleriTests : IClassFixture<ServiceDeskFactory>
 
         var html = WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync());
 
-        Assert.Contains("Başlık alanı zorunludur.", html);
+        Assert.Contains("Konu alanı zorunludur.", html);
         Assert.Contains("Açıklama alanı zorunludur.", html);
         // .NET'in İngilizce varsayılanı hiçbir yerde kalmadı
         Assert.DoesNotContain("field is required", html);

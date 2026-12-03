@@ -226,7 +226,8 @@ public class Ticket
     [StringLength(20), Display(Name = "Talep No")]
     public string? Number { get; set; }
 
-    [Required, StringLength(150), Display(Name = "Başlık")]
+    // Ekranlarda "Konu" diye geçiyor; doğrulama mesajı da aynı adı kullanır
+    [Required, StringLength(150), Display(Name = "Konu")]
     public string Title { get; set; } = "";
 
     [Required, Display(Name = "Açıklama")]
