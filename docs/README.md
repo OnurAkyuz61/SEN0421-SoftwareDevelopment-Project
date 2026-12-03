@@ -27,7 +27,7 @@ ServiceDesk (SDS-07) projesinin bütün belgeleri bu klasörde, amaca göre grup
 | Belge | İçerik |
 |---|---|
 | [uat-kabul-testi.md](test/uat-kabul-testi.md) | Rol bazlı kullanıcı kabul testi (UAT, 96 senaryo) ve bulgular (SDS-356) |
-| [uat-manuel-kosu-macos.md](test/uat-manuel-kosu-macos.md) | UAT'nin gerçek uygulamada elle koşulması (macOS, 3 Aralık 2026): 22 senaryo, 4 bulgu ve düzeltmeleri |
+| [uat-manuel-kosu-macos.md](test/uat-manuel-kosu-macos.md) | UAT'nin gerçek uygulamada elle koşulması (macOS, 3 Aralık 2026): 24 senaryo, 5 bulgu ve düzeltmeleri |
 
 ## qa/ — kalite güvencesi haftası
 

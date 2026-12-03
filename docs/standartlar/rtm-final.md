@@ -34,6 +34,7 @@ Yüksek düzey: işlevsel (FR) / işlevsel olmayan (NFR) ↔ kod ↔ test. Detay
 | **NFR-REL-01** | `/health`, Production readiness | `HealthEndpoint`, `ProductionReadiness` | `HealthUcuTests`, `CanliOrtamTests` |
 | **NFR-OPS-01** | Cross-platform kurulum | `kurulum.*`, Docker compose | README doğrulama tablosu |
 | **NFR-QA-01** | Otomatik regresyon paketi | `ServiceDesk.Tests` | `qa-kontrol.*`, UAT 96/96 |
+| **NFR-UX-01** | Türkçe / İngilizce arayüz, okunur açık / koyu tema | `wwwroot/js/i18n.js`, `wwwroot/i18n/en.json`, `theme.css` | Manuel koşu `docs/test/uat-manuel-kosu-macos.md` (B-05, İngilizce mod taraması) |
 
 ## Kapsam dışı (bilinçli)
 

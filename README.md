@@ -16,7 +16,7 @@
 
 ## Proje Durumu
 
-Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; macOS üzerinde elle de koşuldu ([22 senaryo, 4 bulgu düzeltildi](docs/test/uat-manuel-kosu-macos.md)). QA paketi ve teslim belgeleri `docs/` altındadır.
+Sprint 1–4 tamamlandı; uygulama **teslime hazır** final sürümündedir. UAT 96/96 geçti; macOS üzerinde elle de koşuldu ([24 senaryo, 5 bulgu düzeltildi](docs/test/uat-manuel-kosu-macos.md)). QA paketi ve teslim belgeleri `docs/` altındadır.
 
 ### Hazır olanlar
 - Giriş: e-posta + şifre → OTP kanal seçimi → 6 haneli kod; rol bazlı yönlendirme (`Admin`/`Agent` → Dashboard, `User` → Portal)

@@ -16,7 +16,7 @@
 
 ## Project Status
 
-Sprints 1–4 are complete; the application is in its **ready-for-delivery** final version. UAT passed 96/96; it was also run manually on macOS ([22 scenarios, 4 findings fixed](docs/test/uat-manuel-kosu-macos.en.md)). The QA package and delivery documents are under `docs/`.
+Sprints 1–4 are complete; the application is in its **ready-for-delivery** final version. UAT passed 96/96; it was also run manually on macOS ([24 scenarios, 5 findings fixed](docs/test/uat-manuel-kosu-macos.en.md)). The QA package and delivery documents are under `docs/`.
 
 ### What is ready
 - Sign-in: email + password → OTP channel selection → 6-digit code; role-based redirect (`Admin`/`Agent` → Dashboard, `User` → Portal)

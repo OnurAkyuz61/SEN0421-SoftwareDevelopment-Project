@@ -38,8 +38,10 @@
 | 20 | D-15 | Yönetici | `/Approvals` | Bekleyen değişiklikler, kurallar açıklaması | 4 bekleyen talep; penceresi geçenler için "onay verilemez" uyarısı. Bilgi kutusu koyu temada beyaz çıkıyordu → **B-03** | Geçti (düzeltmeden sonra) |
 | 21 | K (bilgi bankası) | Yönetici | `/Knowledge` | Yayındaki makaleler, kullanım sayıları | 4 makale, kategori ve kullanım sayısıyla | Geçti |
 | 22 | Y (kullanıcılar) | Yönetici | `/Users` | Kullanıcı listesi, son giriş denemeleri | 3 kullanıcı; son girişler ve giriş denemeleri listeleniyor | Geçti |
+| 23 | Tema | Yönetici | Koyu tema → bildirim zili ve kullanıcı menüsü | Bütün yazılar okunur (kontrast ≥ 4.5:1) | Bildirim başlıkları ve kullanıcı adı koyu zemin üstünde neredeyse siyahtı (1,05:1) → **B-05**. Düzeltmeden sonra 35 sayfa + açık menüler + sohbet penceresi otomatik ölçüldü: eşik altı yazı yok | Geçti (düzeltmeden sonra) |
+| 24 | Dil | Hepsi | Üst bar → **TR / EN** → giriş, panel, portal, raporlar | Arayüz İngilizceye geçer, kullanıcı verisi değişmez | Giriş ekranı, menüler, KPI kartları, grafik etiketleri, form ipuçları ve doğrulama mesajları İngilizce; talep başlıkları / yorumlar / makale gövdeleri olduğu gibi. 46 sayfanın İngilizce modda taramasında kalan Türkçe metinler yalnızca kullanıcı verisi | Geçti |
 
-**Özet:** 22 senaryo koşuldu · 22 geçti (4'ü bulunan hata düzeltildikten sonra) · 0 kaldı. Dört düzeltme, uygulama yeniden derlenip başlatıldıktan sonra aynı ekranlarda tekrar kontrol edildi: SLA sürümü `v1` görünüyor, bilgi kutusu koyu temada temaya uyuyor, portalda efor etiketi yok, boş formda "Konu alanı zorunludur." çıkıyor.
+**Özet:** 24 senaryo koşuldu · 24 geçti (5'i bulunan hata düzeltildikten sonra) · 0 kaldı. Dört düzeltme, uygulama yeniden derlenip başlatıldıktan sonra aynı ekranlarda tekrar kontrol edildi: SLA sürümü `v1` görünüyor, bilgi kutusu koyu temada temaya uyuyor, portalda efor etiketi yok, boş formda "Konu alanı zorunludur." çıkıyor.
 
 ## Bulgular
 
@@ -49,6 +51,7 @@
 | B-02 | Portal talep detayı | Destek personelinin girdiği harcanan süre ("45 dk") talep sahibine görünüyordu; efor iç iş kaydı | `_CommentThread`: etiket yalnızca destek / yöneticiye | `PortalEforGizlilikTests` |
 | B-03 | Onaylar, onay zinciri kuralları, mesaj kuyruğu, talep detayı | `alert-light` bilgi kutusu koyu temada beyaz kalıyordu | `theme.css`: `.alert-light` temaya bağlandı | — (görsel) |
 | B-04 | Yeni talep formu | Etiket "Konu", doğrulama mesajı "Başlık alanı zorunludur" | `Ticket.Title` görünen adı "Konu" | `PortalSmokeTests`, `EkranMetinleriTests` güncellendi |
+| B-05 | Bildirim zili, kullanıcı menüsü, boş durumlar, raporlar (koyu tema) | Bootstrap 5.1 açılır menüye ve `text-body` / `text-success` / `code` yardımcılarına sabit renk yazıyor; koyu temada yazılar okunmuyordu (1,05:1 – 4,07:1) | `theme.css`: açılır menü rengi ve bu yardımcılar tema değişkenlerine bağlandı | — (görsel; sayfa taramasıyla ölçüldü) |
 
 Test aracıyla ilgili not: Chrome eklentisinin klavye girdisi bazı Türkçe karakterleri ve bazı tıklamaları iletmedi; bu adımlar sayfa içinden (form gönderimi / değer atama) yapıldı. Uygulama kaynaklı bir sorun değildir.
 

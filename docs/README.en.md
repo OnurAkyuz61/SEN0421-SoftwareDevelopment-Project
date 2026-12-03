@@ -27,7 +27,7 @@ All documents of the ServiceDesk (SDS-07) project are in this folder, grouped by
 | Document | Content |
 |---|---|
 | [uat-kabul-testi.en.md](test/uat-kabul-testi.en.md) | Role-based user acceptance test (UAT, 96 scenarios) and findings (SDS-356) |
-| [uat-manuel-kosu-macos.en.md](test/uat-manuel-kosu-macos.en.md) | Manual UAT run on the real application (macOS, 3 December 2026): 22 scenarios, 4 findings and their fixes |
+| [uat-manuel-kosu-macos.en.md](test/uat-manuel-kosu-macos.en.md) | Manual UAT run on the real application (macOS, 3 December 2026): 24 scenarios, 5 findings and their fixes |
 
 ## qa/ — quality assurance week
 
