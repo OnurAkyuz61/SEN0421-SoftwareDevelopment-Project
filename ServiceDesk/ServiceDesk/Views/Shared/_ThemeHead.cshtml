@@ -37,3 +37,22 @@
         } catch (e) { /* gizli sekme / depolama kapalı: sistem tercihi geçerli */ }
     })();
 </script>
+
+@* ARAYÜZ DİLİ (TR / EN)
+   Seçim localStorage["sd-lang"] içinde durur. İngilizce seçiliyse gövde,
+   wwwroot/js/i18n.js sözlükle çevirene kadar gizlenir (Türkçe metin parlaması
+   olmaz); betik yüklenemezse 2,5 sn sonra yine gösterilir. *@
+<link rel="preload" id="sd-i18n-dict" href="~/i18n/en.json" asp-append-version="true" as="fetch" crossorigin="use-credentials" />
+<script nonce="@Context.CspNonce()">
+    (function () {
+        try {
+            if (localStorage.getItem('sd-lang') === 'en') {
+                var kok = document.documentElement;
+                kok.setAttribute('lang', 'en');
+                kok.classList.add('sd-i18n-pending');
+                setTimeout(function () { kok.classList.remove('sd-i18n-pending'); }, 2500);
+            }
+        } catch (e) { /* depolama kapalı: Türkçe */ }
+    })();
+</script>
+<script src="~/js/i18n.js" asp-append-version="true" defer></script>

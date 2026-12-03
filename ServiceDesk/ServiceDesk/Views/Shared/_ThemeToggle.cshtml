@@ -12,6 +12,12 @@
    (yalnızca auth.js), düğme ise üç layout'ta birden kullanılıyor.
    aria-pressed yok, çünkü düğme bir aç/kapa değil "diğer temaya geç"
    eylemidir; durum aria-label metninde söylenir ve her tıklamada güncellenir. *@
+@* DİL DÜĞMESİ (TR / EN): davranışı wwwroot/js/i18n.js içinde. Etiket diğer
+   dili gösterir ("EN" → İngilizceye geç). *@
+<button type="button" class="btn-icon lang-toggle" data-lang-toggle data-no-i18n
+        aria-label="Switch to English" title="English">
+    <span data-lang-label>EN</span>
+</button>
 <button type="button" class="btn-icon" data-theme-toggle
         aria-label="Koyu temaya geç" title="Tema değiştir">
     <i class="bi bi-moon-stars theme-icon-light" aria-hidden="true"></i>

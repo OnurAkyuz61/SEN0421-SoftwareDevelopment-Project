@@ -576,3 +576,8 @@ hr { border-color: var(--sd-border); opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Arayüz dili (TR / EN) ----------
+   İngilizce seçiliyken sözlük uygulanana kadar gövde gizlenir (bkz. _ThemeHead). */
+html.sd-i18n-pending body { visibility: hidden; }
+.lang-toggle { font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
