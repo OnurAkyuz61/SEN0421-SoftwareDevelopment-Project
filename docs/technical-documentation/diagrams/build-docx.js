@@ -131,9 +131,14 @@ const front = [
     ["Standards followed", "ISO 9001:2015, IEEE 1016-2009 (design), IEEE 1012-2016 (V&V), IEEE 829 style test records"],
     ["Related documents", "`docs/standards/ieee-1016-design.md`, `docs/standards/ieee-1012-vv-report.md`, `docs/standards/rtm-final.md`, `docs/test/uat-acceptance-test.md`, `docs/guides/user-guide.md`"],
   ], [2600, 7038]),
-  ...table(["Version", "Date", "Change", "Prepared by"], [
-    ["1.0", "3 Dec 2026", "Final technical documentation for the end-of-term delivery", "Project team"],
-  ], [1100, 1400, 4938, 2200], "Revision history"),
+  ...table(["Version", "Date", "Sprint", "Changes", "Approved by"], [
+    ["0.1", "23 Oct 2026", "Sprint 1", "First draft: introduction, scope, roles and technology stack; layered MVC architecture; core entity model (Ticket, AppUser, Attachment, SlaPolicy); e-mail + password sign-in; portal request creation; seed SLA targets", "Onur Akyüz (Team Lead)"],
+    ["0.2", "6 Nov 2026", "Sprint 2", "Added OTP sign-in sequence and session rules; AuthorizeRole access control; soft-delete archive; SLA calculation, SLA monitor and escalation flow; change management with multi-step approval; catalog; notifications; RowVersion concurrency; requirements traceability table started", "Onur Akyüz (Team Lead)"],
+    ["0.3", "20 Nov 2026", "Sprint 3", "Added ISO 9001 modules: nonconformity lifecycle and automatic NC, knowledge base with versions, satisfaction surveys and CSAT, management review (clause 9.3); RAG chatbot design; test strategy with unit / integration tests; ER diagram updated", "Onur Akyüz (Team Lead)"],
+    ["0.4", "30 Nov 2026", "Sprint 4", "Added SLA administration, bulk assignment, report set, upload retention and orphan scan, KVKK anonymization, CSV formula-injection protection; security design (OWASP Top 10, security headers); .NET 8 → .NET 10 migration; health endpoint and go-live operations", "Onur Akyüz (Team Lead)"],
+    ["0.9", "2 Dec 2026", "Sprint 4", "Added performance results (1000-request measurement, indexes), UAT results (96/96), security defect list; Turkish / English interface and dark-theme design; deployment view and configuration tables", "Onur Akyüz (Team Lead)"],
+    ["1.0", "3 Dec 2026", "Sprint 4", "Final delivery: GitHub Actions CI/CD pipeline section, final test totals (1266 tests, 0 failed), interface screenshots, project management charts, limitations, AI usage statement and appendices", "Onur Akyüz (Team Lead)"],
+  ], [850, 1250, 950, 4888, 1700], "Revision history"),
   new Paragraph({ style: "TitleSmall", spacing: { before: 360 }, children: [new TextRun("Table of Contents")] }),
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-2" }),
 ];
