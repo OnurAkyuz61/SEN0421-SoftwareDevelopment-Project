@@ -46,8 +46,10 @@ SLA UI · mesai takvimleri · toplu atama · iş yükü · birim SLA raporu · K
 UAT 96/96 · otomatik test paketi · QA haftası · `/health` · canlı checklist
 
 ### 10. Efor
-Sheets Task Manager (BA efor takibi)  
-4 sprint: iskelet → güvenlik/SLA → ISO+AI → operasyon/teslim
+Sheets Task Manager (BA efor takibi) · General Assessment sekmesi  
+4 sprint: iskelet → güvenlik/SLA → ISO+AI → operasyon/teslim  
+368 görev · 707 saat · tamamı Done · %94,6 zamanında (gecikmelerin hepsi Sprint 1)  
+Kişi başı 174–180 saat (her üye ≈ %25)
 
 ### 11. Kısıtlar
 SSO/AD yok · SMS/WhatsApp simülasyon · CMDB yok · AV stub · LLM API anahtarı üretimde gerekir

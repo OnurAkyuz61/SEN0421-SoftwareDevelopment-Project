@@ -53,7 +53,24 @@ MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesa
 
 ## 6. Efor
 
-Takım eforu Google Sheets Task Manager’da izlenir (kök README bağlantısı). Sunum slaytlarında özetlenir: `docs/sunum/sunum-slaytlari.md`.
+Takım eforu Google Sheets Task Manager’da izlenir (kök README bağlantısı); dört sprintin toplu değerlendirmesi tablonun **General Assessment** sekmesindedir. Sunum slaytlarında özetlenir: `docs/sunum/sunum-slaytlari.md`.
+
+| Sprint | Tarih aralığı | Görev | Efor (saat) | Zamanında tamamlanan |
+|---|---|---|---|---|
+| Sprint 1 | 09.10.2026 – 23.10.2026 | 92 | 92 | %78,3 |
+| Sprint 2 | 26.10.2026 – 06.11.2026 | 40 | 40 | %100 |
+| Sprint 3 | 09.11.2026 – 20.11.2026 | 120 | 277 | %100 |
+| Sprint 4 | 23.11.2026 – 04.12.2026 | 116 | 298 | %100 |
+| **Toplam** | | **368** | **707** | **%94,6** |
+
+| Ekip üyesi | Görev | Efor (saat) | Efor payı |
+|---|---|---|---|
+| Emirhan Mollahüseyinoğlu | 84 | 179 | %25,3 |
+| Onur Akyüz | 92 | 174 | %24,6 |
+| Rana Neslihan Kurt | 91 | 174 | %24,6 |
+| Zeynep Avcı | 101 | 180 | %25,5 |
+
+Bütün görevler Done durumunda kapandı. Efor dört üyeye eşit dağıldı; görev sayıları görev büyüklüğü farklı olduğu için daha çok değişiyor.
 
 ## 7. Kısıtlar ve sonraki iş (kapsam dışı bırakılanlar)
 
