@@ -3,6 +3,12 @@
 
 All documents of the ServiceDesk (SDS-07) project are in this folder, grouped by purpose. For project information, setup and running, see the root [README.md](../README.md).
 
+## technical-documentation/ — source code technical documentation
+
+| Document | Content |
+|---|---|
+| [ServiceDesk-Technical-Documentation.docx](technical-documentation/ServiceDesk-Technical-Documentation.docx) | Final technical documentation (Word); [PDF](technical-documentation/ServiceDesk-Technical-Documentation.pdf) |
+
 ## reports/ — project reports
 
 | Document | Content |

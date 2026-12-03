@@ -230,6 +230,7 @@ dotnet test ServiceDesk.Tests/ServiceDesk.Tests.csproj
 | [docs/guides/user-guide.md](docs/guides/user-guide.md) | Portal / Agent / Administrator — what is where |
 | [docs/presentation/demo-script.md](docs/presentation/demo-script.md) | 8–10 min demo scenario (fixed screen order) |
 | [docs/reports/release-notes-sprint1-4.md](docs/reports/release-notes-sprint1-4.md) | Sprint 1–4 release notes |
+| [docs/technical-documentation/](docs/technical-documentation/) | Source code technical documentation (Word + PDF) |
 | [docs/standards/rtm-final.md](docs/standards/rtm-final.md) | Requirements traceability matrix (FR/NFR) |
 | [docs/standards/ieee-1016-design.md](docs/standards/ieee-1016-design.md) | IEEE 1016 style software design description |
 | [docs/standards/ieee-1012-vv-report.md](docs/standards/ieee-1012-vv-report.md) | IEEE 1012 style V&V / test report |
