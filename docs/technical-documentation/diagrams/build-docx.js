@@ -101,9 +101,9 @@ const cover = [
 const teamW = [1900, 3300, 1800];
 const team = [
   ["2200005590", "Onur Akyüz", "Team Lead"],
-  ["2100005226", "Emirhan Mollahüseyinoğlu", "Team Member"],
-  ["2300006496", "Rana Neslihan Kurt", "Team Member"],
-  ["2300007578", "Zeynep Avcı", "Team Member"],
+  ["2100005226", "Emirhan Mollahüseyinoğlu", "Developer"],
+  ["2300006496", "Rana Neslihan Kurt", "Developer"],
+  ["2300007578", "Zeynep Avcı", "Developer"],
 ];
 cover.push(new Table({
   width: { size: 7000, type: WidthType.DXA }, columnWidths: teamW, alignment: AlignmentType.CENTER,
