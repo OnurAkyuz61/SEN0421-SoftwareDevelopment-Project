@@ -39,7 +39,7 @@ Single-command package: `ServiceDesk/qa-check.bat` | `./qa-check.sh`
 | Chatbot | `ChatbotTests`, `ChatbotFlowTests`, `docs/reports/chatbot-answer-quality.md` |
 | CSRF / XSS / headers | `AntiforgeryCoverageTests`, `GuvenlikTaramasiTests` |
 
-> Last run: **1263** tests in the automated suite — 1258 passed, **0 failed**, 5 skipped (only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`). Environment: macOS, .NET 10.0, 3 December 2026. Run `dotnet test` for the current number.
+> Last run: **1266** tests in the automated suite — 1261 passed, **0 failed**, 5 skipped (only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`). Environment: macOS, .NET 10.0, 3 December 2026. Run `dotnet test` for the current number.
 
 ## 4. Validation summary
 

@@ -12,7 +12,7 @@
 >
 > Every row in the table has a matching automated test; all of them run with
 > `dotnet test ServiceDesk.Tests\ServiceDesk.Tests.csproj`
-> (1263 tests: 1258 passed, 0 failed, 5 skipped — the skipped ones are only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`; macOS + .NET 10, 3 December 2026). The list of fixed bugs is in the
+> (1266 tests: 1261 passed, 0 failed, 5 skipped — the skipped ones are only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`; macOS + .NET 10, 3 December 2026). The list of fixed bugs is in the
 > **Findings and open items** table at the end of the document.
 
 Role-based acceptance scenarios and the results table. The manual run of the scenarios on the real application (macOS + Docker SQL Server, 3 December 2026) and the bugs found there: [manual-uat-run-macos.md](manual-uat-run-macos.md). The scenarios were derived from the real flows in the code by scanning `Controllers/` and `Views/`; the endpoint matching each scenario is written in the **Note** column.

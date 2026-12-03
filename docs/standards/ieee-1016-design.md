@@ -87,7 +87,7 @@ erDiagram
 | RAG chatbot | Less fabrication; ISO continual improvement (unanswered question → article) |
 | Stub messaging / AV | Course scope; the interface is ready for a real provider |
 | Cookie session + OTP | An extra verification layer while there is no SSO |
-| Client-side English dictionary | The server and its 1263 tests stay unchanged; user data is never translated |
+| Client-side English dictionary | The server and its 1266 tests stay unchanged; user data is never translated |
 
 ## 5. Security design
 

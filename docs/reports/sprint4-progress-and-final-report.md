@@ -36,7 +36,7 @@ Layered MVC monolith; background jobs (SLA, Retention, Orphan, digest, message q
 | Metric | Value / reference |
 |---|---|
 | UAT | 96/96 passed — `docs/test/uat-acceptance-test.md` |
-| Automated tests | `ServiceDesk.Tests`: 1263 tests — 1258 passed, 0 failed, 5 skipped (SQL Server performance measurements) |
+| Automated tests | `ServiceDesk.Tests`: 1266 tests — 1261 passed, 0 failed, 5 skipped (SQL Server performance measurements) |
 | QA package | `qa-check.*` + `docs/qa/` |
 | Performance | 1000-request measurement — `docs/reports/performance-report.md` |
 | V&V | `docs/standards/ieee-1012-vv-report.md` — accepted |

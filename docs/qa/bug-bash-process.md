@@ -6,7 +6,7 @@ Bug list: **Sheets → "SDS Hata Listesi" (SDS Bug List)** (can also be imported
 
 | Source | Who | Output |
 |---|---|---|
-| `qa-check.bat` (build, all tests — 1263, package scan, migration) | Rana | Broken test → row, Source = "QA test" |
+| `qa-check.bat` (build, all tests — 1266, package scan, migration) | Rana | Broken test → row, Source = "QA test" |
 | `browser_test.py` (4 browsers × 4 roles, all links) | Rana | `bugs.csv` → paste into Sheets, Source = "Browser scan" |
 | Manual exploration: role × screen scenarios in the "Test Plan" tab | Everyone for their own role | Row + screenshot |
 | Real Safari / iPhone | The member with a Mac | Row, Browser = Safari |

@@ -2,7 +2,7 @@
 
 
 **Date:** 3 December 2026 · **Version:** `main` (.NET 10) · **Environment:** macOS (Apple Silicon), .NET SDK 10.0.401, SQL Server 2022 (Docker, `docker-compose.sqlserver.yml`), Development, Chrome
-**Scope:** running the scenarios in [uat-acceptance-test.md](uat-acceptance-test.md) manually on the real application through the User → Agent → Administrator chain. The 96 scenarios in the automated suite were also run with `dotnet test`: 1263 tests, 1258 passed, 0 failed, 5 skipped (only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`).
+**Scope:** running the scenarios in [uat-acceptance-test.md](uat-acceptance-test.md) manually on the real application through the User → Agent → Administrator chain. The 96 scenarios in the automated suite were also run with `dotnet test`: 1266 tests, 1261 passed, 0 failed, 5 skipped (only the SQL Server performance measurements that run with `SERVICEDESK_PERF=1`).
 
 > The application was used in its default Turkish interface; the quoted screen messages are given in English translation.
 
