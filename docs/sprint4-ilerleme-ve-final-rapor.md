@@ -1,0 +1,72 @@
+# Sprint 4 ilerleme ve final proje raporu
+
+**Ders:** SEN0421 · **Proje:** ServiceDesk (SDS-07) · **Dönem:** 2026–2027 Bahar  
+**Durum:** Sprint 1–4 tamamlandı · **teslime hazır**
+
+---
+
+## 1. Sprint 4 hedefleri ve çıktılar
+
+| Hedef | Çıktı | Durum |
+|---|---|---|
+| SLA yönetim arayüzü | `/SlaPolicies`, `/SlaCalendars` | Tamam |
+| Operasyonel destek araçları | Toplu atama, iş yükü sıralaması | Tamam |
+| Raporlama | Birim SLA, efor, KB kullanımı, md. 9.3 CSV | Tamam |
+| Kayıt saklama | Retention + OrphanScan | Tamam |
+| KVKK | Kullanıcı anonimleştirme | Tamam |
+| Kalite / güvenlik | QA haftası, CSP, UAT kapanışı | Tamam |
+| Teslim belgeleri | `docs/` Sprint 4 paketi + README güncellemesi | Tamam |
+
+## 2. Önceki sprintlerden birikim
+
+- S1: iskelet, portal/talep, seed SLA  
+- S2: OTP, SLA monitor, onay, katalog, arşiv  
+- S3: NC, anket, KB, chatbot RAG, yönetim gözden geçirme  
+- S4: operasyon UI, uyumluluk, QA/UAT, dokümantasyon
+
+Ayrıntı: `docs/surum-notlari-sprint1-4.md`
+
+## 3. Mimari özet
+
+MVC katmanlı monolit; arka plan job’lar (SLA, Retention, Orphan, digest, mesaj kuyruğu); isteğe bağlı SMTP ve LLM. Tasarım: `docs/ieee-1016-tasarim.md`.
+
+## 4. Kalite metrikleri
+
+| Metrik | Değer / referans |
+|---|---|
+| UAT | 96/96 geçti — `docs/uat-kabul-testi.md` |
+| Otomatik test | `ServiceDesk.Tests` (UAT belgesinde 1145) |
+| QA paketi | `qa-kontrol.*` + `docs/qa/` |
+| Performans | 1000 talep ölçümü — `docs/performans-raporu.md` |
+| V&V | `docs/ieee-1012-vv-raporu.md` — kabul |
+
+## 5. ISO 9001 eşlemesi (özet)
+
+| Madde | Uygulama |
+|---|---|
+| 7.5 Belgelendirilmiş bilgi | Denetim, Retention elden çıkarma |
+| 8.5 / hizmet | Talep yaşam döngüsü, SLA |
+| 9.1 İzleme | Dashboard KPI, anket |
+| 9.3 Yönetimin gözden geçirmesi | `/Reports/ManagementReview` |
+| 10.2 Uygunsuzluk | NC süreci + otomatik kayıt |
+| 10.3 Sürekli iyileştirme | Cevapsız chatbot → makale |
+
+## 6. Efor
+
+Takım eforu Google Sheets Task Manager’da izlenir (kök README bağlantısı). Sunum slaytlarında özetlenir: `docs/sunum-slaytlari.md`.
+
+## 7. Kısıtlar ve sonraki iş (kapsam dışı bırakılanlar)
+
+- SSO / Active Directory  
+- Gerçek SMS / WhatsApp sağlayıcısı  
+- CMDB  
+- Gerçek antivirüs motoru (şu an Logging stub)  
+- Chatbot üretim LLM anahtarı kurum tarafından verilir  
+
+## 8. Teslim envanteri
+
+Kaynak: `ServiceDesk/` · Test: `ServiceDesk.Tests/` · Belgeler: `docs/` (bu paket dahil) · Kurulum: `kurulum.bat` / `kurulum.sh` · Doğrulama: `/health`
+
+## 9. Sonuç
+
+Proje, ders kapsamında tanımlanan servis masası süreçlerini çalışır durumda sunar; otomatik test ve UAT ile doğrulanmıştır. Sprint 4 ile yönetim/operasyon ekranları ve teslim dokümantasyonu tamamlanmıştır.
