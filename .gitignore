@@ -376,3 +376,7 @@ secrets.json
 *.tmp
 *.temp
 
+
+# ServiceDesk: QA ve araç çıktıları (her çalıştırmada yeniden üretilir)
+qa-sonuc-*.txt
+tools/tarayici-testi/sonuc/
