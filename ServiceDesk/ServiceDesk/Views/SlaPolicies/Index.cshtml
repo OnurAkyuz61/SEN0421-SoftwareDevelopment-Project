@@ -60,7 +60,7 @@
                             @if (!p.BusinessHoursOnly) { <span class="tag tag-gray">7×24</span> }
                             else { @(p.BusinessCalendar?.Name ?? "—") }
                         </td>
-                        <td class="small">v@p.Version</td>
+                        <td class="small">v@(p.Version)</td>
                         <td>
                             @if (!p.IsActive) { <span class="tag tag-gray">Pasif</span> }
                             else if (expired) { <span class="tag tag-gray">Kapalı</span> }

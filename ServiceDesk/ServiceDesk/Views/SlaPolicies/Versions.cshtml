@@ -35,7 +35,7 @@
                     var expired = p.EffectiveTo != null && p.EffectiveTo <= now;
                     var current = p.IsActive && !expired;
                     <tr class="@(!current ? "opacity-50" : "")">
-                        <td class="fw-semibold">v@p.Version</td>
+                        <td class="fw-semibold">v@(p.Version)</td>
                         <td>@p.Name</td>
                         <td><span class="tag @Ui.PriorityTag(p.Priority)">@Ui.PriorityText(p.Priority)</span></td>
                         <td class="small">@Ui.DurationText(p.FirstResponseMinutes)</td>
