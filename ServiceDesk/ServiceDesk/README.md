@@ -1,6 +1,6 @@
 # ServiceDesk – ISO 9001 IT Servis Masası (SDS-07)
 
-ASP.NET Core 8 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5
+.NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5
 
 ## Kurulum (tek tık)
 **Windows:** `kurulum.bat` dosyasına çift tıkla.
@@ -12,7 +12,7 @@ Ardından:
 dotnet run
 ```
 
-> `kurulum.sh` aynı adımları yapar (restore → `dotnet-ef` 8.0.10 → bekleyen model değişikliği kontrolü → `database update`). LocalDB Windows'a özgü olduğu için macOS / Linux'ta bağlantı dizesi değiştirilmelidir: Docker içinde SQL Server ya da SQLite. İki seçeneğin adımları `kurulum.sh` dosyasının başındaki açıklamada yazılı. Kök README’deki Docker SQL Server bölümü adım adım yolu verir.
+> `kurulum.sh` aynı adımları yapar (restore → `dotnet-ef` 10.0.14 → bekleyen model değişikliği kontrolü → `database update`). LocalDB Windows'a özgü olduğu için macOS / Linux'ta bağlantı dizesi değiştirilmelidir: Docker içinde SQL Server ya da SQLite. İki seçeneğin adımları `kurulum.sh` dosyasının başındaki açıklamada yazılı. Kök README’deki Docker SQL Server bölümü adım adım yolu verir.
 
 ## Kurulum doğrulama (Windows + macOS)
 
@@ -36,7 +36,7 @@ dotnet tool restore
 dotnet ef database update
 dotnet run
 ```
-> Sadece .NET 9/10 kuruluysa önce: `set DOTNET_ROLL_FORWARD=Major` (Windows) / `export DOTNET_ROLL_FORWARD=Major` (macOS/Linux)
+> Gerekli: .NET 10 SDK (`dotnet --list-sdks` → 10.0.x).
 
 ## Demo veritabanını sıfırlama
 Demoyu ya da bir test senaryosunu temiz veriyle baştan koşmak için: veritabanı silinir, migration'lar baştan uygulanır, örnek veri yeniden üretilir.
@@ -187,7 +187,7 @@ Değerler `appsettings.json` → `Auth` bölümünden değiştirilebilir.
 
 ## Paketler
 - Chart.js 4.4.1 (`wwwroot/lib/chartjs`, yerel)
-- Microsoft.EntityFrameworkCore.SqlServer 8.0.10
-- Microsoft.EntityFrameworkCore.Design 8.0.10
-- Microsoft.EntityFrameworkCore.Tools 8.0.10
-- dotnet-ef 8.0.10 (yerel araç, `.config/dotnet-tools.json`)
+- Microsoft.EntityFrameworkCore.SqlServer 10.0.14
+- Microsoft.EntityFrameworkCore.Design 10.0.14
+- Microsoft.EntityFrameworkCore.Tools 10.0.14
+- dotnet-ef 10.0.14 (yerel araç, `.config/dotnet-tools.json`)

@@ -6,7 +6,7 @@
 **Ders:** SEN0421 - Software Development with Standards  
 **Dönem:** 2026-2027 Güz Dönemi  
 **Proje Konusu:** IT Service Desk / Servis Masası (ISO 9001 odaklı)  
-**Teknoloji:** ASP.NET Core 8 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
+**Teknoloji:** .NET 10 (LTS) · ASP.NET Core 10 MVC + Entity Framework Core (Code First) + SQL Server LocalDB + Bootstrap 5  
 **Proje Durumu:** Final / teslime hazır (Sprint 1–4 tamamlandı)  
 **Task Manager:** [SEN0421 Project Management & Effort Tracker](https://docs.google.com/spreadsheets/d/12s66pasKcXvweL7JilKvezp6jXVdAZZhSq2FmvtDq34/edit?gid=0#gid=0) (Business Analyst — Google Sheets)
 
@@ -90,7 +90,7 @@ chmod +x kurulum.sh
 dotnet run
 ```
 
-> `kurulum.sh`, `kurulum.bat`ın karşılığıdır: paketleri indirir, `dotnet-ef` 8.0.10'u hazırlar, bekleyen model değişikliği varsa migration üretir, veritabanını günceller. LocalDB yalnızca Windows'ta çalıştığı için macOS / Linux'ta bağlantı dizesi değiştirilmelidir; iki seçenek (Docker içinde SQL Server ya da SQLite) `kurulum.sh` dosyasının başındaki açıklamada adım adım yazılıdır. Betik Windows'a özgü LocalDB adımını sessizce atlamaz: platformu bildirir ve bağlantı dizesi tanımlı değilse uyarır.
+> `kurulum.sh`, `kurulum.bat`ın karşılığıdır: paketleri indirir, `dotnet-ef` 10.0.14'ü hazırlar, bekleyen model değişikliği varsa migration üretir, veritabanını günceller. LocalDB yalnızca Windows'ta çalıştığı için macOS / Linux'ta bağlantı dizesi değiştirilmelidir; iki seçenek (Docker içinde SQL Server ya da SQLite) `kurulum.sh` dosyasının başındaki açıklamada adım adım yazılıdır. Betik Windows'a özgü LocalDB adımını sessizce atlamaz: platformu bildirir ve bağlantı dizesi tanımlı değilse uyarır.
 
 ### macOS / Linux: SQL Server'ı Docker'da çalıştırma
 
@@ -143,7 +143,7 @@ dotnet ef database update
 dotnet run
 ```
 
-> Sadece .NET 9/10 kuruluysa önce: `set DOTNET_ROLL_FORWARD=Major` (Windows) veya `export DOTNET_ROLL_FORWARD=Major` (macOS/Linux)
+> Gerekli: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Proje `net10.0` hedefler (.NET 8'in desteği 10 Kasım 2026'da sona erdi).
 
 ### Demo veritabanını sıfırlama
 
@@ -310,10 +310,10 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
 SEN0421-SoftwareDevelopment-Project/
 ├── README.md                     Proje bilgisi, kurulum, test, chatbot (bu dosya)
 ├── ServiceDesk.sln               Çözüm dosyası: uygulama + test projesi (Visual Studio / Rider)
-├── global.json                   .NET SDK sürümü (8.0, daha yenisine izin verir)
+├── global.json                   .NET SDK sürümü (10.0 ve üstü)
 ├── docker-compose.sqlserver.yml  macOS / Linux için SQL Server 2022 (Docker)
 ├── ServiceDesk/
-│   ├── ServiceDesk/              Uygulama (ASP.NET Core 8 MVC) — kurulum.* ve demo-sifirla.* betikleri burada
+│   ├── ServiceDesk/              Uygulama (ASP.NET Core 10 MVC) — kurulum.* ve demo-sifirla.* betikleri burada
 │   ├── ServiceDesk.Tests/        Birim + entegrasyon testleri (xUnit, WebApplicationFactory)
 │   ├── qa-kontrol.bat / .sh      Tek komutla QA: derleme, testler, paket taraması, migration, /health
 │   └── kapsam-raporu.bat         Kod kapsamı raporu

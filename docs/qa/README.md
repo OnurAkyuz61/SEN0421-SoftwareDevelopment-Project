@@ -27,7 +27,7 @@
 | 13 | Şifre politikası smoke | ✅ test | `SifrePolitikasiSmokeTests` |
 | 14 | Eşzamanlı oturum (1) ve ForceLogout | ✅ test | `GirisVeOturumSmokeTests` |
 | 15 | macOS / Linux: Docker SQL Server + README | ✅ · 👤 Mac'te doğrulama | `docker-compose.sqlserver.yml`, README → macOS / Linux |
-| 16 | Test projesi ↔ uygulama hedef framework | ✅ | **Kontrol edildi:** ikisi de `net8.0` + `RollForward=Major` (görev listesindeki "net10.0" bu sürümde düzeltilmiş). `global.json` eklendi: 8.0 ve üstü her SDK'da (9, 10 önizleme dahil) aynı derleme |
+| 16 | Test projesi ↔ uygulama hedef framework | ✅ | **Güncel:** ikisi de `net10.0` (.NET 10 LTS; .NET 8 desteği 10 Kasım 2026'da bittiği için teslimden önce geçildi). `global.json` .NET 10 SDK ister. QA haftasındaki ilk kontrol `net8.0` + `RollForward=Major` üzerindeydi |
 | 17 | `appsettings.Production.json`, AllowedHosts, user-secrets / ortam değişkeni | ✅ | `appsettings.Production.json` · `ProductionReadiness` · [canlıya çıkış listesi §4](../kilavuzlar/canliya-cikis-kontrol-listesi.md) |
 | 18 | Production'da DevDataSeeder ve DevLogin kapalı: otomatik test | ✅ **1 hata bulundu ve düzeltildi** | `CanliOrtamTests` (Production ortamında gerçek Program.cs) |
 | 19 | Production checklist | ✅ | [docs/kilavuzlar/canliya-cikis-kontrol-listesi.md](../kilavuzlar/canliya-cikis-kontrol-listesi.md) |

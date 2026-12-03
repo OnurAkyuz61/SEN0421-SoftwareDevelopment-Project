@@ -1,7 +1,7 @@
 # Yazılım tasarım belgesi (IEEE 1016 tarzı) — ServiceDesk
 
 **Sistem:** ISO 9001 IT Servis Masası (SDS-07)  
-**Teknoloji:** ASP.NET Core 8 MVC · EF Core · SQL Server · Bootstrap 5  
+**Teknoloji:** ASP.NET Core 10 MVC (.NET 10 LTS) · EF Core · SQL Server · Bootstrap 5  
 **Sürüm:** Sprint 1–4 final
 
 ---
@@ -19,7 +19,7 @@ Kullanıcıların incident/change talebi açması; destek personelinin atama, SL
 [Destek/Yönetici] ──► Yönetim paneli MVC
          │
          ▼
-   ASP.NET Core 8 ──► SQL Server
+   ASP.NET Core 10 ──► SQL Server
          │
    BackgroundService: SLA · Retention · Orphan · Digest · Message queue
          │

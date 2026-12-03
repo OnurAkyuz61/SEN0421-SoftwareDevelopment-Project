@@ -39,7 +39,7 @@ Tek komut paket: `ServiceDesk/qa-kontrol.bat` | `./qa-kontrol.sh`
 | Chatbot | `ChatbotTests`, `ChatbotFlowTests`, `docs/raporlar/chatbot-cevap-kalitesi.md` |
 | CSRF / XSS / başlıklar | `AntiforgeryCoverageTests`, `GuvenlikTaramasiTests` |
 
-> UAT belgesi: otomatik pakette **1145** test, 0 başarısız (belge tarihindeki durum). Güncel sayı için `dotnet test` çalıştırın.
+> Son koşu: otomatik pakette **1261** test — 1256 geçti, **0 başarısız**, 5 atlandı (yalnızca `SERVICEDESK_PERF=1` ile koşan SQL Server performans ölçümleri). Ortam: macOS, .NET 10.0, 3 Aralık 2026. Güncel sayı için `dotnet test` çalıştırın.
 
 ## 4. Geçerleme özeti (Validation)
 

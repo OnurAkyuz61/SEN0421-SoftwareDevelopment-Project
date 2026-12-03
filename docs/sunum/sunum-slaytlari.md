@@ -28,7 +28,7 @@ Incident/Change · SLA · NC · anket · rapor · denetim
 | 7.5.3 | Retention / denetim |
 
 ### 5. Mimari
-ASP.NET Core 8 MVC · EF Core · SQL Server  
+.NET 10 LTS · ASP.NET Core MVC · EF Core · SQL Server  
 Katmanlar: Views → Controllers → Services → Data  
 Arka plan: SLA monitor, Retention, mesaj kuyruğu  
 İsteğe bağlı: SMTP, OpenAI uyumlu LLM

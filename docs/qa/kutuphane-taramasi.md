@@ -29,9 +29,9 @@
 
 | Paket | Sürüm | Not |
 |---|---|---|
-| Microsoft.EntityFrameworkCore.SqlServer | 8.0.10 | 8.0.x'in son yamaları 8.0.3x'te. Güncel yamalar `Microsoft.Data.SqlClient >= 5.1.7` ve `System.Formats.Asn1 >= 8.0.2` gerektiriyor. Snyk'e göre Microsoft.Data.SqlClient'ın 5.1.3 öncesi sürümlerinde yüksek seviyeli bir açık var ("Unprotected Storage of Credentials", 5.1.3'te düzeltildi) |
-| Microsoft.EntityFrameworkCore.Tools / Design | 8.0.10 | Yalnızca geliştirme |
-| Microsoft.AspNetCore.Mvc.Testing, EF Sqlite | 8.0.10 | Yalnızca test |
+| Microsoft.EntityFrameworkCore.SqlServer | 10.0.14 | .NET 10 geçişiyle güncellendi (önceki: 8.0.10). QA haftasındaki not: 8.0.x'in son yamaları 8.0.3x'teydi. Güncel yamalar `Microsoft.Data.SqlClient >= 5.1.7` ve `System.Formats.Asn1 >= 8.0.2` gerektiriyor. Snyk'e göre Microsoft.Data.SqlClient'ın 5.1.3 öncesi sürümlerinde yüksek seviyeli bir açık var ("Unprotected Storage of Credentials", 5.1.3'te düzeltildi) |
+| Microsoft.EntityFrameworkCore.Tools / Design | 10.0.14 | Yalnızca geliştirme |
+| Microsoft.AspNetCore.Mvc.Testing, EF Sqlite | 10.0.14 | Yalnızca test |
 | xunit 2.9.3, Test.Sdk 17.14.1, coverlet 6.0.4 | — | Yalnızca test |
 
 **Kesin sonuç için komut** (bu oturumda NuGet'e erişim kapalı olduğu için `qa-kontrol.bat` senin bilgisayarında çalıştırır):

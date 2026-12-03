@@ -1,6 +1,6 @@
 # Sürüm notları — Sprint 1–4
 
-Proje: **ServiceDesk (SDS-07)** · ASP.NET Core 8 MVC · ISO 9001 IT servis masası  
+Proje: **ServiceDesk (SDS-07)** · ASP.NET Core 10 MVC (.NET 10 LTS) · ISO 9001 IT servis masası  
 Durum: **Sprint 1–4 tamamlandı · teslime hazır**
 
 ---
@@ -40,6 +40,7 @@ Durum: **Sprint 1–4 tamamlandı · teslime hazır**
 - Uploads Retention + OrphanScan (`AttachmentRetentionService`)
 - KVKK kullanıcı anonimleştirme; CSV dışa aktarımlar (formül enjeksiyonu koruması)
 - Güvenlik başlıkları (CSP, XFO, nosniff…); QA haftası; UAT 96/96
+- .NET 8 → **.NET 10 (LTS)** geçişi (.NET 8 desteği 10 Kasım 2026'da bitti); EF Core / ASP.NET Core paketleri 10.0.14
 - macOS/Linux Docker SQL Server yolu; `/health`; canlıya çıkış listesi
 - Final teslim belgeleri (`docs/` altında Sprint 4 paketleri)
 
