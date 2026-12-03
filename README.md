@@ -304,7 +304,34 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
 
 ---
 
-## Klasör yapısı (özet)
+## Teslim paketi — depo yapısı
+
+```
+SEN0421-SoftwareDevelopment-Project/
+├── README.md                     Proje bilgisi, kurulum, test, chatbot (bu dosya)
+├── ServiceDesk.sln               Çözüm dosyası: uygulama + test projesi (Visual Studio / Rider)
+├── global.json                   .NET SDK sürümü (8.0, daha yenisine izin verir)
+├── docker-compose.sqlserver.yml  macOS / Linux için SQL Server 2022 (Docker)
+├── ServiceDesk/
+│   ├── ServiceDesk/              Uygulama (ASP.NET Core 8 MVC) — kurulum.* ve demo-sifirla.* betikleri burada
+│   ├── ServiceDesk.Tests/        Birim + entegrasyon testleri (xUnit, WebApplicationFactory)
+│   ├── qa-kontrol.bat / .sh      Tek komutla QA: derleme, testler, paket taraması, migration, /health
+│   └── kapsam-raporu.bat         Kod kapsamı raporu
+├── docs/                         Teslim belgeleri — dizin: docs/README.md
+│   ├── raporlar/                 Final rapor, sürüm notları, retrospektif, performans, chatbot kalitesi
+│   ├── standartlar/              IEEE 1016 tasarım, IEEE 1012 V&V, gereksinim izlenebilirlik matrisi
+│   ├── test/                     Kullanıcı kabul testi (UAT)
+│   ├── qa/                       QA haftası: güvenlik, kütüphane, smoke, tarayıcı, bug-bash
+│   ├── sunum/                    Slayt taslağı, demo senaryosu, E2E kontrol listesi
+│   ├── kilavuzlar/               Kullanıcı kılavuzu, canlıya çıkış, SMTP, uploads saklama
+│   └── screenshots/              Sunum / README ekran görüntüleri
+└── tools/
+    └── tarayici-testi/           Playwright ile tüm site taraması (4 tarayıcı × 4 rol)
+```
+
+Belgelerin tam listesi: [docs/README.md](docs/README.md)
+
+### Uygulama klasörü (`ServiceDesk/ServiceDesk/`)
 
 | Klasör / dosya | İçerik |
 |---|---|
@@ -313,7 +340,7 @@ dotnet user-secrets set "Chatbot:ApiKey" "sk-..."      # geliştirme
 | `Controllers/` | Portal, Dashboard, Tickets, Approvals, Account, Users, … |
 | `Services/` | SLA, KPI, auth kuralları, dosya yükleme, sayfalama, eskalasyon |
 | `Services/Chatbot/` | Yapay zekâ destek asistanı (LLM soyutlaması, RAG, limit, maskeleme) |
-| `Filters/` | `AuthorizeRole`, `DevelopmentOnly` |
+| `Filters/` | `AuthorizeRole`, `DevelopmentOnly`, şifre süresi süzgeci |
 | `Views/` | Yönetim / portal / auth Razor görünümleri |
 | `Migrations/` | EF Core migration’ları |
 | `../ServiceDesk.Tests/` | Birim ve entegrasyon testleri |
