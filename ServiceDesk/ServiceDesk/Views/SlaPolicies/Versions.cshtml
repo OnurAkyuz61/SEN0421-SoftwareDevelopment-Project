@@ -1,0 +1,72 @@
+@model List<SlaPolicy>
+@{
+    ViewData["Title"] = $"Sürüm geçmişi · {ViewBag.PolicyName}";
+    var now = ServiceDesk.Services.AppTime.UtcNow;
+    var rootId = (int)ViewBag.RootId;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto text-muted small">Kök politika #@rootId — her satır bir sürüm kaydıdır.</div>
+    <a asp-action="Index" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left"></i> Listeye dön</a>
+</div>
+
+<div class="panel">
+    <div class="panel-head">@Model.Count sürüm</div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <caption class="visually-hidden">SLA politika sürümleri</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Sürüm</th>
+                    <th scope="col">Politika</th>
+                    <th scope="col">Öncelik</th>
+                    <th scope="col">İlk yanıt</th>
+                    <th scope="col">Çözüm</th>
+                    <th scope="col">Uyarı</th>
+                    <th scope="col">Takvim</th>
+                    <th scope="col">Yürürlük</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var expired = p.EffectiveTo != null && p.EffectiveTo <= now;
+                    var current = p.IsActive && !expired;
+                    <tr class="@(!current ? "opacity-50" : "")">
+                        <td class="fw-semibold">v@p.Version</td>
+                        <td>@p.Name</td>
+                        <td><span class="tag @Ui.PriorityTag(p.Priority)">@Ui.PriorityText(p.Priority)</span></td>
+                        <td class="small">@Ui.DurationText(p.FirstResponseMinutes)</td>
+                        <td class="small">@Ui.DurationText(p.ResolutionMinutes)</td>
+                        <td class="small">@Ui.DurationText(p.WarningMinutesBefore)</td>
+                        <td class="small">
+                            @if (!p.BusinessHoursOnly) { <span class="tag tag-gray">7×24</span> }
+                            else { @(p.BusinessCalendar?.Name ?? "—") }
+                        </td>
+                        <td class="small">
+                            @Ui.TarihSaat(p.EffectiveFrom)
+                            <span class="text-muted">→</span>
+                            @(p.EffectiveTo == null ? "…" : Ui.TarihSaat(p.EffectiveTo.Value))
+                        </td>
+                        <td>
+                            @if (!p.IsActive) { <span class="tag tag-gray">Pasif</span> }
+                            else if (expired) { <span class="tag tag-gray">Kapalı</span> }
+                            else { <span class="tag tag-green">Yürürlükte</span> }
+                        </td>
+                        <td class="text-end">
+                            @if (current)
+                            {
+                                <a asp-action="Edit" asp-route-id="@p.Id"
+                                   class="btn btn-sm btn-outline-secondary" title="Düzenle (yeni sürüm)">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

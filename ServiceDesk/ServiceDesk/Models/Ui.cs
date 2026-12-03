@@ -100,6 +100,17 @@ public static class Ui
     public static string DosyaGunu(DateTime utc) =>
         AppTime.ToLocal(utc).ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 
+    /// <summary>Dakikayı kısa Türkçe süre metnine çevirir (örn. "4 sa", "1 sa 30 dk").</summary>
+    public static string DurationText(int minutes)
+    {
+        if (minutes < 0) minutes = 0;
+        if (minutes < 60) return $"{minutes} dk";
+        var h = minutes / 60;
+        var m = minutes % 60;
+        if (h >= 24 && m == 0 && h % 24 == 0) return $"{h / 24} gün";
+        return m == 0 ? $"{h} sa" : $"{h} sa {m} dk";
+    }
+
     public static string PriorityText(Priority p) => p switch
     {
         Priority.Critical => "Kritik", Priority.High => "Yüksek", Priority.Medium => "Orta", _ => "Düşük"

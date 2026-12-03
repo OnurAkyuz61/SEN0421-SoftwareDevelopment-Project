@@ -1,0 +1,92 @@
+@model List<SlaPolicy>
+@{
+    ViewData["Title"] = "SLA politikaları";
+    var showAll = (bool)(ViewBag.ShowAll ?? false);
+    var now = ServiceDesk.Services.AppTime.UtcNow;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto">
+        <div class="text-muted small">
+            Önceliğe göre ilk yanıt / çözüm süreleri. Güncelleme eski sürümü kapatır; açık talepler
+            bağlı oldukları sürümle ölçülmeye devam eder.
+        </div>
+    </div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Liste filtresi">
+        <a asp-action="Index" asp-route-all="false"
+           class="btn btn-outline-secondary @(showAll ? "" : "active")">Yürürlükte</a>
+        <a asp-action="Index" asp-route-all="true"
+           class="btn btn-outline-secondary @(showAll ? "active" : "")">Tüm sürümler</a>
+    </div>
+    <a asp-action="Edit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni politika</a>
+</div>
+
+<div class="panel">
+    <div class="panel-head">@Model.Count kayıt</div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <caption class="visually-hidden">SLA politikaları</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Politika</th>
+                    <th scope="col">Öncelik</th>
+                    <th scope="col">Tür</th>
+                    <th scope="col">İlk yanıt</th>
+                    <th scope="col">Çözüm</th>
+                    <th scope="col">Uyarı</th>
+                    <th scope="col">Takvim</th>
+                    <th scope="col">Sürüm</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="10" class="text-center text-muted py-4">Henüz politika yok</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    var expired = p.EffectiveTo != null && p.EffectiveTo <= now;
+                    var dim = !p.IsActive || expired;
+                    <tr class="@(dim ? "opacity-50" : "")">
+                        <td class="fw-semibold">@p.Name</td>
+                        <td><span class="tag @Ui.PriorityTag(p.Priority)">@Ui.PriorityText(p.Priority)</span></td>
+                        <td class="small">@(p.AppliesToType == null ? "Tümü" : Ui.TypeText(p.AppliesToType.Value))</td>
+                        <td class="small">@Ui.DurationText(p.FirstResponseMinutes)</td>
+                        <td class="small">@Ui.DurationText(p.ResolutionMinutes)</td>
+                        <td class="small">@Ui.DurationText(p.WarningMinutesBefore)</td>
+                        <td class="small">
+                            @if (!p.BusinessHoursOnly) { <span class="tag tag-gray">7×24</span> }
+                            else { @(p.BusinessCalendar?.Name ?? "—") }
+                        </td>
+                        <td class="small">v@p.Version</td>
+                        <td>
+                            @if (!p.IsActive) { <span class="tag tag-gray">Pasif</span> }
+                            else if (expired) { <span class="tag tag-gray">Kapalı</span> }
+                            else { <span class="tag tag-green">Yürürlükte</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Versions" asp-route-id="@p.Id"
+                               class="btn btn-sm btn-outline-secondary" title="Sürüm geçmişi"
+                               aria-label="@p.Name sürüm geçmişi"><i class="bi bi-clock-history" aria-hidden="true"></i></a>
+                            @if (p.IsActive && !expired)
+                            {
+                                <a asp-action="Edit" asp-route-id="@p.Id"
+                                   class="btn btn-sm btn-outline-secondary" title="Düzenle (yeni sürüm)"
+                                   aria-label="@p.Name düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form asp-action="Deactivate" asp-route-id="@p.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu politika pasifleştirilsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                            title="Pasifleştir" aria-label="@p.Name pasifleştir">
+                                        <i class="bi bi-pause" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

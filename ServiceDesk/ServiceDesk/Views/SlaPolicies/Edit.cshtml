@@ -1,0 +1,112 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model SlaPolicy
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Yeni SLA politikası" : $"{Model.Name} düzenle (yeni sürüm)";
+    var calendars = (List<SelectListItem>)(ViewBag.Calendars ?? new List<SelectListItem>());
+}
+
+<div class="panel" style="max-width:680px">
+    <div class="panel-head">@ViewData["Title"]</div>
+    <div class="panel-body">
+        @if (Model.Id != 0)
+        {
+            <div class="alert alert-info small py-2">
+                Kaydetmek <strong>v@(Model.Version + 1)</strong> sürümünü açar; mevcut v@Model.Version
+                bu andan itibaren yürürlükten kalkar. Açık talepler eski sürüme bağlı kalır.
+            </div>
+        }
+
+        <form asp-action="Edit" method="post" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="100" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Priority" class="form-label">Öncelik</label>
+                    <select asp-for="Priority" class="form-select">
+                        @foreach (var p in Enum.GetValues<Priority>())
+                        {
+                            <option value="@p">@Ui.PriorityText(p)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="AppliesToType" class="form-label">Talep türü</label>
+                    <select asp-for="AppliesToType" class="form-select">
+                        <option value="">Tümü</option>
+                        @foreach (var t in Enum.GetValues<TicketType>())
+                        {
+                            <option value="@t">@Ui.TypeText(t)</option>
+                        }
+                    </select>
+                    <div class="form-text">Boş = her tür için geçerli.</div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="FirstResponseMinutes" class="form-label"></label>
+                    <input asp-for="FirstResponseMinutes" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="FirstResponseMinutes" class="text-danger small"></span>
+                    <div class="form-text">Dakika (örn. 30 = 30 dk, 240 = 4 sa).</div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ResolutionMinutes" class="form-label"></label>
+                    <input asp-for="ResolutionMinutes" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="ResolutionMinutes" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WarningMinutesBefore" class="form-label"></label>
+                    <input asp-for="WarningMinutesBefore" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="WarningMinutesBefore" class="text-danger small"></span>
+                    <div class="form-text">SLA bitimine kaç dk kala uyarı.</div>
+                </div>
+            </div>
+
+            <div class="border rounded p-3 mb-3 bg-light">
+                <div class="form-check mb-2">
+                    <input asp-for="BusinessHoursOnly" class="form-check-input" id="BusinessHoursOnly" />
+                    <label asp-for="BusinessHoursOnly" class="form-check-label"></label>
+                </div>
+                <div class="mb-0" id="calendarWrap">
+                    <label asp-for="BusinessCalendarId" class="form-label small">Mesai takvimi</label>
+                    <select asp-for="BusinessCalendarId" class="form-select form-select-sm" asp-items="calendars">
+                        <option value="">Politika / birim varsayılanı</option>
+                    </select>
+                    <span asp-validation-for="BusinessCalendarId" class="text-danger small"></span>
+                    <div class="form-text">Mesai dışı sayaç durur. 7×24 için üstteki kutuyu kaldırın.</div>
+                </div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Politika aktif</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Kaydet</button>
+                <a asp-action="Index" class="btn btn-light border">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var chk = document.getElementById('BusinessHoursOnly');
+            var wrap = document.getElementById('calendarWrap');
+            if (!chk || !wrap) return;
+            function sync() { wrap.style.opacity = chk.checked ? '1' : '.45'; }
+            chk.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

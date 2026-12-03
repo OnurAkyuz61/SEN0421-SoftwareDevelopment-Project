@@ -61,6 +61,7 @@ public class AuthorizationCoverageTests
         ["ReportsController"] = new[] { UserRole.Agent, UserRole.Admin },
         ["SearchApiController"] = Array.Empty<UserRole>(),
         ["SlaAdminController"] = new[] { UserRole.Admin },
+        ["SlaPoliciesController"] = new[] { UserRole.Admin },
         ["SurveysController"] = new[] { UserRole.Agent, UserRole.Admin },
         ["TicketsController"] = new[] { UserRole.Agent, UserRole.Admin },
         ["UsersController"] = new[] { UserRole.Agent, UserRole.Admin },
