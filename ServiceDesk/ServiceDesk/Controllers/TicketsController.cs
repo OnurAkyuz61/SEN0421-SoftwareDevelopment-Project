@@ -161,14 +161,16 @@ public class TicketsController : Controller
 
     // Filtreler: arama metni, durum, öncelik, tür, kategori, oluşturma tarihi aralığı
     [EnableRateLimiting(RateLimitPolicies.Search)]
+    // sla: "breached" | "approaching" | null — CSV ile aynı filtre
     public async Task<IActionResult> Index(string? q, TicketStatus? status, Priority? priority,
-        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag, int page = 1)
+        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag, string? sla, int page = 1)
     {
-        var query = FilteredTickets(q, status, priority, type, categoryId, from, to, tag);
+        var query = FilteredTickets(q, status, priority, type, categoryId, from, to, tag, sla);
 
         ViewBag.Q = q; ViewBag.Status = status; ViewBag.Priority = priority; ViewBag.Type = type;
         ViewBag.CategoryId = categoryId;
         ViewBag.Tag = tag;
+        ViewBag.Sla = sla;
         ViewBag.From = from?.ToString("yyyy-MM-dd");
         ViewBag.To = to?.ToString("yyyy-MM-dd");
         var kategoriler = await _db.Categories.AsNoTracking()
@@ -196,12 +198,12 @@ public class TicketsController : Controller
     [HttpGet]
     [EnableRateLimiting(RateLimitPolicies.Search)]
     public async Task<IActionResult> ExportCsv(string? q, TicketStatus? status, Priority? priority,
-        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag)
+        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag, string? sla)
     {
         // MaxRows + 1 çekilir: fazlalık gelirse liste KESİLDİ demektir.
         // Tam MaxRows kadar satırda "kesildi" uyarısı vermemek için fark
         // bu şekilde kesin ölçülür.
-        var tickets = await FilteredTickets(q, status, priority, type, categoryId, from, to, tag)
+        var tickets = await FilteredTickets(q, status, priority, type, categoryId, from, to, tag, sla)
             .AsNoTracking()
             .Include(t => t.AssignedTeam)
             .OrderByDescending(t => t.CreatedAt)
@@ -219,10 +221,11 @@ public class TicketsController : Controller
 
     // Liste + CSV ortak filtre (TicketScope dahil).
     private IQueryable<Ticket> FilteredTickets(string? q, TicketStatus? status, Priority? priority,
-        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag)
+        TicketType? type, int? categoryId, DateTime? from, DateTime? to, string? tag, string? sla = null)
     {
         var query = _db.Tickets.Include(t => t.Assignee)
             .Include(t => t.Category)!.ThenInclude(c => c!.Parent)
+            .Include(t => t.SlaPolicy)
             .VisibleTo(Me);
         if (!string.IsNullOrWhiteSpace(tag))
         {
@@ -247,6 +250,24 @@ public class TicketsController : Controller
         {
             var toUtc = AppTime.ToUtc(toLocal.Date.AddDays(1));
             query = query.Where(t => t.CreatedAt < toUtc);
+        }
+
+        // SLA süzgeci: ihlal / yaklaşan (SlaMonitorService ile aynı uyarı eşiği mantığı)
+        var slaKey = (sla ?? "").Trim().ToLowerInvariant();
+        var open = new[] { TicketStatus.New, TicketStatus.InProgress, TicketStatus.WaitingForCustomer };
+        if (slaKey is "breached" or "ihlal")
+        {
+            query = query.Where(t => t.IsSlaBreached && open.Contains(t.Status));
+        }
+        else if (slaKey is "approaching" or "yaklasan" or "yaklaşan")
+        {
+            var now = AppTime.UtcNow;
+            const int defaultWarn = 120;
+            // Politikası yoksa varsayılan eşik; varsa WarningMinutesBefore (DATEADD)
+            query = query.Where(t => !t.IsSlaBreached
+                && open.Contains(t.Status)
+                && ((t.SlaPolicy != null && t.SlaDueAt <= now.AddMinutes(t.SlaPolicy.WarningMinutesBefore))
+                    || (t.SlaPolicy == null && t.SlaDueAt <= now.AddMinutes(defaultWarn))));
         }
 
         return query;

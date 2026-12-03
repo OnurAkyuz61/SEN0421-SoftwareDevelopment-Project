@@ -13,7 +13,8 @@
                     || ViewBag.Type != null || ViewBag.CategoryId != null
                     || !string.IsNullOrWhiteSpace(ViewBag.From as string)
                     || !string.IsNullOrWhiteSpace(ViewBag.To as string)
-                    || !string.IsNullOrWhiteSpace(ViewBag.Tag as string);
+                    || !string.IsNullOrWhiteSpace(ViewBag.Tag as string)
+                    || !string.IsNullOrWhiteSpace(ViewBag.Sla as string);
 }
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -28,6 +29,7 @@
        asp-route-from="@ViewBag.From"
        asp-route-to="@ViewBag.To"
        asp-route-tag="@ViewBag.Tag"
+       asp-route-sla="@ViewBag.Sla"
        title="Filtrelenmiş listeyi CSV olarak indir (Excel ile açılır)">
         <i class="bi bi-download"></i> CSV / Excel
     </a>
@@ -87,6 +89,16 @@
         <div class="col-lg-2 col-md-4 col-6">
             <label for="f-tag" class="form-label small text-muted mb-1">Etiket</label>
             <input id="f-tag" name="tag" value="@ViewBag.Tag" class="form-control" placeholder="vpn" />
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label for="f-sla" class="form-label small text-muted mb-1">SLA</label>
+            <select id="f-sla" name="sla" class="form-select">
+                <option value="">Tümü</option>
+                @if (ViewBag.Sla as string == "breached") { <option value="breached" selected>İhlal</option> }
+                else { <option value="breached">İhlal</option> }
+                @if (ViewBag.Sla as string == "approaching") { <option value="approaching" selected>Yaklaşan</option> }
+                else { <option value="approaching">Yaklaşan</option> }
+            </select>
         </div>
         <div class="col-lg-2 col-md-4 d-flex gap-2">
             <button class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Filtrele</button>
