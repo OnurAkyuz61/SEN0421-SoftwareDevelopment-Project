@@ -470,6 +470,8 @@ hr { border-color: var(--sd-border); opacity: 1; }
 .alert-warning { background: var(--sd-alert-warning-bg); border-color: var(--sd-alert-warning-bd); color: var(--sd-alert-warning-fg); }
 .alert-info    { background: var(--sd-alert-info-bg);    border-color: var(--sd-alert-info-bd);    color: var(--sd-alert-info-fg); }
 .alert-secondary { background: var(--sd-surface-2); border-color: var(--sd-border); color: var(--sd-text-2); }
+/* Bilgi notları (alert-light) da temaya uyar: koyu temada beyaz kutu kalmasın */
+.alert-light   { background: var(--sd-surface-2); border-color: var(--sd-border); color: var(--sd-text); }
 .alert a, .alert .alert-link { color: inherit; text-decoration: underline; }
 
 /* Bootstrap'in text-bg-* yardımcıları sabit renklidir: temaya çekiliyor */
